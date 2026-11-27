@@ -15,6 +15,7 @@ bash scripts/smoke_test.sh                                # every pipeline end t
 ```
 
 ## Running for real (GPU)
+Full step-by-step runbook: [docs/GPU_SETUP.md](docs/GPU_SETUP.md). In short:
 1. Serve the simulator: `vllm serve X1AOX1A/WorldModel-Textworld-Qwen2.5-7B --port 8000`, then validate it with
    `scripts/twm_single_step_accuracy.py`.
 2. Serve the agent backbone (vLLM or Ollama; not a Qwen model) and set `AGENT_MODEL` / `AGENT_BASE_URL`.
