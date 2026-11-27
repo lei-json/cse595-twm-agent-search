@@ -154,12 +154,30 @@ JSON-extraction, retry and seeded-call ideas from `adas.py` live on in `search/m
   - Angle 1 takes about 7–10 h with the current one-game-at-a-time code, or about 1–1.5 h with parallel episodes.
   - The whole study takes about 100 h serial, or about 10–20 h parallel.
 
+### Live smoke test (added at the user's request)
+`scripts/live_smoke_test.sh` + `scripts/check_live_smoke.py` run every pipeline at a tiny size with the **real**
+LLMs and check the failure modes seen in the live Qwen run:
+- empty replies from thinking models;
+- parse failures;
+- a silent simulator;
+- missing final designs.
+
+They also project run time from the measured speed. This is **required** before the pilot or any full run on a
+new machine or setup. Verified offline only, as a dry run with oracles
+(`AGENT_SPEC=noisy-walkthrough TWM_SPEC=oracle META=random bash scripts/live_smoke_test.sh`). The checker
+correctly WARNs that no LLM agent was used. Its run prefix is `zz_livesmoke_` (an earlier `zz_live_` prefix
+collided with the live-agent test runs).
+
+The pilot was also added to the offline smoke test (it had never run). Two unit tests with a lying simulator now
+cover the Angle-4 failure paths.
+
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
 - add `--workers` parallel episodes;
 - add the cost-comparison table;
 - commit and push;
-- then follow `docs/GPU_SETUP.md`: serve and validate the TWM, run the pilot, run Angles 1–4 and the held-out tests.
+- then follow `docs/GPU_SETUP.md`: serve and validate the TWM, **run the live smoke test**, run the pilot, run
+  Angles 1–4 and the held-out tests.
 
 ## Reproducing this log's checks on another machine
 ```bash

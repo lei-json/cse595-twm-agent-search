@@ -19,6 +19,8 @@ Full step-by-step runbook: [docs/GPU_SETUP.md](docs/GPU_SETUP.md). In short:
 1. Serve the simulator: `vllm serve X1AOX1A/WorldModel-Textworld-Qwen2.5-7B --port 8000`, then validate it with
    `scripts/twm_single_step_accuracy.py`.
 2. Serve the agent backbone (vLLM or Ollama; not a Qwen model) and set `AGENT_MODEL` / `AGENT_BASE_URL`.
-3. Run the pilot: `scripts/pilot.py backbones ...`, then `scripts/pilot.py paired ...`.
+3. **Run the live smoke test first** (`bash scripts/live_smoke_test.sh`): a tiny run of every angle with the
+   real LLMs. It must pass before anything else. Then run the pilot: `scripts/pilot.py backbones ...`, then
+   `scripts/pilot.py paired ...`.
 4. Run the angles: `run_angle1.py`, `run_eval.py` (Angle 2 and held-out), `run_angle3.py`, `run_angle4.py`. The
    analysis and figure scripts read only the logs in `runs/`.

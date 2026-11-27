@@ -33,8 +33,12 @@ The question is whether TWM scores stay trustworthy when a search keeps selectin
 | 3 adaptive search | RQ3 | C | `run_angle3.py`, `plot_figure3.py` | `agent/llm_agent.py`, `search/`, `pilot.py` |
 | 4 failures & shift | RQ4 | D | `run_angle4.py` (replay / behaviour / targeted) | `env/twm_env.py`, `runner/logger.py`, `twm_single_step_accuracy.py` |
 
-Gate: **nothing runs before the pilot** (`scripts/pilot.py`). Pick the backbone whose ReAct baseline wins
-40–70% of dev games, then read 5 paired games side by side.
+Gates, in order:
+1. **Live smoke test** (`bash scripts/live_smoke_test.sh`): every angle at a tiny size with the REAL models. It
+   must print `LIVE SMOKE TEST PASSED` on every new machine or setup, and again after any change to models,
+   servers or prompts, before the pilot or any full run.
+2. **Pilot** (`scripts/pilot.py`): pick the backbone whose ReAct baseline wins 40–70% of dev games, then read
+   5 paired games side by side.
 
 ## Status (as of 2026-11-27)
 - **Implemented:** all code for Step 0, Members A–D, Angles 1–4, the pilot and the held-out tests. The legacy
@@ -48,6 +52,7 @@ Gate: **nothing runs before the pilot** (`scripts/pilot.py`). Pick the backbone 
     allowed backbone.
 - **Not done yet (needs a GPU):**
   - the simulator has never been served or validated;
+  - the **live smoke test with real LLMs** (only dry-run with oracles so far);
   - the pilot and the backbone choice;
   - every real experiment; **there are no real results.**
   Follow `docs/GPU_SETUP.md`.
@@ -138,7 +143,8 @@ stats/      metrics.py, selection.py
 analysis/   replay.py (teacher-forced + targeted replay), bins.py (error bins), behaviour.py
 docs/       project PDFs (source of truth), GPU_SETUP.md, PROJECT_LOG.md, claude-plan-member-a.md
 scripts/    make_seeds, generate_games, pilot, run_eval, run_angle1, run_angle3, run_angle4, analyze_angle1/2,
-            analyze_heldout, plot_figure1/3, twm_single_step_accuracy, smoke_test.sh
+            analyze_heldout, plot_figure1/3, twm_single_step_accuracy, smoke_test.sh (offline, oracles),
+            live_smoke_test.sh + check_live_smoke.py (tiny run with real LLMs; PASS/FAIL + time projection)
 configs/    constants.json, seeds.json, strategies.json, designs/angle1/d01–d12, designs/angle2/e01–e12
 tests/      pytest suite (98 tests, ~12 s; TextWorld-dependent tests skip without tw-make)
 games/ data/ runs/zz_*   gitignored (regenerate / download / smoke outputs)
@@ -170,8 +176,8 @@ bash scripts/smoke_test.sh && bash scripts/smoke_test.sh clean # every pipeline 
 
 ### GPU (real experiments)
 Follow **[docs/GPU_SETUP.md](docs/GPU_SETUP.md)**. It covers choosing the GPU (A100 80 GB recommended), vLLM in its
-own environment, serving both models on one card, validating the TWM, the pilot, every angle in dependency
-order, and copying the results off.
+own environment, serving both models on one card, validating the TWM, the **required live smoke test**, the
+pilot, every angle in dependency order, and copying the results off.
 
 ## Running the study (summary; details and parallelism in docs/GPU_SETUP.md)
 Models come from flags or environment variables: `AGENT_MODEL`/`AGENT_BASE_URL`, `TWM_MODEL`/`TWM_BASE_URL`,
@@ -179,6 +185,7 @@ Models come from flags or environment variables: `AGENT_MODEL`/`AGENT_BASE_URL`,
 (e.g. `AGENT_EXTRA_BODY='{"reasoning_effort":"low"}'` for gpt-oss).
 ```bash
 uv run python scripts/twm_single_step_accuracy.py                       # validate the TWM first
+bash scripts/live_smoke_test.sh                                         # REQUIRED: tiny run of all angles, real LLMs
 uv run python scripts/pilot.py backbones --models <candidate>           # once per served candidate
 uv run python scripts/pilot.py paired --agent-model <chosen>
 
@@ -212,6 +219,10 @@ are reloaded) and refuse to resume if frozen manifest fields changed.
   never hand-entered.
 
 ## Conventions
+- **Live smoke test before real runs.** Whenever someone is about to run on a GPU, or on any new machine or setup,
+  first have them run `bash scripts/live_smoke_test.sh` and get `LIVE SMOKE TEST PASSED`. Claude sessions should
+  proactively suggest this before the pilot or any experiment. The offline `smoke_test.sh` uses oracles and can't
+  catch empty or unparseable replies, chat-template errors, a broken simulator, or meta-agent/API failures.
 - Never use the walkthrough, `admissible_commands` or any engine-privileged info inside an agent.
   `scripted-walkthrough`, `noisy-walkthrough` and `--twm oracle` are smoke-test oracles; their numbers mean nothing.
 - Don't edit `runs/`, `configs/seeds.json` or `configs/constants.json` without team agreement.

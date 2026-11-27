@@ -1,7 +1,7 @@
 # Running the study on a rented GPU
 
 A step-by-step runbook from an empty cloud machine to all four angles' results. The steps are in order; don't
-start an experiment before step 6 (the pilot) passes.
+start an experiment before **step 5b (live smoke test)** and **step 6 (the pilot)** pass.
 
 ## 0. Before you rent
 
@@ -26,6 +26,7 @@ start an experiment before step 6 (the pilot) passes.
 | Item | A100 80 GB, current code (one game at a time) |
 |---|---|
 | Setup (steps 1–5) | ~45 min |
+| Live smoke test (step 5b) | ~30–60 min |
 | Pilot | ~1 h |
 | Angle 1 | ~7–10 h |
 | Whole study | ~100 h |
@@ -118,6 +119,36 @@ flags every run should record in its manifest:
 ```bash
 M=(--dtype bf16 --serving-stack "vLLM <version>" --gpu-type A100-80GB)   # an array keeps the quoted version intact
 ```
+
+## 5b. Live smoke test (required)
+
+A tiny run of **every** pipeline with the **real** models:
+- TWM validation on 3 conversations;
+- Angle 1 with 2 designs × 2 games × both engines;
+- Angle 2;
+- Angle 3, all three arms, 1 generation, the real Groq meta-agent;
+- held-out;
+- Angle 4.
+
+It's about 70 short games, and it ends with automatic checks.
+
+```bash
+bash scripts/live_smoke_test.sh        # needs the env vars from step 5; ends with PASS/FAIL lines
+```
+
+It **FAILs** on:
+- empty agent replies (a thinking model: set `AGENT_EXTRA_BODY`);
+- more than 20% unparseable agent replies;
+- empty simulator answers;
+- missing final designs.
+
+A crash before the checks (chat-template error, out of memory, a Groq/API error) also counts as a failure. It
+**WARNs** if the simulator never reports a win. It also prints the measured seconds per game and projects the
+Angle-1 and whole-study time at that speed.
+
+**Fix every FAIL before going on.** Rerun it after changing any model, server setting or prompt. Remove its
+outputs with `bash scripts/live_smoke_test.sh clean`. The offline `scripts/smoke_test.sh` (step 2) can't replace
+this step: it uses oracles instead of LLMs.
 
 ## 6. Pilot (gates everything)
 
