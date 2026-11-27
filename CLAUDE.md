@@ -1,8 +1,22 @@
 # CLAUDE.md
 
 CSE 595 (NLP) team project: **"Can Text World Models Reliably Guide Automated Agent Design?"**
-Source of truth: `docs/` (proposal, "Explained from Scratch", Team Execution Plan). Read the Execution Plan
-before changing any frozen contract below.
+Source of truth: the PDFs in `docs/` (see References). Read the Execution Plan before changing any frozen
+contract below. Project history and status details: [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md).
+
+## References (what each source defines, and where it lives in the code)
+| Source | Defines | Implemented in |
+|---|---|---|
+| `docs/CSE 595 project proposal.pdf` | research question, the 4 angles/RQs, metrics (τ_b, regret R, disagreement), data/models, milestones | whole repo; metrics in `stats/metrics.py` |
+| `docs/CSE 595 Project Proposal — Explained from Scratch.pdf` | the math with worked examples: τ_b example (≈0.55), regret example (0.20), best-of-N inflation (+13 points at N=8, 30 games) | `stats/`; the examples are unit tests in `tests/test_stats.py` |
+| `docs/CSE 595 — Team Execution Plan, Models and Platforms.pdf` | **Step 0** frozen decisions; per-member task lists; "What to track" log format; model choices; platforms; risks | Step 0 → `env/base.py`, `configs/`, `agent/designs.py`, `llm/client.py`. Member A → `env/real_env.py`, `env/games.py`, `scripts/generate_games.py`, `run_angle1.py`, `plot_figure1.py`. Member B → `stats/`, `analyze_angle1/2.py`, `analyze_heldout.py`. Member C → `agent/llm_agent.py`, `pilot.py`, `search/`, `run_angle3.py`, `plot_figure3.py`. Member D → `env/twm_env.py`, `runner/logger.py`, `analysis/`, `run_angle4.py`, `twm_single_step_accuracy.py`. Log format → `runner/logger.py`, `runner/episode.py` |
+| `docs/claude-plan-member-a.md` | the approved implementation plan for Member A's part (first session) | `env/`, `runner/`, `scripts/run_angle1.py` |
+| `docs/GPU_SETUP.md` | runbook: rented GPU → all results | — |
+| `docs/PROJECT_LOG.md` | what was built, decisions, findings, bugs fixed, verification, how to reproduce it | — |
+| [Word2World repo](https://github.com/X1AOX1A/Word2World): `scripts/interact_with_world_model/run.py`, `scripts/single_step_accuracy/run.py` | TWM client protocol (`[SUCCESS]` marker, history, decoding) and the single-step accuracy metric | `env/twm_env.py`, `scripts/twm_single_step_accuracy.py` |
+| [HF dataset X1AOX1A/LLMasWorldModels](https://huggingface.co/datasets/X1AOX1A/LLMasWorldModels): `init_contexts/textworld/wm_instruct_test.json`, `llama_factory/textworld_test_173.json` | the exact TWM system message (raw opening text + `AVAILABLE ACTIONS:`) and turn format; the validation split | `env/twm_env.py`, `scripts/twm_single_step_accuracy.py` |
+| [HF model X1AOX1A/WorldModel-Textworld-Qwen2.5-7B](https://huggingface.co/X1AOX1A/WorldModel-Textworld-Qwen2.5-7B) | the frozen simulator | served with vLLM |
+| TextWorld 1.7.0 (PyPI) | games (`tw-make custom`) and the `textworld.gym` API | `env/games.py`, `env/real_env.py` |
 
 ## What the study is
 A *measurement* study, not an attempt to build the best agent. Typed agent designs are scored in the real
@@ -21,6 +35,34 @@ The question is whether TWM scores stay trustworthy when a search keeps selectin
 
 Gate: **nothing runs before the pilot** (`scripts/pilot.py`). Pick the backbone whose ReAct baseline wins
 40–70% of dev games, then read 5 paired games side by side.
+
+## Status (as of 2026-11-27)
+- **Implemented:** all code for Step 0, Members A–D, Angles 1–4, the pilot and the held-out tests. The legacy
+  first-commit files (`adas.py`, `optimizer_llm.py`, `agent_config.json`, `main.py`) were deleted, and their
+  meta-prompt ideas were moved into `search/meta.py`.
+- **Verified:**
+  - 96 tests pass (`uv run pytest`).
+  - The offline smoke test of every pipeline passes (`bash scripts/smoke_test.sh`).
+  - TWMEnv driven by the oracle reproduces RealEnv outcomes exactly.
+  - Live LLM agent run in the real engine: 5 dev games, Qwen 3.5 9B via Ollama. Dev-only, since Qwen is not an
+    allowed backbone.
+- **Not done yet (needs a GPU):**
+  - the simulator has never been served or validated;
+  - the pilot and the backbone choice;
+  - every real experiment; **there are no real results.**
+  Follow `docs/GPU_SETUP.md`.
+- **Still worth implementing:**
+  - `--workers N` to run episodes in parallel (≈5–10× faster on a GPU);
+  - a cost-comparison summary table (calls/tokens/wall-clock, sim vs real; the data is already logged).
+- **Untested against the real external models:** vLLM-served TWM, Gemma under vLLM (its chat template's
+  system-role handling), the Groq meta-agent. Expect small fixes on the first GPU run.
+- **Open team decisions:**
+  - the random arm's scorer (default: real);
+  - whether to revise the Angle-2 extra designs after Angle 1;
+  - the quest length, if the pilot hits the ceiling or the floor;
+  - whether to commit `runs/` (it can get large).
+- **Optional, not implemented:** ALFWorld extension; Llama-3.1-8B TWM robustness check (only a
+  `--twm-model` change).
 
 ## Frozen contracts (Step 0). Changing any of these invalidates all collected scores.
 - **Env interface** (`env/base.py`): `reset(seed) -> (obs, goal)` and `step(action) -> (obs, won, lost, done)`.
@@ -94,30 +136,53 @@ runner/     episode.py (agent<->env loop + per-step logging), batch.py (score de
 search/     space.py (schema text, random arm), meta.py (meta-agent), loop.py (archive search + hidden scorer)
 stats/      metrics.py, selection.py
 analysis/   replay.py (teacher-forced + targeted replay), bins.py (error bins), behaviour.py
+docs/       project PDFs (source of truth), GPU_SETUP.md, PROJECT_LOG.md, claude-plan-member-a.md
 scripts/    make_seeds, generate_games, pilot, run_eval, run_angle1, run_angle3, run_angle4, analyze_angle1/2,
             analyze_heldout, plot_figure1/3, twm_single_step_accuracy, smoke_test.sh
 configs/    constants.json, seeds.json, strategies.json, designs/angle1/d01–d12, designs/angle2/e01–e12
-tests/      pytest suite (~90 tests, ~10 s; TextWorld-dependent tests skip without tw-make)
+tests/      pytest suite (96 tests, ~10 s; TextWorld-dependent tests skip without tw-make)
 games/ data/ runs/zz_*   gitignored (regenerate / download / smoke outputs)
 runs/<id>/  manifest.json, steps.jsonl, episodes.jsonl (+ derived CSVs). Append-only, never hand-edited.
 ```
 
-## Commands
-Python 3.13 via uv. `.venv` must use a **uv-managed** CPython: the pyenv 3.13.5 on this Mac lacks `_blake2`.
-If you recreate the venv, use `uv venv --python-preference only-managed --python 3.13`. TextWorld is Linux/macOS only.
+## Setup
+### Local machine (macOS / Linux; Windows needs WSL)
 ```bash
-uv sync && uv run pytest                      # tests
-bash scripts/smoke_test.sh                    # every pipeline end to end, offline (oracles); `clean` removes outputs
-uv run python scripts/generate_games.py --split all --jobs 8
+curl -LsSf https://astral.sh/uv/install.sh | sh          # install uv
+git clone <repo> && cd <repo> && git checkout feature/random
+uv sync                                                   # uv-managed Python 3.13 + deps (pyproject.toml / uv.lock)
+uv run python scripts/generate_games.py --split all --jobs 8   # games/ is gitignored; identical games from configs/seeds.json
+uv run pytest                                             # 96 tests, ~10 s
+bash scripts/smoke_test.sh && bash scripts/smoke_test.sh clean # every pipeline offline, ~7 min, no LLMs
+```
+- The `.venv` must use a **uv-managed** CPython. The pyenv 3.13.5 on the original Mac lacks `_blake2`, which
+  breaks networkx/TextWorld. If imports fail with a `blake2b` error:
+  `uv venv --clear --python-preference only-managed --python 3.13 && uv sync`.
+- `configs/seeds.json` is committed and frozen. Don't rerun `make_seeds.py`.
+- **Optional local LLM via Ollama**, for debugging only; this Mac (M4, 16 GB) cannot serve the bf16 TWM:
+  ```bash
+  ollama pull gemma4:12b
+  AGENT_EXTRA_BODY='{"reasoning_effort":"none"}' uv run python scripts/run_eval.py --angle pilot \
+    --designs configs/designs/angle1/d01.json --split dev --limit-seeds 2 --engines real \
+    --agent llm --agent-model gemma4:12b --agent-base-url http://localhost:11434/v1 --run-id zz_live_agent
+  ```
+  Thinking models return empty replies without `reasoning_effort` turned down.
 
-# models: flags or env vars AGENT_MODEL/AGENT_BASE_URL, TWM_MODEL/TWM_BASE_URL, META_MODEL/META_BASE_URL/GROQ_API_KEY
-# (+ *_EXTRA_BODY JSON, e.g. AGENT_EXTRA_BODY='{"reasoning_effort":"low"}' for gpt-oss)
-vllm serve X1AOX1A/WorldModel-Textworld-Qwen2.5-7B --port 8000          # TWM (T4s: --dtype half --tensor-parallel-size 2)
+### GPU (real experiments)
+Follow **[docs/GPU_SETUP.md](docs/GPU_SETUP.md)**. It covers choosing the GPU (A100 80 GB recommended), vLLM in its
+own environment, serving both models on one card, validating the TWM, the pilot, every angle in dependency
+order, and copying the results off.
+
+## Running the study (summary; details and parallelism in docs/GPU_SETUP.md)
+Models come from flags or environment variables: `AGENT_MODEL`/`AGENT_BASE_URL`, `TWM_MODEL`/`TWM_BASE_URL`,
+`META_MODEL`/`META_BASE_URL`/`GROQ_API_KEY`, plus `*_EXTRA_BODY` JSON
+(e.g. `AGENT_EXTRA_BODY='{"reasoning_effort":"low"}'` for gpt-oss).
+```bash
 uv run python scripts/twm_single_step_accuracy.py                       # validate the TWM first
-uv run python scripts/pilot.py backbones --models gemma4:12b gpt-oss:20b gemma4:e4b
-uv run python scripts/pilot.py paired --agent-model gemma4:12b
+uv run python scripts/pilot.py backbones --models <candidate>           # once per served candidate
+uv run python scripts/pilot.py paired --agent-model <chosen>
 
-uv run python scripts/run_angle1.py --agent-model gemma4:12b            # Angle 1 -> runs/angle1_search
+uv run python scripts/run_angle1.py                                     # Angle 1 -> runs/angle1_search
 uv run python scripts/analyze_angle1.py --run-id angle1_search && uv run python scripts/plot_figure1.py --run-id angle1_search
 uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle2 --split search --engines sim --run-id angle2_search_extra
 uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle1 configs/designs/angle2 --split fresh --engines real,sim --run-id angle2_fresh
