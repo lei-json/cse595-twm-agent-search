@@ -1,0 +1,9 @@
+{
+  "id": "d08",
+  "planning": false,
+  "react": true,
+  "reflection": false,
+  "memory": false,
+  "validity_check": false,
+  "strategy": "Open containers before leaving a room."
+}

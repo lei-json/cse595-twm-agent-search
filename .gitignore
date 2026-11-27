@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+
+# macOS
+.DS_Store
+
+# Generated TextWorld games: regenerate with scripts/generate_games.py (never commit)
+games/

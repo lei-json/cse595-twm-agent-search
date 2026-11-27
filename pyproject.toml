@@ -6,6 +6,23 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "accelerate>=1.16.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "textworld>=1.7.0",
     "torch>=2.15.0",
     "transformers>=5.24.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore:Game .* is not fully supported:UserWarning"]
+markers = [
+    "integration: needs TextWorld (tw-make) installed; generates a real game",
 ]

@@ -1,0 +1,13 @@
+{
+  "_comment": "Frozen Step-0 constants. Changing any value invalidates every score collected before the change.",
+  "step_budget": 20,
+  "temperature": 0,
+  "history_window": 8,
+  "tw_make": {
+    "world_size": 5,
+    "nb_objects": 10,
+    "quest_length_min": 3,
+    "quest_length_max": 5,
+    "theme": "house"
+  }
+}
