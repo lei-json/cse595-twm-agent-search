@@ -44,7 +44,7 @@ def passthrough(args) -> list[str]:
 def cmd_backbones(args) -> None:
     rows = []
     for model in args.models:
-        run_id = f"pilot_{slug(model)}"
+        run_id = f"{args.run_prefix}{slug(model)}"
         run_eval(["--angle", "pilot", "--designs", BASELINE, "--split", "dev", "--engines", "real",
                   "--limit-seeds", str(args.seeds), "--agent-model", model, "--run-id", run_id, *passthrough(args)])
         eps = pd.read_csv(RUNS_DIR / run_id / "outcomes.csv")
@@ -55,7 +55,7 @@ def cmd_backbones(args) -> None:
                      "agent_calls_per_game": eps["agent_calls"].mean(),
                      "in_band": BAND[0] <= eps["won"].mean() <= BAND[1]})
     table = pd.DataFrame(rows)
-    out = RUNS_DIR / "pilot_backbones.csv"
+    out = RUNS_DIR / f"{args.run_prefix}backbones.csv"
     table.to_csv(out, index=False)
     print(table.to_string(index=False))
     ok = table[table["in_band"]]
@@ -106,6 +106,7 @@ def main() -> None:
     b = sub.choices["backbones"]
     b.add_argument("--models", nargs="+", required=True)
     b.add_argument("--seeds", type=int, default=20)
+    b.add_argument("--run-prefix", default="pilot_", help="run ids are <prefix><model>; table is <prefix>backbones.csv")
     pr = sub.choices["paired"]
     pr.add_argument("--agent-model", default=None)
     pr.add_argument("--seeds", type=int, default=5)

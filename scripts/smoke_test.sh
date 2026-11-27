@@ -7,12 +7,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 P=zz_smoke
-if [[ "${1:-}" == "clean" ]]; then rm -rf runs/${P}_*; echo "removed runs/${P}_*"; exit 0; fi
+if [[ "${1:-}" == "clean" ]]; then rm -rf runs/${P}_*; echo "removed smoke outputs"; exit 0; fi
 FIG=runs/${P}_figures
 SMOKE=(--agent noisy-walkthrough --twm oracle)
 N=4  # seeds per split
 
 uv run python scripts/generate_games.py --split dev --jobs 6 > /dev/null
+
+echo "== Pilot"
+uv run python scripts/pilot.py backbones --models model --seeds $N --agent noisy-walkthrough --run-prefix ${P}_pilot_ | tail -3
+uv run python scripts/pilot.py paired --seeds 2 --agent noisy-walkthrough --twm oracle --run-id ${P}_pilot_paired | tail -1
+test -s runs/${P}_pilot_paired/side_by_side.md
 
 echo "== Angle 1"
 uv run python scripts/run_angle1.py --split dev --limit-seeds $N "${SMOKE[@]}" --run-id ${P}_a1 | tail -3

@@ -56,3 +56,33 @@ def test_teacher_forced_uses_true_history(tmp_path):
     actions = ["look"] + load_walkthrough(tmp_path / "1234.z8")
     recs = teacher_forced(OracleTWM(tmp_path), tmp_path, 1234, actions)
     assert len(recs) == len(actions) and all(r["correct"] for r in recs) and recs[-1]["real_won"]
+
+
+def test_targeted_replay_confirms_a_lying_simulator(tmp_path):
+    """A TWM that claims [SUCCESS] on any step: the gap must reproduce and be flagged as an exploit."""
+    pytest.importorskip("textworld")
+    from analysis.replay import targeted_replay
+    from env.common import load_constants
+    from env.games import make_game
+    from llm.fake import FakeLLM
+
+    make_game(1234, tmp_path, load_constants()["tw_make"])
+    liar = FakeLLM(["\nYou win!\n>   -= Attic =-1/2 [SUCCESS]"])
+    res = targeted_replay(liar, tmp_path, 1234, ["look", "look"], step_budget=20)
+    assert res["sim"]["won"] and not res["real"]["won"] and res["gap_reproduced"]
+    assert res["sim"] == {"won": True, "end_reason": "won", "steps": 1}
+    assert res["real"]["steps"] == 2 and res["real"]["end_reason"] is None  # still playing, never won
+
+
+def test_teacher_forced_flags_wrong_success_label(tmp_path):
+    pytest.importorskip("textworld")
+    from analysis.bins import entity_names, label_step
+    from analysis.replay import teacher_forced
+    from env.common import load_constants
+    from env.games import make_game
+    from llm.fake import FakeLLM
+
+    make_game(1234, tmp_path, load_constants()["tw_make"])
+    recs = teacher_forced(FakeLLM(["\nYou win!\n>   -= Attic =-1/2 [SUCCESS]"]), tmp_path, 1234, ["look"])
+    assert not recs[0]["correct"] and recs[0]["twm_won"] and not recs[0]["real_won"]
+    assert "wrong_success_label" in label_step(recs[0], entity_names(tmp_path / "1234.z8"))

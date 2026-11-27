@@ -124,12 +124,12 @@ JSON-extraction, retry and seeded-call ideas from `adas.py` live on in `search/m
 9. In `docs/GPU_SETUP.md`, the flags `$M` were split at the quoted space → now a bash array.
 
 ### Verification results
-- **Unit tests:** 96 passed, about 10 s.
+- **Unit tests:** 98 passed, about 12 s. Two of them check the Angle-4 failure paths with a simulator that lies (it claims a win on any step): teacher-forced replay must flag `wrong_success_label`, and targeted replay must confirm the exploit.
 - **Oracle protocol check:** 12 designs × 4 dev seeds, with TWMEnv driven by `OracleTWM`.
   - Won, steps and end reason were identical to RealEnv on all 48 (design, seed) pairs.
   - That took 545 simulator calls.
   - This validates the Word2World message protocol without a GPU.
-- **Offline smoke test:** every pipeline end to end (Angles 1–4, held-out, all figures) with the
+- **Offline smoke test:** every pipeline end to end (pilot, Angles 1–4, held-out, all figures) with the
   `noisy-walkthrough` agent and the oracle simulator. It passed after fixes 3–5. As expected for a perfect
   simulator, τ_b = 1, regret = 0, disagreement = 0, and there were 0 confirmed exploits.
 - **Live LLM agent, real engine:** `qwen3.5:9b-mlx` via Ollama with `reasoning_effort: none`, on dev games. It's
@@ -164,7 +164,7 @@ See the Status section in `CLAUDE.md`. In short:
 ## Reproducing this log's checks on another machine
 ```bash
 uv sync
-uv run pytest                                                     # 96 passed
+uv run pytest                                                     # 98 passed
 uv run python scripts/generate_games.py --split dev               # identical games: same seeds and tw-make settings
 bash scripts/smoke_test.sh                                        # prints "SMOKE TEST PASSED"
 uv run python scripts/run_eval.py --split dev --limit-seeds 4 --engines real,sim \

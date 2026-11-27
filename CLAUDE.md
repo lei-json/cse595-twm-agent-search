@@ -41,8 +41,8 @@ Gate: **nothing runs before the pilot** (`scripts/pilot.py`). Pick the backbone 
   first-commit files (`adas.py`, `optimizer_llm.py`, `agent_config.json`, `main.py`) were deleted, and their
   meta-prompt ideas were moved into `search/meta.py`.
 - **Verified:**
-  - 96 tests pass (`uv run pytest`).
-  - The offline smoke test of every pipeline passes (`bash scripts/smoke_test.sh`).
+  - 98 tests pass (`uv run pytest`).
+  - The offline smoke test of every pipeline (pilot, Angles 1–4, held-out, all figures) passes (`bash scripts/smoke_test.sh`).
   - TWMEnv driven by the oracle reproduces RealEnv outcomes exactly.
   - Live LLM agent run in the real engine: 5 dev games, Qwen 3.5 9B via Ollama. Dev-only, since Qwen is not an
     allowed backbone.
@@ -140,7 +140,7 @@ docs/       project PDFs (source of truth), GPU_SETUP.md, PROJECT_LOG.md, claude
 scripts/    make_seeds, generate_games, pilot, run_eval, run_angle1, run_angle3, run_angle4, analyze_angle1/2,
             analyze_heldout, plot_figure1/3, twm_single_step_accuracy, smoke_test.sh
 configs/    constants.json, seeds.json, strategies.json, designs/angle1/d01–d12, designs/angle2/e01–e12
-tests/      pytest suite (96 tests, ~10 s; TextWorld-dependent tests skip without tw-make)
+tests/      pytest suite (98 tests, ~12 s; TextWorld-dependent tests skip without tw-make)
 games/ data/ runs/zz_*   gitignored (regenerate / download / smoke outputs)
 runs/<id>/  manifest.json, steps.jsonl, episodes.jsonl (+ derived CSVs). Append-only, never hand-edited.
 ```
@@ -152,7 +152,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh          # install uv
 git clone <repo> && cd <repo> && git checkout feature/random
 uv sync                                                   # uv-managed Python 3.13 + deps (pyproject.toml / uv.lock)
 uv run python scripts/generate_games.py --split all --jobs 8   # games/ is gitignored; identical games from configs/seeds.json
-uv run pytest                                             # 96 tests, ~10 s
+uv run pytest                                             # 98 tests, ~12 s
 bash scripts/smoke_test.sh && bash scripts/smoke_test.sh clean # every pipeline offline, ~7 min, no LLMs
 ```
 - The `.venv` must use a **uv-managed** CPython. The pyenv 3.13.5 on the original Mac lacks `_blake2`, which
