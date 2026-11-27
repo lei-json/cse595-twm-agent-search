@@ -85,6 +85,7 @@ def run_episode(
                 "lost": lost,
                 "done": done,
                 "module_calls": info["module_calls"],
+                "module_outputs": info["module_outputs"],
                 "agent_llm_calls": info["llm_calls"],
                 "agent_tokens_in": info["agent_tokens_in"],
                 "agent_tokens_out": info["agent_tokens_out"],

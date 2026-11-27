@@ -140,3 +140,19 @@ def test_clean_initial_observation_strips_banner_and_objective():
     raw = ("\n\n   ________  ________\n  |        \\|        \\\n   \\$$$$$$$$| $$$$$$$$\n\n"
            "Your task: take the hat.\n\n-= Attic =-\nAn attic.\n\n>      -= Attic =-0/1")
     assert clean_initial_observation(raw, "Your task: take the hat.") == "-= Attic =-\nAn attic."
+
+
+@pytest.mark.parametrize("obs,expected", [
+    ("You can't go that way.", True),
+    ("You can't see any such thing.", True),
+    ("That's not a verb I recognise.", True),
+    ("You have to open the portal first.", True),
+    ("That doesn't seem to fit the lock.", True),
+    ("You open the gate.", False),
+    ("-= Parlor =-\nYou hear a noise, but you can't see anything other than a desk.", False),
+    ("", False),
+])
+def test_is_rejected(obs, expected):
+    from env.common import is_rejected
+
+    assert is_rejected(obs) is expected

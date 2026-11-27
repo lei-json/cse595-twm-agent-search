@@ -9,6 +9,7 @@ STEP_INFO_DEFAULTS = {
     "agent_raw_output": None,  # raw LLM text for this step (None for non-LLM agents)
     "llm_calls": 0,  # total agent LLM calls this step (action + modules)
     "module_calls": {"plan": 0, "reflect": 0, "memory": 0, "validity": 0},
+    "module_outputs": {},  # raw text of module calls made this step (plan/reflect/memory/validity)
     "agent_tokens_in": 0,
     "agent_tokens_out": 0,
     "parse_failed": False,  # couldn't parse "Action: ..." -> fell back to "look"

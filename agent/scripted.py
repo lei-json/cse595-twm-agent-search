@@ -28,3 +28,15 @@ class ScriptedAgent:
 
 def walkthrough_agent(games_dir: str | Path, seed: int) -> ScriptedAgent:
     return ScriptedAgent(load_walkthrough(game_path(Path(games_dir), seed)))
+
+
+def noisy_walkthrough_agent(games_dir: str | Path, seed: int, design: dict) -> ScriptedAgent:
+    """Oracle that wins with a design-dependent probability (deterministic per design and seed),
+    so smoke runs produce non-degenerate success rates. SMOKE TESTS ONLY."""
+    import random
+
+    skill = 0.25 + 0.6 * random.Random(f"skill:{design['id']}").random()
+    walkthrough = load_walkthrough(game_path(Path(games_dir), seed))
+    if random.Random(f"{design['id']}:{seed}").random() < skill:
+        return ScriptedAgent(walkthrough)
+    return ScriptedAgent(walkthrough[:-1], fallback="look")  # never finishes -> runs out of budget

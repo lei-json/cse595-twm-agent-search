@@ -43,10 +43,11 @@ def module_key(d: dict) -> tuple:
     return tuple(d[f] for f in FIELDS if f != "id")
 
 
-def load_design(path: str | Path) -> dict:
+def load_design(path: str | Path, require_name_match: bool = True) -> dict:
+    """require_name_match=False allows files like runs/<id>/final_design.json."""
     path = Path(path)
     d = validate_design(json.loads(path.read_text()))
-    if path.stem != d["id"]:
+    if require_name_match and path.stem != d["id"]:
         raise DesignError(f"{path.name}: file name must equal id ({d['id']})")
     return d
 

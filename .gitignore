@@ -14,3 +14,9 @@ wheels/
 
 # Generated TextWorld games: regenerate with scripts/generate_games.py (never commit)
 games/
+
+# Downloaded Word2World validation data (scripts/twm_single_step_accuracy.py fetches it)
+data/
+
+# Offline smoke-test outputs (bash scripts/smoke_test.sh clean)
+runs/zz_*

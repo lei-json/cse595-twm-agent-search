@@ -1,0 +1,23 @@
+# Can Text World Models Reliably Guide Automated Agent Design?
+
+CSE 595 (NLP) team project. We score typed LLM-agent designs in the real TextWorld engine and in a frozen
+text world model (Word2World's `WorldModel-Textworld-Qwen2.5-7B`). The question is when the simulator's scores
+stay trustworthy as a search keeps selecting on them. There are four angles: fixed-pool ranking, best-of-N
+selection bias, adaptive search, and failure analysis. Project docs are in `docs/`. Code conventions, frozen
+contracts and every command are in [CLAUDE.md](CLAUDE.md).
+
+## Quick start
+```bash
+uv sync                                                   # Python 3.13 (uv-managed), TextWorld, openai, scipy...
+uv run pytest                                             # ~100 tests, ~10 s
+uv run python scripts/generate_games.py --split all       # TextWorld games from configs/seeds.json (gitignored)
+bash scripts/smoke_test.sh                                # every pipeline end to end, offline, no LLMs
+```
+
+## Running for real (GPU)
+1. Serve the simulator: `vllm serve X1AOX1A/WorldModel-Textworld-Qwen2.5-7B --port 8000`, then validate it with
+   `scripts/twm_single_step_accuracy.py`.
+2. Serve the agent backbone (vLLM or Ollama; not a Qwen model) and set `AGENT_MODEL` / `AGENT_BASE_URL`.
+3. Run the pilot: `scripts/pilot.py backbones ...`, then `scripts/pilot.py paired ...`.
+4. Run the angles: `run_angle1.py`, `run_eval.py` (Angle 2 and held-out), `run_angle3.py`, `run_angle4.py`. The
+   analysis and figure scripts read only the logs in `runs/`.

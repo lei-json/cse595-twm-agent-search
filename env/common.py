@@ -51,6 +51,11 @@ REJECTION_PATTERNS = (
     "you can't see any such thing",
     "i only understood you as far as",
     "that's not something you can",
+    "you need to",
+    "you have to",
+    "doesn't seem to fit",
+    "is welded shut",
+    "is locked",
 )
 
 
@@ -84,8 +89,14 @@ def classify_end(won: bool, lost: bool, quit: bool, steps_used: int, step_budget
 
 
 def is_rejected(observation: str) -> bool:
-    o = (observation or "").lower()
-    return any(p in o for p in REJECTION_PATTERNS)
+    """True if the engine rejected the command. Rejections are one short line ("You can't go that way.");
+    room descriptions start with a "-= Room =-" header and their flavour text can contain the same
+    phrases ("...but you can't see anything other than a desk"), so only a short first line is checked."""
+    o = (observation or "").strip()
+    if not o or "-= " in o:
+        return False
+    first = o.splitlines()[0].lower()
+    return len(first) <= 120 and any(p in first for p in REJECTION_PATTERNS)
 
 
 def load_constants(path: Path = CONSTANTS_PATH) -> dict:

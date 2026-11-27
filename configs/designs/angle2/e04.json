@@ -1,0 +1,9 @@
+{
+  "id": "e04",
+  "planning": false,
+  "react": true,
+  "reflection": true,
+  "memory": true,
+  "validity_check": false,
+  "strategy": "Use the exact object names from the latest observation in every command."
+}
