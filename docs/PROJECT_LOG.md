@@ -466,10 +466,54 @@ machine's clock (UTC).
    observations** (teacher-forced). Llama called 10/10 both ways. Teacher-forced replays with Qwen will
    therefore under-report wins. Keep this in mind when interpreting Angle 4.
 
+### The experiments (plan v2 + random arm)
+- **Commits:**
+  - `a54dfd4`: tw-simple, vLLM 0.34.0, paid meta-agent; pushed to `myversion/feature/random`;
+  - `1e39c76`: cost comparison table.
+  - Code is copied to the GPU with `rsync`, so manifests record a clean commit.
+- **User decision:** restore Angle 3's random arm (`angle3_random_s1`, `--workers 8`). The held-out tests then
+  cover d01 plus all 3 final designs (≤200 games). EXPERIMENT_CONFIG.md updated: ~1,640 games in all.
+- **Coverage check against the proposal and Execution Plan**, for every angle:
+  - Angle 1: τ_b, regret, disagreement and the sim−real gap with paired-bootstrap CIs, plus Figure 1.
+  - Angle 2: A/B/C, luck and simulator error with CIs, plus Figure 2.
+  - Angle 3: Figure 3 (sim, real and random arms) and `angle3_by_generation.csv`.
+  - Held-out: paired difference from d01 with CIs.
+  - Angle 4: replay with error bins and a hand-check sample, the behaviour chart, targeted exploits.
+  - All of these already ran on real-model data in the live smoke test.
+  - **Missing: the proposal's cost comparison.** Added `scripts/cost_summary.py`, which reports sim vs real
+    calls, tokens and wall-clock per game plus agent module calls, writes `runs/cost_summary.csv` and
+    `runs/cost_by_engine.csv`, and skips copied episodes. It has a unit test and now runs in both smoke tests.
+    109 tests pass.
+- **Phase A started 08:37:**
+  - window 0: `run_angle1.py --dtype bf16 --serving-stack "vLLM 0.34.0" --gpu-type A100-SXM4-80GB --limit-seeds 15 --workers 32`
+    (log `~/angle1.log`);
+  - window 2: `run_eval.py --angle 2 --designs configs/designs/angle1 --split fresh --engines real,sim --run-id angle2_fresh ... --limit-seeds 15 --workers 16`
+    (log `~/angle2.log`).
+  - Both are in `~/phaseA.sh`.
+  - Early load: GPU at 100%, ~36–40 agent requests running, none waiting, KV cache 6–37% used. The work is
+    GPU-bound; combined ~1,200 games/h.
+- **Phases B and C start automatically** (scripts `~/phaseB.sh`, `~/run_arm.sh`, `~/phaseC.sh`; tmux windows
+  `auto-B` and `auto-C`; logs `~/phaseB.log` and `~/phaseC.log`).
+  - **B**, when Angle 1 finishes:
+    - Angle 3 arms in windows `a3-real`, `a3-sim` and `a3-random`, each with
+      `--search-seed 1 --generations 3 --limit-seeds 15 --reuse-initial-from angle1_search`, at 16, 16 and 8
+      workers;
+    - `analyze_angle1` and `plot_figure1`;
+    - `run_angle4.py replay --runs angle1_search --top-gap 3 --gap-run angle1_search --workers 8`.
+  - **C**, when Angle 2 and all three arms finish:
+    - `analyze_angle2 --Ns 2 4 8` and `plot_figure3` (3 arms);
+    - Angle 4 behaviour and targeted;
+    - held-out: `--split test --limit-seeds 50 --workers 48`, d01 + 3 final designs;
+    - `analyze_heldout --baseline d01` and `cost_summary.py`;
+    - then `tar czf ~/results_<date>.tgz runs figures`.
+- An earlier attempt to create `phaseB.sh` through an inline heredoc broke on quoting. Part of it ran on the Mac
+  and failed at argument parsing: nothing started, and the stray `~/angle3_.log` on the Mac was removed. The
+  scripts are now copied over as files.
+
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
-- commit and push;
-- on the GPU (Session 4): the live smoke test, the pilot, then phases A–C of `docs/EXPERIMENT_CONFIG.md`.
+- finish phases A–C on the GPU (running), copy `results_<date>.tgz` to the Mac, destroy the instance;
+- write up the results.
 
 ## Reproducing this log's checks on another machine
 ```bash

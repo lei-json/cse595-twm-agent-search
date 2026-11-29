@@ -58,11 +58,11 @@ The whole study must finish in **under 3 hours on one A100 80 GB**, about 2.6–
 | **Angle 3**, real arm | `angle3_real_s1` | 4 initial (copied) + 12 new | search, 15 | real | **180** | **16** |
 | **Angle 3**, sim arm | `angle3_sim_s1` (+ `_hidden`) | 4 initial (copied) + 12 new | search, 15 | sim (+ hidden real) | **360** | **16** (32 in flight) |
 | **Angle 3**, random arm | `angle3_random_s1` | 4 initial (copied) + 12 random | search, 15 | real | **180** | **8** |
-| **Held-out** | `heldout` | d01 + the 2 final designs (played once if they're the same) | test, 50 | real | **≤150** | **48** |
+| **Held-out** | `heldout` | d01 + the 3 final designs (real, sim, random arms; played once if they're the same) | test, 50 | real | **≤200** | **48** |
 | Angle 4, replay | `angle4_replay` | top 3 sim−real gap designs of Angle 1 | their 15 real games each | simulator only | ≤45 replays | 8 |
 | Angle 4, targeted | `angle4_targeted` | sim-won / real-lost pairs of `angle3_sim_s1` | — | both | ≤50 replays | 8 |
 | Angle 4, behaviour | figures only | Angle 1 vs `angle3_sim_s1` | — | — | none | — |
-| **Total games** | | | | | **~1,590** (+ ~30 per pilot candidate) | |
+| **Total games** | | | | | **~1,640** (+ ~30 per pilot candidate) | |
 
 **How each experiment works.**
 - **Angle 2** draws N designs at random, keeps the one with the best simulator score on the search games, and
