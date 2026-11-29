@@ -15,12 +15,36 @@ start an experiment before **step 5b (live smoke test)** and **step 6 (the pilot
   | L40S / A40 48 GB | tight | works, but little room for many parallel games; Gemma 4 E4B as the agent is easier |
   | 2×T4 (Kaggle) | no | the simulator alone needs both cards |
 
-- **Image:** Ubuntu 22.04/24.04 with CUDA 12.x (e.g. RunPod's PyTorch template or a Vast.ai CUDA image).
-- **Disk:** at least **150 GB**. Model weights are about 15 GB for the simulator, about 24 GB for Gemma 12B, and
-  more for any other pilot candidates.
+- **Image:** Ubuntu 22.04/24.04 with a recent NVIDIA driver. On **vast.ai**, pick a plain CUDA or PyTorch
+  template in **SSH** mode. No open ports are needed: both servers run on `localhost`.
+- **vast.ai search filters:**
+  - GPU: **A100 80 GB** (SXM4 or PCIe);
+  - **Max CUDA ≥ 12.9**: the vLLM nightly build needed for Gemma 4 (step 3) is built for CUDA 12.9;
+  - reliability ≥ 99%;
+  - download speed ≥ 500 Mbps (~40 GB of weights).
+- **Disk: 120 GB recommended; 90 GB works if only one agent model is downloaded.** vast.ai can't grow the
+  disk of a running instance, so choose it when renting. Rough budget:
+
+  | Item | Size |
+  |---|---|
+  | Simulator weights | ~15 GB |
+  | Gemma 4 12B weights | ~23 GB |
+  | vLLM nightly environment (torch + CUDA libraries) | ~10–12 GB |
+  | Project environment, games, runs | ~3 GB |
+  | OS image | ~10 GB |
+  | **Total** | **~60–65 GB** |
+  | gpt-oss-20b weights, only if the pilot needs the alternative | +13 GB |
+
 - **Accounts:**
-  - a **Hugging Face token**, after accepting the Gemma licence on its model page (Gemma is gated);
-  - a **Groq API key**, for Angle 3's meta-agent.
+  - a **Hugging Face token** (read access), after accepting the Gemma licence on the
+    [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) page (Gemma is gated);
+  - an **OpenRouter API key** for Angle 3's meta-agent: `openai/gpt-oss-120b:free` on the free tier.
+    - Check that the model is still on the free list ([openrouter.ai/models?q=free](https://openrouter.ai/models?q=free)).
+    - In OpenRouter's **Settings → Privacy**, allow the free endpoints; without that, free models return
+      "No endpoints found matching your data policy".
+    - The free tier allows 20 requests/minute and **50 requests/day** (1,000/day once you've bought $10 of
+      credit). The study makes ≤~40 meta-agent calls in all.
+- **On the clock:** vast.ai bills storage even while an instance is stopped. **Destroy** it after step 8.
 
 **Time and cost.** These are estimates for the agreed study, **v2 in [EXPERIMENT_CONFIG.md](EXPERIMENT_CONFIG.md)**:
 ~1,410 games, with `--workers` keeping ~48 games in flight. Angle 1's progress lines give the measured rate.
@@ -43,7 +67,7 @@ followed) needed ~6.5–7 h (v1) and ~12–16 h (v0, the proposal's full size) o
 ## 1. Machine basics
 
 ```bash
-sudo apt-get update && sudo apt-get install -y build-essential git tmux   # jericho (TextWorld) compiles C code
+apt-get update && apt-get install -y build-essential git tmux   # jericho (TextWorld) compiles C code; prefix sudo if not root (vast.ai: root)
 curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.bashrc
 nvidia-smi                                                               # confirm the GPU and driver
 ```
@@ -67,12 +91,28 @@ For a private repo, clone with a GitHub token (`https://<token>@github.com/...`)
 
 vLLM pins its own torch/CUDA stack, so keep it out of the project's environment.
 
+Gemma 4 12B needs a **vLLM nightly** build: its support (vllm-project/vllm#44429) isn't in a stable release yet,
+according to the [vLLM recipe](https://recipes.vllm.ai/Google/gemma-4-12B-it). The simulator (Qwen2.5) runs on
+the same build.
+
 ```bash
+export HF_TOKEN=hf_...                   # gated Gemma weights; put it in ~/study.env too
+# Window "dl": download both models while vLLM installs (they're cached for `vllm serve`)
+uvx --from huggingface_hub hf download X1AOX1A/WorldModel-Textworld-Qwen2.5-7B
+uvx --from huggingface_hub hf download google/gemma-4-12B-it
+# Window "main": vLLM nightly for CUDA 12.9 (needs a driver with CUDA >= 12.9: see nvidia-smi)
 uv venv ~/vllm-env --python 3.12
-source ~/vllm-env/bin/activate && uv pip install vllm && deactivate
-~/vllm-env/bin/vllm --version            # record this version for the run manifests
-export HF_TOKEN=hf_...                   # gated Gemma weights
+source ~/vllm-env/bin/activate
+uv pip install -U vllm --pre \
+    --extra-index-url https://wheels.vllm.ai/nightly/cu129 \
+    --extra-index-url https://download.pytorch.org/whl/cu129 \
+    --index-strategy unsafe-best-match
+deactivate
+~/vllm-env/bin/vllm --version            # record this version for the run manifests (it's a nightly: write it down)
 ```
+
+If the nightly breaks, the recipe's pinned Docker image `vllm/vllm-openai:gemma4-unified-cu129` is the
+fallback. On vast.ai, choose it as the instance image and run the same `vllm serve` commands inside it.
 
 ## 4. Serve both models (one tmux window each)
 
@@ -86,12 +126,21 @@ no more than about 0.9.
     --port 8000 --dtype bfloat16 --max-model-len 16384 --gpu-memory-utilization 0.30   # 48 GB card: 0.38
 ```
 
-**Window 2: agent backbone.** Serve one pilot candidate at a time. The Hugging Face repo id below is an
-example; check the exact name on the model's page.
+**Window 2: agent backbone.** Serve one pilot candidate at a time. Gemma 4 12B (`google/gemma-4-12B-it`;
+the capital **B** matters) is the default. It's text-only, takes a system role, and **doesn't think unless asked**,
+which is what the agent needs. Don't add `--reasoning-parser`.
 
 ```bash
-~/vllm-env/bin/vllm serve google/gemma-4-12b-it \
+~/vllm-env/bin/vllm serve google/gemma-4-12B-it \
     --port 8001 --dtype bfloat16 --max-model-len 8192 --gpu-memory-utilization 0.55     # 48 GB card: 0.52
+```
+
+Only if the pilot rejects Gemma (step 6), try the alternative. Delete Gemma's weights first if the disk is
+90 GB (`rm -rf ~/.cache/huggingface/hub/models--google--gemma-4-12B-it`):
+
+```bash
+~/vllm-env/bin/vllm serve openai/gpt-oss-20b --port 8001 --max-model-len 8192 --gpu-memory-utilization 0.55
+# and set AGENT_MODEL=openai/gpt-oss-20b, AGENT_EXTRA_BODY='{"reasoning_effort":"low"}' in ~/study.env
 ```
 
 **Check both are up:**
@@ -107,10 +156,19 @@ curl -s localhost:8000/v1/models && curl -s localhost:8001/v1/models
 ```bash
 export TWM_BASE_URL=http://localhost:8000/v1
 export AGENT_BASE_URL=http://localhost:8001/v1
-export AGENT_MODEL=google/gemma-4-12b-it          # must equal the name vLLM serves
-export GROQ_API_KEY=gsk_...                       # meta-agent (Angle 3); META_MODEL defaults to openai/gpt-oss-120b
-# for gpt-oss (or any thinking model) as the agent, also:
+export AGENT_MODEL=google/gemma-4-12B-it          # must equal the name vLLM serves
+# meta-agent (Angle 3): OpenRouter free tier
+export META_BASE_URL=https://openrouter.ai/api/v1
+export META_API_KEY=sk-or-...
+export META_MODEL=openai/gpt-oss-120b:free         # the same model for every arm; see EXPERIMENT_CONFIG.md
+export META_EXTRA_BODY='{"reasoning": {"effort": "low"}}'   # gpt-oss reasons first; keep it short
+# for gpt-oss (or any thinking model) as the AGENT, also:
 # export AGENT_EXTRA_BODY='{"reasoning_effort":"low"}'
+
+# one meta-agent call, and the free-tier quota left today:
+curl -s $META_BASE_URL/chat/completions -H "Authorization: Bearer $META_API_KEY" -H "Content-Type: application/json" \
+  -d "{\"model\": \"$META_MODEL\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with OK\"}]}" | head -c 600; echo
+curl -s $META_BASE_URL/key -H "Authorization: Bearer $META_API_KEY"; echo
 
 uv run python scripts/twm_single_step_accuracy.py
 ```
@@ -133,7 +191,7 @@ A tiny run of **every** pipeline with the **real** models:
 - TWM validation on 3 conversations;
 - Angle 1 with 2 designs × 2 games × both engines;
 - Angle 2;
-- Angle 3, all three arms, 1 generation, the real Groq meta-agent;
+- Angle 3, all three arms, 1 generation, the real OpenRouter meta-agent;
 - held-out;
 - Angle 4.
 
@@ -149,7 +207,7 @@ It **FAILs** on:
 - empty simulator answers;
 - missing final designs.
 
-A crash before the checks (chat-template error, out of memory, a Groq/API error) also counts as a failure. It
+A crash before the checks (chat-template error, out of memory, an OpenRouter/API error) also counts as a failure. It
 **WARNs** if the simulator never reports a win. It also prints the measured seconds per game and projects the
 Angle-1 and whole-study time at that speed.
 
@@ -294,5 +352,10 @@ terminate the instance**: idle GPUs still bill.
 | Simulator context-length errors late in games | `--max-model-len` too small | raise it (Word2World trained with 12,288 tokens) |
 | `refusing to resume ... frozen fields changed` | a model name, constant or seed file differs from the first run | restore the original setting, or start a new `--run-id` |
 | CUDA out of memory at server start | memory shares too large for the card | lower `--gpu-memory-utilization` / `--max-model-len` |
+| vLLM: `Gemma4Unified...` architecture not supported | stable vLLM, not the nightly | reinstall per step 3, or use the `vllm/vllm-openai:gemma4-unified-cu129` image |
+| vLLM nightly: CUDA driver too old | host driver below CUDA 12.9 | rent a host with Max CUDA ≥ 12.9, or use the Docker image |
+| OpenRouter 404 "No endpoints found matching your data policy" | free endpoints not allowed for the key | Settings → Privacy → allow free endpoints |
+| OpenRouter 429 / "free-models-per-day" | free quota (20/min, 50/day) used up | wait for 00:00 UTC, or buy $10 of credit (1,000/day); the client already retries short bursts |
+| OpenRouter: model not found | the `:free` model left the free list | choose another large free model, record it in EXPERIMENT_CONFIG.md, use it for both arms |
 | games/h stops rising when you add workers | too many games in flight: the KV cache is full and vLLM queues requests | keep the total near 48; check `GPU KV cache usage` in the vLLM log |
 | Connection errors only at high `--workers` | the server or the open-file limit is overwhelmed | `ulimit -n 65536` in every window; lower the workers |

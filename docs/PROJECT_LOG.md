@@ -217,6 +217,15 @@ cover the Angle-4 failure paths.
 - vLLM's temperature-0 decoding isn't batch-invariant, so server load can flip a rare token. This already held
   whenever processes shared a server, and it affects both engines alike; the code's outcomes don't depend on N.
 
+- **Models and platform for the GPU run (2026-11-29):**
+  - the GPU is an A100 80 GB on vast.ai;
+  - the agent is `google/gemma-4-12B-it`, which needs a vLLM **nightly** build (support for it isn't in a stable
+    release yet), with `openai/gpt-oss-20b` as the alternative;
+  - the meta-agent is `openai/gpt-oss-120b:free` on **OpenRouter's free tier**, replacing Groq. It's the same
+    model as planned, so the meta-agent doesn't change. `llm/client.py`'s META default now points to OpenRouter
+    and accepts `OPENROUTER_API_KEY`.
+  Setup steps: `docs/GPU_SETUP.md` steps 0–5.
+
 ### Verification
 - **Unit tests: 107 passed** (98 + 9 in `tests/test_workers.py`): 1 vs 6 workers give identical outcomes; one
   env per thread, all closed; every step line valid and complete per attempt_id; a shared env dict is refused
