@@ -1108,6 +1108,62 @@
    "real|bbq|not won": 5
   }
  },
+ "funnel": {
+  "real": {
+   "n": 360,
+   "all": {
+    "took_key": 0.9778,
+    "unlocked_door": 0.8917,
+    "reached_kitchen": 0.8806,
+    "placed_food_on_stove_or_bbq": 0.1444,
+    "won": 0.1306,
+    "loop3": 0.2167
+   },
+   "losses": {
+    "took_key": 0.9744,
+    "unlocked_door": 0.8754,
+    "reached_kitchen": 0.8626,
+    "placed_food_on_stove_or_bbq": 0.016,
+    "won": 0.0,
+    "loop3": 0.2492
+   },
+   "wins": {
+    "took_key": 1.0,
+    "unlocked_door": 1.0,
+    "reached_kitchen": 1.0,
+    "placed_food_on_stove_or_bbq": 1.0,
+    "won": 1.0,
+    "loop3": 0.0
+   }
+  },
+  "sim": {
+   "n": 360,
+   "all": {
+    "took_key": 0.0,
+    "unlocked_door": 0.0111,
+    "reached_kitchen": 0.9972,
+    "placed_food_on_stove_or_bbq": 0.5167,
+    "won": 0.5222,
+    "loop3": 0.1194
+   },
+   "losses": {
+    "took_key": 0.0,
+    "unlocked_door": 0.0174,
+    "reached_kitchen": 0.9942,
+    "placed_food_on_stove_or_bbq": 0.0116,
+    "won": 0.0,
+    "loop3": 0.2035
+   },
+   "wins": {
+    "took_key": 0.0,
+    "unlocked_door": 0.0053,
+    "reached_kitchen": 1.0,
+    "placed_food_on_stove_or_bbq": 0.9787,
+    "won": 1.0,
+    "loop3": 0.0426
+   }
+  }
+ },
  "seeds": {
   "per_seed": [
    {

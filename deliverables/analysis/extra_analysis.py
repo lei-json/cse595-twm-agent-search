@@ -283,6 +283,28 @@ for k, rs in by.items():
 wins["put_attempts"] = dict(puts)
 R["wins"] = wins
 
+# --------------------------------------------------------------------------- progress funnel (error analysis)
+def progress(rs: list[dict]) -> dict:
+    took_key = any(re.match(r"take .*key", s["action"]) and s["next_observation"].lower().startswith("you take")
+                   for s in rs)
+    unlocked = any(s["next_observation"].lower().startswith("you unlock") for s in rs)
+    kitchen = any("-= kitchen =-" in s["next_observation"].lower() for s in rs)
+    placed = any(re.match(r"put .+ on (stove|bbq)$", s["action"]) for s in rs)
+    longest, run = 1, 1
+    for a, b in zip(rs, rs[1:]):
+        run = run + 1 if a["action"] == b["action"] else 1
+        longest = max(longest, run)
+    return {"took_key": took_key, "unlocked_door": unlocked, "reached_kitchen": kitchen,
+            "placed_food_on_stove_or_bbq": placed, "won": bool(rs[-1]["won"]), "loop3": longest >= 3}
+
+
+funnel = {}
+for eng in ("real", "sim"):
+    df = pd.DataFrame([progress(rs) for (d, seed, e), rs in by.items() if e == eng])
+    funnel[eng] = {"n": len(df), "all": df.mean().round(4).to_dict(),
+                   "losses": df[~df.won].mean().round(4).to_dict(), "wins": df[df.won].mean().round(4).to_dict()}
+R["funnel"] = funnel
+
 # --------------------------------------------------------------------------- seeds
 seed_tab = both.groupby(["seed", "engine"]).won.sum().unstack().astype(int)
 t = sps.spearmanr(seed_tab["real"], seed_tab["sim"])
@@ -359,7 +381,7 @@ R["n_games_played_total"] = games
 
 json.dump(R, open(OUT, "w"), indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
 print(f"wrote {OUT}")
-for k in ("confusion", "reliability", "variance", "divergence", "wins", "seeds", "replay", "targeted"):
+for k in ("confusion", "reliability", "variance", "divergence", "wins", "seeds", "replay", "targeted", "funnel"):
     v = R[k]
     print(k, json.dumps({kk: vv for kk, vv in v.items() if kk not in ("per_design", "per_seed", "examples",
                                                                      "pooled30_scores")}, default=str)[:900])
