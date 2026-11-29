@@ -357,10 +357,10 @@
    "design_id": "d01",
    "n": 50,
    "success_rate": 0.2,
-   "diff_vs_baseline": NaN,
-   "lo": NaN,
-   "hi": NaN,
-   "n_paired": NaN
+   "diff_vs_baseline": null,
+   "lo": null,
+   "hi": null,
+   "n_paired": null
   },
   {
    "design_id": "sim-s1-g1-4",
@@ -416,7 +416,7 @@
    "generation": 0,
    "best_design": "d01",
    "best_score": 0.1333,
-   "best_hidden_real": NaN
+   "best_hidden_real": null
   },
   {
    "run": "angle3_real_s1",
@@ -425,7 +425,7 @@
    "generation": 1,
    "best_design": "d01",
    "best_score": 0.1333,
-   "best_hidden_real": NaN
+   "best_hidden_real": null
   },
   {
    "run": "angle3_real_s1",
@@ -434,7 +434,7 @@
    "generation": 2,
    "best_design": "d01",
    "best_score": 0.1333,
-   "best_hidden_real": NaN
+   "best_hidden_real": null
   },
   {
    "run": "angle3_real_s1",
@@ -443,7 +443,7 @@
    "generation": 3,
    "best_design": "d01",
    "best_score": 0.1333,
-   "best_hidden_real": NaN
+   "best_hidden_real": null
   },
   {
    "run": "angle3_random_s1",
@@ -452,7 +452,7 @@
    "generation": 0,
    "best_design": "d01",
    "best_score": 0.1333,
-   "best_hidden_real": NaN
+   "best_hidden_real": null
   },
   {
    "run": "angle3_random_s1",
@@ -461,7 +461,7 @@
    "generation": 1,
    "best_design": "d01",
    "best_score": 0.1333,
-   "best_hidden_real": NaN
+   "best_hidden_real": null
   },
   {
    "run": "angle3_random_s1",
@@ -470,7 +470,7 @@
    "generation": 2,
    "best_design": "d01",
    "best_score": 0.1333,
-   "best_hidden_real": NaN
+   "best_hidden_real": null
   },
   {
    "run": "angle3_random_s1",
@@ -479,7 +479,7 @@
    "generation": 3,
    "best_design": "d01",
    "best_score": 0.1333,
-   "best_hidden_real": NaN
+   "best_hidden_real": null
   }
  ],
  "angle4_replay_summary": [
@@ -520,7 +520,7 @@
  "cost_by_engine": [
   {
    "engine": "real",
-   "simulator": NaN,
+   "simulator": null,
    "n_games": 1025.0,
    "success_rate": 0.1034,
    "mean_steps_used": 19.5473,
@@ -596,9 +596,9 @@
    "mean_agent_calls": 0.5794,
    "mean_agent_tokens_in": 0.7129,
    "mean_agent_tokens_out": 0.7804,
-   "mean_twm_calls": NaN,
-   "mean_twm_tokens_in": NaN,
-   "mean_twm_tokens_out": NaN,
+   "mean_twm_calls": null,
+   "mean_twm_tokens_in": null,
+   "mean_twm_tokens_out": null,
    "mean_calls_plan": 1.0169,
    "mean_calls_reflect": 0.219,
    "mean_calls_memory": 0.4554,
@@ -618,9 +618,9 @@
    "mean_agent_calls": 0.7046,
    "mean_agent_tokens_in": 0.8328,
    "mean_agent_tokens_out": 0.919,
-   "mean_twm_calls": NaN,
-   "mean_twm_tokens_in": NaN,
-   "mean_twm_tokens_out": NaN,
+   "mean_twm_calls": null,
+   "mean_twm_tokens_in": null,
+   "mean_twm_tokens_out": null,
    "mean_calls_plan": 0.9404,
    "mean_calls_reflect": 0.3538,
    "mean_calls_memory": 0.6494,

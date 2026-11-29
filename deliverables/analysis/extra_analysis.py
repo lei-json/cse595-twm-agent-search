@@ -379,7 +379,20 @@ for run in ("angle1_search", "angle2_fresh", "angle3_real_s1", "angle3_sim_s1", 
     games += int((~e.get("copied_from", pd.Series([None] * len(e))).notna()).sum()) if "copied_from" in e else len(e)
 R["n_games_played_total"] = games
 
-json.dump(R, open(OUT, "w"), indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
+def clean(o):
+    """Strict JSON: numpy scalars -> Python, NaN/inf -> null."""
+    if isinstance(o, dict):
+        return {str(k): clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [clean(v) for v in o]
+    if hasattr(o, "item"):
+        o = o.item()
+    if isinstance(o, float) and not np.isfinite(o):
+        return None
+    return o
+
+
+json.dump(clean(R), open(OUT, "w"), indent=1, allow_nan=False, default=str)
 print(f"wrote {OUT}")
 for k in ("confusion", "reliability", "variance", "divergence", "wins", "seeds", "replay", "targeted", "funnel"):
     v = R[k]
