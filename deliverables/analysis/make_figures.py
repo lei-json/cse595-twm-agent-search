@@ -33,7 +33,7 @@ GRAY, INK, INK2, GRID = "#9c9c9c", "#191919", "#666666", "#e6e6e6"
 
 def style(mode: str) -> dict:
     """mode 'paper' -> small type for an ACL column; 'big' -> slides/poster."""
-    base = {"paper": 8, "big": 17, "poster": 23}[mode]
+    base = {"paper": 8, "big": 17, "poster": 22}[mode]
     plt.rcParams.update({
         "font.family": "sans-serif", "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"],
         "font.size": base, "axes.titlesize": base + (0.5 if mode == "paper" else 2), "axes.labelsize": base,
@@ -48,8 +48,15 @@ def style(mode: str) -> dict:
             "ann": base - 1, "mode": mode}
 
 
+POSTER_SIZE = {"fig_ranking": (8.2, 7.2), "fig_confusion": (9.6, 7.9), "fig_bestofn": (10.9, 7.0),
+               "fig_funnel": (10.9, 6.6), "fig_headline": (10.9, 5.8), "fig_validation": (10.9, 6)}
+
+
 def sz(paper, big, mode):
-    return paper if mode == "paper" else big if mode == "big" else tuple(v * 1.3 for v in big)
+    if mode == "poster":
+        import inspect
+        return POSTER_SIZE.get(inspect.stack()[1].function, tuple(v * 1.3 for v in big))
+    return paper if mode == "paper" else big
 
 
 def save(fig, name: str, mode: str):
@@ -81,17 +88,17 @@ def fig_ranking(mode):
     ax.text(0.76, 0.79, "calibrated (y = x)", color=INK2, fontsize=s["ann"], rotation=45, ha="center",
             va="bottom", rotation_mode="anchor")
     ax.fill_between([0, 1], [0, 1], [1, 1], color=SIM, alpha=0.05, lw=0)
-    ax.text(0.40, 0.95, "simulator optimistic", color=INK2, fontsize=s["ann"], ha="left", va="top", style="italic")
+    ax.text(0.27, 0.975, "simulator optimistic", color=INK2, fontsize=s["ann"], ha="left", va="top", style="italic")
     n = 15
     for d, r in q.iterrows():
         lo, hi = wilson(round(r.S_sim * n), n)
         ax.plot([r.S_real, r.S_real], [lo, hi], color=SIM, alpha=0.25, lw=s["lw"] * 0.6, zorder=2)
     jit = {d: (i % 3 - 1) * 0.006 for i, d in enumerate(q.index)}
     ax.scatter(q.S_real + q.index.map(jit), q.S_sim, s=s["ms"] ** 2 * 1.6, color=SIM, edgecolor="white",
-               lw=0.8, zorder=4, label="Qwen-7B TWM (study)")
+               lw=0.8, zorder=4, label="Qwen-7B TWM")
     ax.scatter(ll.S_real - ll.index.map(jit), ll.S_sim, s=s["ms"] ** 2 * 1.4, facecolor="white",
                edgecolor=THIRD, lw=1.4 if mode == "paper" else 2.6, marker="s", zorder=3,
-               label="Llama-8B TWM (robustness)")
+               label="Llama-8B TWM")
     for d in ("d07", "d06", "d03", "d04", "d02", "d10"):
         ax.annotate(d, (q.S_real[d] + jit[d], q.S_sim[d]), xytext=(5, -3),
                     textcoords="offset points", fontsize=s["ann"] - 0.5, color=INK2) if d != "d06" else \
@@ -107,7 +114,7 @@ def fig_ranking(mode):
     ax.set_ylim(-0.02, 1.0)
     ax.set_xlabel("real TextWorld success rate (15 games)")
     ax.set_ylabel("simulated success rate (same 15 games)")
-    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.13), handletextpad=0.3)
+    ax.legend(loc="center right", bbox_to_anchor=(1.0, 0.33), handletextpad=0.3)
     ax.set_aspect("equal")
     save(fig, "fig_ranking", mode)
 
