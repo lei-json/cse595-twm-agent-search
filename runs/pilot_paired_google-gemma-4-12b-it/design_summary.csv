@@ -1,0 +1,3 @@
+design_id,split,engine,n_games,n_won,success_rate
+d01,dev,real,5,1,0.2
+d01,dev,sim,5,5,1.0

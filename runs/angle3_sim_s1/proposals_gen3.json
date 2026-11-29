@@ -1,0 +1,38 @@
+[
+  {
+    "id": "sim-s1-g3-1",
+    "planning": false,
+    "react": true,
+    "reflection": false,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Skip upfront planning, but after each observation update a persistent location/inventory log and run a grammar check on every generated command to avoid invalid moves."
+  },
+  {
+    "id": "sim-s1-g3-2",
+    "planning": true,
+    "react": true,
+    "reflection": false,
+    "memory": true,
+    "validity_check": false,
+    "strategy": "Create a brief 2\u2011step high\u2011level plan before acting, keep a live notepad of where you are and what you hold, and always prepend Thought for transparent reasoning."
+  },
+  {
+    "id": "sim-s1-g3-3",
+    "planning": false,
+    "react": true,
+    "reflection": true,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "When an action fails, write a one\u2011sentence lesson, rewrite the command using validity checks, and rely on a constantly updated inventory/location log to guide the next move."
+  },
+  {
+    "id": "sim-s1-g3-4",
+    "planning": true,
+    "react": false,
+    "reflection": false,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Generate a concise 3\u2011step plan at the start, maintain a notepad of current room and items, and enforce grammar validation on every command; omit Thought\u2011Action wrappers to save steps."
+  }
+]

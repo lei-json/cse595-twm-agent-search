@@ -1,0 +1,2 @@
+model,n_games,success_rate,games_per_hour,workers,s_per_game,mean_steps,agent_calls_per_game,in_band
+google/gemma-4-12B-it,20,0.4,2250.4,20,26.246085,17.9,17.9,True

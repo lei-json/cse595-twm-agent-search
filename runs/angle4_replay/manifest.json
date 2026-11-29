@@ -1,0 +1,21 @@
+{
+  "run_id": "angle4_replay",
+  "angle": 4,
+  "analysis": "teacher_forced_replay",
+  "source_runs": [
+    "angle1_search"
+  ],
+  "designs": [
+    "d07",
+    "d06",
+    "d05"
+  ],
+  "twm_model": "X1AOX1A/WorldModel-Textworld-Qwen2.5-7B",
+  "drift_step": 8,
+  "git_commit": "1e39c76",
+  "platform": "Linux x86_64 py3.13.18",
+  "start_time": "2026-11-29T09:03:00+00:00",
+  "end_time": "2026-11-29T09:07:00+00:00",
+  "n_steps": 889,
+  "n_wrong": 764
+}

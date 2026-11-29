@@ -1,0 +1,38 @@
+[
+  {
+    "id": "real-s1-g3-1",
+    "planning": true,
+    "react": true,
+    "reflection": true,
+    "memory": true,
+    "validity_check": false,
+    "strategy": "Plan a full quest pipeline, then after each action update a checklist and only proceed if the next step still satisfies the overall goal hierarchy."
+  },
+  {
+    "id": "real-s1-g3-2",
+    "planning": false,
+    "react": true,
+    "reflection": true,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Immediately record location and inventory, reflect on every failure, and use validity checks to rewrite commands before retrying."
+  },
+  {
+    "id": "real-s1-g3-3",
+    "planning": true,
+    "react": false,
+    "reflection": true,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Generate a concise step\u2011by\u2011step plan and stick to it, but after each failed action reflect and adjust the plan without extra per\u2011action thoughts."
+  },
+  {
+    "id": "real-s1-g3-4",
+    "planning": false,
+    "react": true,
+    "reflection": false,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Maintain a dynamic inventory and location notebook, use reactive thinking for each move, and rely on grammar checks to prevent invalid commands."
+  }
+]

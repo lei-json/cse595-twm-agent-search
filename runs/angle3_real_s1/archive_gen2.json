@@ -1,0 +1,158 @@
+[
+  {
+    "design": {
+      "id": "d01",
+      "planning": false,
+      "react": true,
+      "reflection": false,
+      "memory": false,
+      "validity_check": false,
+      "strategy": ""
+    },
+    "score": 0.13333333333333333,
+    "generation": 0
+  },
+  {
+    "design": {
+      "id": "d03",
+      "planning": true,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Open containers before leaving a room."
+    },
+    "score": 0.13333333333333333,
+    "generation": 0
+  },
+  {
+    "design": {
+      "id": "d06",
+      "planning": false,
+      "react": true,
+      "reflection": false,
+      "memory": true,
+      "validity_check": false,
+      "strategy": ""
+    },
+    "score": 0.0,
+    "generation": 0
+  },
+  {
+    "design": {
+      "id": "d09",
+      "planning": false,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": false,
+      "strategy": ""
+    },
+    "score": 0.06666666666666667,
+    "generation": 0
+  },
+  {
+    "design": {
+      "id": "real-s1-g1-1",
+      "planning": true,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "First map the room layout, then collect all needed items before attempting the goal. Re\u2011evaluate after each action."
+    },
+    "score": 0.13333333333333333,
+    "generation": 1
+  },
+  {
+    "design": {
+      "id": "real-s1-g1-2",
+      "planning": true,
+      "react": false,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Generate a concise step\u2011by\u2011step plan and stick to it, only revising when a reflection indicates a dead end."
+    },
+    "score": 0.0,
+    "generation": 1
+  },
+  {
+    "design": {
+      "id": "real-s1-g1-3",
+      "planning": false,
+      "react": true,
+      "reflection": true,
+      "memory": false,
+      "validity_check": true,
+      "strategy": "Use reactive thinking with on\u2011the\u2011fly validity checks; after each failure, reflect and adjust the next action."
+    },
+    "score": 0.06666666666666667,
+    "generation": 1
+  },
+  {
+    "design": {
+      "id": "real-s1-g1-4",
+      "planning": false,
+      "react": false,
+      "reflection": false,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Maintain an up\u2011to\u2011date inventory and location notebook; rely on grammar\u2011checked commands without extra reasoning."
+    },
+    "score": 0.0,
+    "generation": 1
+  },
+  {
+    "design": {
+      "id": "real-s1-g2-1",
+      "planning": true,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "First, enumerate all objects in the current room. Then, create a checklist of required items for the goal and update it after each action. Only issue commands that advance the checklist."
+    },
+    "score": 0.13333333333333333,
+    "generation": 2
+  },
+  {
+    "design": {
+      "id": "real-s1-g2-2",
+      "planning": true,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Generate a high\u2011level goal hierarchy (e.g., explore \u2192 collect \u2192 use) and after each step verify that the next action satisfies the immediate sub\u2011goal while keeping a running inventory log."
+    },
+    "score": 0.0,
+    "generation": 2
+  },
+  {
+    "design": {
+      "id": "real-s1-g2-3",
+      "planning": true,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Before moving, simulate the outcome of the proposed action in a brief internal narrative; if the simulation predicts failure, rewrite the action using the validity check."
+    },
+    "score": 0.0,
+    "generation": 2
+  },
+  {
+    "design": {
+      "id": "real-s1-g2-4",
+      "planning": true,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Maintain a dynamic map of visited rooms and locked doors; after each move, reflect on discovered obstacles and adjust the plan to prioritize unlocking or bypassing them."
+    },
+    "score": 0.0,
+    "generation": 2
+  }
+]

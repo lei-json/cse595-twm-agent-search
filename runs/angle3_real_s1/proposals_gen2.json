@@ -1,0 +1,38 @@
+[
+  {
+    "id": "real-s1-g2-1",
+    "planning": true,
+    "react": true,
+    "reflection": true,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "First, enumerate all objects in the current room. Then, create a checklist of required items for the goal and update it after each action. Only issue commands that advance the checklist."
+  },
+  {
+    "id": "real-s1-g2-2",
+    "planning": true,
+    "react": true,
+    "reflection": true,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Generate a high\u2011level goal hierarchy (e.g., explore \u2192 collect \u2192 use) and after each step verify that the next action satisfies the immediate sub\u2011goal while keeping a running inventory log."
+  },
+  {
+    "id": "real-s1-g2-3",
+    "planning": true,
+    "react": true,
+    "reflection": true,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Before moving, simulate the outcome of the proposed action in a brief internal narrative; if the simulation predicts failure, rewrite the action using the validity check."
+  },
+  {
+    "id": "real-s1-g2-4",
+    "planning": true,
+    "react": true,
+    "reflection": true,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Maintain a dynamic map of visited rooms and locked doors; after each move, reflect on discovered obstacles and adjust the plan to prioritize unlocking or bypassing them."
+  }
+]

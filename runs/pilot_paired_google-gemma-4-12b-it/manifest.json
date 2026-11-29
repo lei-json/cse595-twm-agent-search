@@ -1,0 +1,43 @@
+{
+  "run_id": "pilot_paired_google-gemma-4-12b-it",
+  "angle": "pilot",
+  "arm": null,
+  "search_seed": null,
+  "agent": "llm",
+  "agent_model": "google/gemma-4-12B-it",
+  "twm": "twm",
+  "twm_model": "X1AOX1A/WorldModel-Textworld-Qwen2.5-7B",
+  "meta_model": null,
+  "dtype": null,
+  "serving_stack": null,
+  "gpu_type": null,
+  "temperature": 0,
+  "step_budget": 20,
+  "history_window": 8,
+  "seeds_file_hash": "sha1:8d85af12baea199832714574f4336ec27ab7879b",
+  "engines": [
+    "real",
+    "sim"
+  ],
+  "workers": 10,
+  "split": "dev",
+  "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+  ],
+  "design_ids": [
+    "d01"
+  ],
+  "designs_hash": "sha1:8b1fdd1a0b8db9dd8df6205b2d5aca709cd5e397",
+  "git_commit": "902da35-dirty",
+  "platform": "Linux x86_64 py3.13.18",
+  "start_time": "2026-11-29T08:25:23+00:00",
+  "end_time": "2026-11-29T08:26:11+00:00",
+  "n_episodes": 10,
+  "session_seconds": 47.8,
+  "session_episodes": 10,
+  "session_games_per_hour": 753.9
+}
