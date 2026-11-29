@@ -61,7 +61,7 @@ Gates, in order:
 - **Still worth implementing:** a cost-comparison summary table (calls/tokens/wall-clock, sim vs real; the
   data is already logged).
 - **Untested against the real external models:** vLLM-served TWM, Gemma under vLLM (its chat template's
-  system-role handling; it needs a vLLM nightly build), the OpenRouter free-tier meta-agent. Expect small fixes on
+  system-role handling; stable vLLM 0.34.0 serves it), the OpenRouter free-tier meta-agent. Expect small fixes on
   the first GPU run.
 - **Study size: plan v2 (decided 2026-11-29)**, ~1,410 games, under 3 h (~2.6–2.8 h) on one A100 80 GB. Every
   number (seeds, games per experiment, `--workers` per run) is in **[docs/EXPERIMENT_CONFIG.md](docs/EXPERIMENT_CONFIG.md)**;

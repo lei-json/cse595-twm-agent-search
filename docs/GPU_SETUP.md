@@ -19,7 +19,7 @@ start an experiment before **step 5b (live smoke test)** and **step 6 (the pilot
   template in **SSH** mode. No open ports are needed: both servers run on `localhost`.
 - **vast.ai search filters:**
   - GPU: **A100 80 GB** (SXM4 or PCIe);
-  - **Max CUDA ≥ 12.9**: the vLLM nightly build needed for Gemma 4 (step 3) is built for CUDA 12.9;
+  - **Max CUDA ≥ 13.0**: vLLM 0.34.0 (step 3) uses torch built for CUDA 13.0;
   - reliability ≥ 99%;
   - download speed ≥ 500 Mbps (~40 GB of weights).
 - **Disk: 120 GB recommended; 90 GB works if only one agent model is downloaded.** vast.ai can't grow the
@@ -29,7 +29,7 @@ start an experiment before **step 5b (live smoke test)** and **step 6 (the pilot
   |---|---|
   | Simulator weights | ~15 GB |
   | Gemma 4 12B weights | ~23 GB |
-  | vLLM nightly environment (torch + CUDA libraries) | ~10–12 GB |
+  | vLLM environment (torch + CUDA libraries) | ~10–12 GB |
   | Project environment, games, runs | ~3 GB |
   | OS image | ~10 GB |
   | **Total** | **~60–65 GB** |
@@ -91,28 +91,29 @@ For a private repo, clone with a GitHub token (`https://<token>@github.com/...`)
 
 vLLM pins its own torch/CUDA stack, so keep it out of the project's environment.
 
-Gemma 4 12B needs a **vLLM nightly** build: its support (vllm-project/vllm#44429) isn't in a stable release yet,
-according to the [vLLM recipe](https://recipes.vllm.ai/Google/gemma-4-12B-it). The simulator (Qwen2.5) runs on
-the same build.
+**Stable vLLM 0.34.0 (PyPI, 2026-11-16) serves both models**, Gemma 4 12B (`Gemma4UnifiedForConditionalGeneration`)
+and the simulator (Qwen2.5); no nightly build is needed. This was tested on a vast.ai A100-SXM4-80GB (driver 595,
+CUDA 13.2) on 2026-11-29. vLLM 0.34.0 uses torch 2.14 built for **CUDA 13.0**, so the host driver must support
+CUDA ≥ 13.0.
 
 ```bash
 export HF_TOKEN=hf_...                   # gated Gemma weights; put it in ~/study.env too
 # Window "dl": download both models while vLLM installs (they're cached for `vllm serve`)
 uvx --from huggingface_hub hf download X1AOX1A/WorldModel-Textworld-Qwen2.5-7B
 uvx --from huggingface_hub hf download google/gemma-4-12B-it
-# Window "main": vLLM nightly for CUDA 12.9 (needs a driver with CUDA >= 12.9: see nvidia-smi)
+# Window "main": stable vLLM, plus the CUDA-13.0 build of torchaudio (vLLM pins torchaudio 2.11.0; PyPI's
+# default build of it can mismatch torch's CUDA and crash vLLM at import)
 uv venv ~/vllm-env --python 3.12
-source ~/vllm-env/bin/activate
-uv pip install -U vllm --pre \
-    --extra-index-url https://wheels.vllm.ai/nightly/cu129 \
-    --extra-index-url https://download.pytorch.org/whl/cu129 \
-    --index-strategy unsafe-best-match
-deactivate
-~/vllm-env/bin/vllm --version            # record this version for the run manifests (it's a nightly: write it down)
+uv pip install --python ~/vllm-env/bin/python vllm==0.34.0
+uv pip install --python ~/vllm-env/bin/python --no-deps --reinstall-package torchaudio \
+    torchaudio==2.11.0+cu130 --index-url https://download.pytorch.org/whl/cu130
+~/vllm-env/bin/vllm --version            # 0.34.0; record it for the run manifests (--serving-stack)
 ```
 
-If the nightly breaks, the recipe's pinned Docker image `vllm/vllm-openai:gemma4-unified-cu129` is the
-fallback. On vast.ai, choose it as the instance image and run the same `vllm serve` commands inside it.
+- **"PyTorch and TorchAudio were compiled with different CUDA versions"**: run the torchaudio line above. We hit
+  this on the first run, after installing from the nightly cu129 index, which left torch on cu130 and torchaudio on
+  cu129.
+- vast.ai's base image sets `HF_HOME=/workspace/.hf_home`, so the weights are cached there, not in `~/.cache`.
 
 ## 4. Serve both models (one tmux window each)
 
@@ -352,8 +353,8 @@ terminate the instance**: idle GPUs still bill.
 | Simulator context-length errors late in games | `--max-model-len` too small | raise it (Word2World trained with 12,288 tokens) |
 | `refusing to resume ... frozen fields changed` | a model name, constant or seed file differs from the first run | restore the original setting, or start a new `--run-id` |
 | CUDA out of memory at server start | memory shares too large for the card | lower `--gpu-memory-utilization` / `--max-model-len` |
-| vLLM: `Gemma4Unified...` architecture not supported | stable vLLM, not the nightly | reinstall per step 3, or use the `vllm/vllm-openai:gemma4-unified-cu129` image |
-| vLLM nightly: CUDA driver too old | host driver below CUDA 12.9 | rent a host with Max CUDA ≥ 12.9, or use the Docker image |
+| vLLM: `Gemma4Unified...` architecture not supported | vLLM older than 0.34.0 | reinstall per step 3 (`vllm==0.34.0`) |
+| vLLM: CUDA driver too old / `torch.cuda.is_available()` False | host driver below CUDA 13.0 | rent a host with Max CUDA ≥ 13.0 |
 | OpenRouter 404 "No endpoints found matching your data policy" | free endpoints not allowed for the key | Settings → Privacy → allow free endpoints |
 | OpenRouter 429 / "free-models-per-day" | free quota (20/min, 50/day) used up | wait for 00:00 UTC, or buy $10 of credit (1,000/day); the client already retries short bursts |
 | OpenRouter: model not found | the `:free` model left the free list | choose another large free model, record it in EXPERIMENT_CONFIG.md, use it for both arms |

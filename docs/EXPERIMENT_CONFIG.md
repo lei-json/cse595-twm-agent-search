@@ -36,7 +36,7 @@ The whole study must finish in **under 3 hours on one A100 80 GB**, about 2.6–
 | History window | last 8 steps |
 | Games (tw-make) | house theme, 5 rooms, 10 objects, quest length 3–5 (from the seed) |
 | Simulator (TWM) | `X1AOX1A/WorldModel-Textworld-Qwen2.5-7B`, bf16, vLLM |
-| Agent backbone | `google/gemma-4-12B-it` (bf16, vLLM **nightly**; thinking off) unless the pilot rejects it (alternative: `openai/gpt-oss-20b`) |
+| Agent backbone | `google/gemma-4-12B-it` (bf16, vLLM 0.34.0; thinking off) unless the pilot rejects it (alternative: `openai/gpt-oss-20b`) |
 | Meta-agent (Angle 3) | `openai/gpt-oss-120b:free` on **OpenRouter's free tier**, reasoning effort low, temperature 0.7, ≤5 attempts per proposal. The same model for both arms and the live smoke test. v2 makes ~6–30 meta calls (+ ~2–10 in the live smoke test), within the free tier's 50 requests/day. If that model has left the free list, choose another large free model **before** the live smoke test and record it here |
 | GPU | **A100 80 GB**: simulator `--gpu-memory-utilization 0.30`, agent `0.55` |
 
