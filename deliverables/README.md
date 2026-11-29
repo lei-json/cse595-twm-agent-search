@@ -28,7 +28,8 @@ Search all three deliverables for these strings:
 ## Rebuild
 ```bash
 # from the repo root
-uv run python deliverables/analysis/extra_analysis.py
+uv run python scripts/generate_games.py --seeds $(seq 2000 2014) $(seq 3000 3014) --games-dir /tmp/tw_games
+uv run python deliverables/analysis/extra_analysis.py --games-dir /tmp/tw_games   # walkthroughs: food location (analysis only)
 uv run python deliverables/analysis/make_figures.py
 uv run python deliverables/analysis/make_tables.py
 (cd deliverables/report && tectonic main.tex && mv main.pdf report.pdf)
@@ -48,3 +49,7 @@ Export the slide PDF from PowerPoint (File → Save As → PDF).
 - **First divergence:** paired games diverge at step 1 in 345 of 360; the simulator invents container contents.
 - **Win endings:** the simulator awards 47 "put X on bbq" wins; the real engine gives none.
 - **Error-analysis funnel:** real agents stall at finding the food; simulated games skip the key and lock entirely.
+- **Food location decides real success:** 56% when the food is in the kitchen fridge (6 games), 4% on the couch (6),
+  2% outdoors (18). The simulator scores these groups at 40%, 56% and 55%.
+- **Key replacement:** when the real first container holds the door key, the simulator reports a note or food
+  instead (179 of 179 games); the key never appears in simulation.

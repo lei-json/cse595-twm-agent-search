@@ -106,14 +106,14 @@ search selects on them, and find which error source dominates.\par}
 4 Failures & replay real games through the simulator \\
 \end{tabular}\par}
 \vspace{0.2in}
-{\smalltxt\color{ink2} About 1,720 games on one A100 GPU (72 min, about \$4).\par}
+{\smalltxt\color{ink2} About 1,720 games in 72 minutes on one A100 GPU (whole GPU session about \$3.70).\par}
 
 \head{Is the simulator set up right?}
 \begin{itemize}
   \item We copied its protocol from the authors' code. It scores \textbf{62\%} exact match on their test set
     (paper: 70.6\%), and a second checkpoint reproduces its paper (72\% vs 70.5\%).
   \item On general TextWorld games it \textbf{never} declared a win (0 of 44), so we used its own game
-    family, where it works best.
+    family (\texttt{tw-simple}).
 \end{itemize}
 \end{minipage}\hspace{\gut}%
 %
@@ -162,7 +162,7 @@ reality ($\phi \approx 0$).}
   \item The \textbf{lock-and-key subtask vanishes}. Real agents stall at finding the food; simulated games
     skip both.
   \item It rewards \textbf{plausible endings}: ``put the food on the bbq'' wins 47 times in simulation and
-    never for real. Targeted replay confirms 48 of 50 such exploits.
+    never in the real game. Replaying 50 simulated-only wins, 48 reproduce.
 \end{itemize}
 
 \vspace{0.5in}

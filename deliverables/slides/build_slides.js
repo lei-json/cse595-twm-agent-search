@@ -270,8 +270,8 @@ text(s, [
   { text: `Hidden state is invented: games diverge at step 1 in ${R.divergence.categories["sim invents hidden contents"]} of 360`,
     options: { bullet: true, breakLine: true } },
   { text: "The lock-and-key subtask vanishes in simulation", options: { bullet: true, breakLine: true } },
-  { text: `Plausible endings win: "put food on bbq" (${R.wins.put_attempts["sim|bbq|won"]}×), never for real; ` +
-    `${R.targeted.confirmed}/${R.targeted.n} exploits confirmed`, options: { bullet: true } },
+  { text: `Plausible endings win: "put food on bbq" (${R.wins.put_attempts["sim|bbq|won"]}×), never in the real game; ` +
+    `${R.targeted.confirmed} of ${R.targeted.n} replayed sim-only wins reproduce`, options: { bullet: true } },
 ], { x: 0.6, y: 5.0, w: 5.6, h: 1.8, fontSize: 16, paraSpaceAfter: 6 });
 card(s, 6.6, 1.4, 6.1, 2.35, NAVY);
 text(s, [
@@ -291,7 +291,7 @@ s.addNotes(
   "[3:45-4:45] Why does this happen? The simulator never sees the hidden game state, so it invents it. In 345 of " +
   "360 games the very first step already differs, because it makes up what is inside a container. The " +
   "lock-and-key part of the task disappears completely, and it rewards plausible endings such as putting the " +
-  "food on the barbecue, which never wins for real. Targeted replay confirmed 48 of 50 of these exploits. The " +
+  "food on the barbecue, which never won in the real game. When we replayed 50 simulated-only wins, 48 reproduced. The " +
   "take-home: evaluation error, present before any search, is the main risk. Selection luck is secondary, and " +
   "we saw no drift in three generations. All experiments and the report are done. What remains is hand-checking " +
   "the error-bin labels, and optionally more search seeds and ALFWorld. Thank you.");

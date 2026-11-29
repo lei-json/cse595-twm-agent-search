@@ -39,6 +39,9 @@ from stats.metrics import (Paired, kendall_tau_b, mean_gap_metric, paired_bootst
                            regret_metric, tau_metric, disagreement_metric)
 
 RUNS = ROOT / "runs"
+# Optional: a directory of generated games (scripts/generate_games.py --seeds 2000..2014 3000..3014 --games-dir DIR).
+# Only used to read each game's walkthrough (where the food is) for the error analysis; never shown to any agent.
+GAMES_DIR = Path(sys.argv[sys.argv.index("--games-dir") + 1]) if "--games-dir" in sys.argv else None
 OUT = Path(__file__).resolve().parent / "results.json"
 B = 1000
 
@@ -305,6 +308,45 @@ for eng in ("real", "sim"):
                    "losses": df[~df.won].mean().round(4).to_dict(), "wins": df[df.won].mean().round(4).to_dict()}
 R["funnel"] = funnel
 
+# P(win | the game contains a food placement), per engine
+R["funnel"]["win_given_placement"] = {}
+for eng in ("real", "sim"):
+    placed = [rs for (d, seed, e), rs in by.items()
+              if e == eng and any(re.match(r"put .+ on (stove|bbq)$", s["action"]) for s in rs)]
+    R["funnel"]["win_given_placement"][eng] = {"games": len(placed), "won": sum(bool(rs[-1]["won"]) for rs in placed)}
+
+# step 1: what the simulator puts in the first container, vs the real engine
+key_swap = collections.Counter()
+for (d, seed, e), rs in by.items():
+    if e != "real" or (d, seed, "sim") not in by:
+        continue
+    r, sm = rs[0], by[(d, seed, "sim")][0]
+    if r["action"] == sm["action"] and "revealing an old key" in r["next_observation"]:
+        so = sm["next_observation"]
+        key_swap["sim also reveals the key" if "key" in so else
+                 "sim reveals a note" if "revealing a note" in so else
+                 "sim reveals other (food)" if "revealing" in so else "other"] += 1
+R["divergence"]["real_key_at_step1"] = dict(key_swap)
+
+# where the food is (from the game walkthroughs), and success by location
+if GAMES_DIR is not None:
+    from env.games import load_walkthrough
+    loc = {}
+    for seed in sorted(both.seed.unique()):
+        w = load_walkthrough(GAMES_DIR / f"{int(seed)}.z8")
+        take = [a for a in w if a.startswith("take ") and "key" not in a][0]
+        loc[int(seed)] = ("kitchen fridge" if "refrigerator" in take else
+                          "living-room couch" if "couch" in take else "outside (garden/backyard)")
+    o = both.assign(location=both.seed.map(lambda x: loc[int(x)]))
+    tab = o.groupby(["location", "engine"]).won.mean().unstack()
+    R["food_location"] = {lc: {"n_games": sum(v == lc for v in loc.values()), "real": float(tab.loc[lc, "real"]),
+                               "sim": float(tab.loc[lc, "sim"])} for lc in tab.index}
+    R["food_location"]["_by_seed"] = loc
+elif OUT.exists():
+    old = json.load(open(OUT))
+    if "food_location" in old:
+        R["food_location"] = old["food_location"]
+
 # --------------------------------------------------------------------------- seeds
 seed_tab = both.groupby(["seed", "engine"]).won.sum().unstack().astype(int)
 t = sps.spearmanr(seed_tab["real"], seed_tab["sim"])
@@ -364,12 +406,32 @@ R["replay"] = {"n_steps": len(rp), "n_trajectories": int(rp.groupby(["design_id"
                "share_wrong_steps_with_object_error": float(
                    rp[~rp.correct].bins.map(lambda b: "object_inventory_error" in b).mean())}
 tg = jl(RUNS / "angle4_targeted/targeted_replay.jsonl")
+sim_arm_won = {(e["design_id"], e["seed"]): bool(e["won"]) for e in jl(RUNS / "angle3_sim_s1/episodes.jsonl")}
+hid_won = {(e["design_id"], e["seed"]): bool(e["won"]) for e in jl(RUNS / "angle3_sim_s1_hidden/episodes.jsonl")}
 R["targeted"] = {"n": len(tg), "confirmed": sum(bool(x["gap_reproduced"]) for x in tg),
+                 "candidate_pool": sum(1 for k, w in sim_arm_won.items() if w and hid_won.get(k) is False),
+                 "confirmed_final_actions": dict(collections.Counter(
+                     re.sub(r"put .+ on ", "put X on ", x["actions"][-1]) for x in tg if x["gap_reproduced"]).most_common()),
                  "final_actions": dict(collections.Counter(
                      re.sub(r"put .+ on ", "put X on ", x["actions"][-1]) for x in tg).most_common())}
 
 # --------------------------------------------------------------------------- behaviour (angle 4)
 R["behaviour"] = json.load(open(ROOT / "figures/angle4_behaviour.json"))
+
+
+def behaviour(run: str, keep) -> dict:
+    eps = {e["attempt_id"] for e in jl(RUNS / run / "episodes.jsonl") if e["engine"] == "sim" and keep(e["design_id"])}
+    st = [x for x in jl(RUNS / run / "steps.jsonl") if x["attempt_id"] in eps]
+    verbs = collections.Counter((x["action"] or "").split(" ")[0] for x in st)
+    return {"episodes": len(eps), "mean_length": len(st) / len(eps),
+            "repeated": sum(bool(x["repeated"]) for x in st) / len(st),
+            "rejected": sum(bool(x["rejected"]) for x in st) / len(st),
+            "go": verbs["go"] / len(st), "take": verbs["take"] / len(st)}
+
+
+# the committed figure's "search" group includes the 4 copied initial (hand-written) designs; this one doesn't
+R["behaviour_clean"] = {"hand_written": behaviour("angle1_search", lambda d: True),
+                        "search_generated": behaviour("angle3_sim_s1", lambda d: gen_of(d) > 0)}
 
 # --------------------------------------------------------------------------- counts
 games = 0

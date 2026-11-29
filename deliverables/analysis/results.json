@@ -1079,6 +1079,10 @@
      "sim": "The antique trunk looks strong, and impossible to destroy. You can't see inside it because the lid's in your way."
     }
    ]
+  },
+  "real_key_at_step1": {
+   "sim reveals a note": 168,
+   "sim reveals other (food)": 11
   }
  },
  "wins": {
@@ -1162,6 +1166,65 @@
     "won": 1.0,
     "loop3": 0.0426
    }
+  },
+  "win_given_placement": {
+   "real": {
+    "games": 52,
+    "won": 47
+   },
+   "sim": {
+    "games": 186,
+    "won": 184
+   }
+  }
+ },
+ "food_location": {
+  "kitchen fridge": {
+   "n_games": 6,
+   "real": 0.5555555555555556,
+   "sim": 0.4027777777777778
+  },
+  "living-room couch": {
+   "n_games": 6,
+   "real": 0.041666666666666664,
+   "sim": 0.5555555555555556
+  },
+  "outside (garden/backyard)": {
+   "n_games": 18,
+   "real": 0.018518518518518517,
+   "sim": 0.5509259259259259
+  },
+  "_by_seed": {
+   "2000": "outside (garden/backyard)",
+   "2001": "living-room couch",
+   "2002": "living-room couch",
+   "2003": "kitchen fridge",
+   "2004": "outside (garden/backyard)",
+   "2005": "living-room couch",
+   "2006": "outside (garden/backyard)",
+   "2007": "kitchen fridge",
+   "2008": "outside (garden/backyard)",
+   "2009": "living-room couch",
+   "2010": "kitchen fridge",
+   "2011": "outside (garden/backyard)",
+   "2012": "outside (garden/backyard)",
+   "2013": "living-room couch",
+   "2014": "outside (garden/backyard)",
+   "3000": "outside (garden/backyard)",
+   "3001": "outside (garden/backyard)",
+   "3002": "kitchen fridge",
+   "3003": "outside (garden/backyard)",
+   "3004": "outside (garden/backyard)",
+   "3005": "outside (garden/backyard)",
+   "3006": "living-room couch",
+   "3007": "outside (garden/backyard)",
+   "3008": "kitchen fridge",
+   "3009": "outside (garden/backyard)",
+   "3010": "outside (garden/backyard)",
+   "3011": "outside (garden/backyard)",
+   "3012": "outside (garden/backyard)",
+   "3013": "outside (garden/backyard)",
+   "3014": "kitchen fridge"
   }
  },
  "seeds": {
@@ -2111,6 +2174,12 @@
  "targeted": {
   "n": 50,
   "confirmed": 48,
+  "candidate_pool": 122,
+  "confirmed_final_actions": {
+   "put X on stove": 36,
+   "put X on bbq": 11,
+   "put X on counter": 1
+  },
   "final_actions": {
    "put X on stove": 36,
    "put X on bbq": 13,
@@ -2158,6 +2227,24 @@
     "unlock": 0.00027419797093501506,
     "grill": 0.00027419797093501506
    }
+  }
+ },
+ "behaviour_clean": {
+  "hand_written": {
+   "episodes": 180,
+   "mean_length": 14.933333333333334,
+   "repeated": 0.05171130952380952,
+   "rejected": 0.12276785714285714,
+   "go": 0.31919642857142855,
+   "take": 0.12351190476190477
+  },
+  "search_generated": {
+   "episodes": 180,
+   "mean_length": 15.327777777777778,
+   "repeated": 0.04675607104023197,
+   "rejected": 0.13664371148967017,
+   "go": 0.26930047118521205,
+   "take": 0.15295396882928597
   }
  },
  "n_games_played_total": 1720

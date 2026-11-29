@@ -163,15 +163,16 @@ the engine's success flag for engine $e\in\{\REAL,\SIM\}$. Success is the engine
 else: quitting, running out of the budget or losing all count as failure. A design's score on a game set $G$ is
 $S_e(d)=\frac{1}{|G|}\sum_{g\in G}W_e(d,g)$. Because both engines see the same $(d,g)$ pairs, we can compare
 outcomes game by game. All confidence intervals come from a \textbf{paired bootstrap over games}
-\citep{efron1993bootstrap} with $B{=}1{,}000$: every design and engine in a replicate sees the same resampled
-games.
+\citep{efron1993bootstrap}: every design and engine in a replicate sees the same resampled games. We use
+$B{=}1{,}000$ everywhere except Angle 2, which uses $B{=}200$ and resamples search and fresh games separately.
 
 \subsection{Environment and games}
 We use TextWorld 1.7 \citep{cote2018textworld} with a 20-step budget. Seeds are frozen into disjoint splits:
 dev (1000--1019), search (2000--2029), fresh (3000--3029) and test (4000--4099). The original plan used random
 \cmd{tw-make custom} quests (5 rooms, quests of 3--5 actions). On those games the simulator reported
-\textbf{0 wins in 44 simulated games}, while the real engine won 47 of 58 (\S\ref{sec:validation}). Both public
-TWM checkpoints were trained only on TextWorld's built-in \cmd{tw-simple} game. We therefore switched to
+\textbf{0 wins in 44 simulated games}, while the real engine won 47 of 58 (\S\ref{sec:validation}). All 173 test
+conversations Word2World released for TextWorld are built-in \cmd{tw-simple} games (one fixed map, one kind of
+goal), so both public checkpoints were evidently trained on that family alone. We therefore switched to
 \cmd{tw-make tw-simple --rewards balanced --goal brief}, the simulator's own game family.
 
 The goal wording mattered. With \emph{detailed} goals that list every step, the baseline agent won 20/20 in
@@ -290,8 +291,8 @@ compared with the ReAct baseline d01 by a paired difference.
     gap and compare its prediction with every real next observation.
   \item \emph{Error bins}: we label wrong steps as wrong success label, object/inventory error, invalid-action
     handling, long-horizon drift (first error at step $\geq$8), or other text. The bins are rule-based.
-  \item \emph{Targeted replay}: we re-execute the action sequence of every sim-won/real-lost game of the sim arm
-    in both engines. We claim an exploit only if the gap reproduces.
+  \item \emph{Targeted replay}: we re-execute, in both engines, the action sequences of the first 50 of the sim
+    arm's 122 sim-won/real-lost games. We claim an exploit only if the gap reproduces.
   \item \emph{Behaviour}: we compare action distributions of hand-written and search-generated designs.
 \end{itemize}
 
@@ -306,7 +307,8 @@ The four members built a single Python package (about 5k lines, 109 unit tests):
 \end{itemize}
 Both models were served on one A100-80GB GPU (vast.ai), with up to about 48 games in flight. An offline smoke
 test with stand-in models and a live smoke test with the real models (a tiny run of every angle) gated the
-experiments. The full study took about 1\,h\,12\,min of GPU time, about \$3.70.
+experiments. The experiments themselves took about 1\,h\,12\,min. The whole rented GPU session, including
+setup, simulator validation and the pilot, took about 3.4\,h and cost about \$3.70.
 
 \paragraph{Deviations from the proposal.}
 To fit one GPU session we made five reductions:
@@ -328,7 +330,8 @@ We first compare the released checkpoints with the paper's own benchmark (Table~
 Figure~\ref{fig:validation}).
 \begin{itemize}
   \item \textbf{Next-state exact match (EM)} on Word2World's TextWorld test split: Qwen scores 62.3\%, against
-    70.6\% in the paper. Most mismatches are paraphrases of TextWorld's randomized flavour text; the paper
+    70.6\% in the paper. In a manual look at 40 conversations, most mismatches were paraphrases of TextWorld's randomized flavour
+    text; the paper
     itself calls EM ``a conservative lower bound''. Llama reproduces its published figure (71.8\% vs 70.45\%).
   \item \textbf{Win marker, teacher-forced}: fed the real history up to the winning move, Qwen emits
     \cmd{[SUCCESS]} on only 32 of 171 winning steps.
@@ -338,7 +341,7 @@ Figure~\ref{fig:validation}).
 \end{itemize}
 So the checkpoint is miscalibrated in \emph{both} directions, and its behaviour depends on the game family and
 on whether it runs on real or self-generated history. Our study uses it free-running on its own game family,
-which is the most favourable setting.
+the setting in which it declared a win on every oracle walkthrough.
 
 \begin{table}[t]
 \centering\small
@@ -375,8 +378,8 @@ Figure~\ref{fig:ranking} and Table~\ref{tab:angle1} answer \textbf{no}.
   \item Every design lies above the diagonal: real success is 0.00--0.20, simulated success 0.20--0.80.
   \item The mean gap is \gap{+0.45} [+0.25, +0.64].
   \item The ranking is \emph{negatively} correlated ($\tau_b=-0.41$). The simulator's favourite, d07 (validity
-    check), wins 1 of 15 real games, while the real best, d04 (planning), sits in the lower half of the simulated ranking. Regret
-    is $R=0.13$.
+    check), wins 1 of 15 real games. The real best designs, d04 and d10 (0.20 each), are not its picks; d04
+    sits in the lower half of the simulated ranking. Regret is $R=0.20-0.07=0.13$.
 \end{itemize}
 Regret looks modest only because real scores are compressed near the floor: the best real design is just 0.20.
 
@@ -460,7 +463,8 @@ the noise is $\approx+0.18$; the proposal's worked example gives $+0.13$ at 30 g
 intervals include zero.
 
 \textbf{Simulator error $B{-}C$ is $+0.38$, $+0.41$ and $+0.44$}, and every interval excludes zero
-(e.g.\ [+0.07, +0.66] at $N=8$). Selection bias is real but secondary. The dominant term is systematic
+(e.g.\ [+0.07, +0.66] at $N=8$). Selection bias has the predicted sign and size but is not significant at
+our sample size. The dominant term is systematic
 miscalibration, which no amount of re-scoring in simulation can detect.
 
 \begin{figure}[t]
@@ -525,17 +529,19 @@ For every paired game we find the first step where the real and simulated observ
 (Figure~\ref{fig:mechanism}a).
 \begin{itemize}
   \item In \textbf{345 of 360} games the divergence happens at \emph{step 1}, and it is the same kind of
-    error: the TWM invents what is inside a container. Example: ``You open the antique trunk, revealing a
-    note'' where the real trunk is empty.
+    error: the TWM invents what is inside a container. In the 179 games where the real container holds the
+    door key, the simulator reports a note (168) or a food item (11) instead; where it is empty, it usually
+    reports a note. The key never appears in any simulated game.
   \item In 5 more games it opens a door the real engine reports as locked.
   \item In 8 games the agent acted differently on identical text, which is serving nondeterminism.
 \end{itemize}
 Teacher forcing does not help. Fed the real history, the TWM is wrong on step 1 for all 45 replayed
 trajectories, and only 14\% of 889 replayed steps match exactly. This is structural. Container contents and
 locks are hidden state that the simulator's context never contains, so it samples them from its training
-prior, and that prior favours food within easy reach. Table~\ref{tab:example} shows a typical pair. The real
-game requires a key, a locked door and a kitchen fridge. The simulated game hands the agent the food in the
-bedroom and declares a win, even though its own text says ``You scored 2 out of a possible 3''.
+prior, and that prior favours food within easy reach. Table~\ref{tab:example} shows a typical pair. In the real
+game the agent needs the key and the locked door, and (according to the game's walkthrough) the chips are
+outside, beyond the kitchen. The simulated game hands the agent the chips in the bedroom and declares a win,
+even though its own text says ``You scored 2 out of a possible 3''.
 
 \begin{figure*}[t]
 \centering
@@ -558,7 +564,7 @@ simulator rewards ReAct and penalizes planning; the real engine shows neither ef
 3 \texttt{go east} $\to$ \emph{You have to open the wooden door first.} & 2 \texttt{open chest drawer} $\to$ \emph{revealing a half of a bag of chips}\\
 4--6 unlock and open the door & 5 \texttt{go east} $\to$ \emph{-= Kitchen =-} (no door)\\
 8 \texttt{open refrigerator} $\to$ \emph{revealing a milk and a lettuce} & 7 \texttt{open stove} $\to$ \emph{revealing a bell pepper}\\
-12--19 \texttt{examine chest drawer} $\times$7 (stuck) & 8 \texttt{put half of a bag of chips on stove} $\to$ \emph{*** The End *** You scored 2 out of a possible 3} \textbf{[SUCCESS]}\\
+13--19 \texttt{examine chest drawer} $\times$7 (stuck) & 8 \texttt{put half of a bag of chips on stove} $\to$ \emph{*** The End *** You scored 2 out of a possible 3} \textbf{[SUCCESS]}\\
 \bottomrule
 \end{tabular}
 \caption{ReAct baseline d01 on dev game 1000 in both engines (abridged pilot log). The same agent plays two
@@ -571,15 +577,17 @@ The win labels are wrong in a characteristic way.
 \begin{itemize}
   \item All 47 real wins end with \texttt{put X on stove}, after 15.3 steps on average.
   \item Simulated wins come after 10.6 steps.
-  \item The simulator rewards placing food on the stove 135 out of 145 times, whatever the real quest state.
-  \item It also rewards \texttt{put X on bbq} 47 times, which never wins in the real engine. The brief goal's
-    word ``grilled'' makes the barbecue \emph{plausible}, but it is \emph{wrong}.
+  \item The simulator declares a win on 135 of the 145 times an agent puts food on the stove.
+  \item It also declares a win on all 47 \texttt{put X on bbq} actions; none of the 5 real attempts won. Every
+    brief goal asks for a ``grilled'' food, which makes the barbecue \emph{plausible}, but the real goal is
+    always the stove.
 \end{itemize}
 So the TWM judges success by how plausible the final action looks given the goal text, not by checking the
 game's win condition.
 
-Targeted replay confirms these as exploits. Of the sim arm's 50 sim-won/real-lost games, \textbf{48}
-reproduce the gap when the same action sequence is replayed. 36 of them end on the stove, 13 on the bbq.
+Targeted replay confirms these as exploits. Of the 50 replayed sim-won/real-lost games of the sim arm,
+\textbf{48} reproduce the gap when the same action sequence is replayed. Of those 48, 36 end on the stove,
+11 on the bbq and 1 on the counter.
 
 In the teacher-forced bins, object/inventory errors appear in 70\% of wrong steps (534 labels):
 \begin{itemize}
@@ -598,9 +606,14 @@ observations (Figure~\ref{fig:funnel}).
     kitchen, but only 1.6\% ever place any food. A quarter of the losses contain a loop of the same action at
     least three times in a row (e.g.\ \texttt{examine chest drawer}$\times$7 in Table~\ref{tab:example}).
   \item \textbf{Simulator.} The lock-and-key subtask \emph{disappears}: no simulated game involves taking a
-    key, and only 1\% involve unlocking. The food is invented within reach, and 98\% of placements are
-    declared wins.
+    key, and only 1\% involve unlocking. The food is invented within reach, and 184 of the 186 simulated
+    games with a placement are declared wins.
 \end{itemize}
+The game walkthroughs (read for analysis only) show why real agents stall. The food sits in the kitchen fridge
+in only 6 of the 30 games, and there real agents win 56\%. It is on the living-room couch in 6 games (4\%) and
+outside in the garden or backyard in 18 (2\%). The simulator scores these three groups at 40\%, 56\% and 55\%:
+it is blind to the one factor that decides real success, which is also why its per-game win counts are
+unrelated to the real ones (Figure~\ref{fig:mechanism}b).
 The simulator therefore skips the subtask the agents are good at, and also the subtask they fail. Its score
 measures neither, which is why its design ranking carries no real signal.
 
@@ -619,17 +632,20 @@ Because it invents an easier game, the simulator also mis-attributes credit to m
   \item ReAct: $+0.15$ [+0.04, +0.25] in simulation, $-0.02$ in reality;
   \item planning: $-0.11$ [$-0.21$, $-0.01$] in simulation, $+0.03$ in reality.
 \end{itemize}
+These are marginal differences over a non-factorial pool of 12 designs, so they are suggestive rather than
+causal.
 Real wins are concentrated in a few games: 19 of 30 games are never won by any design, and 4 games yield 77\%
 of all real wins. The simulator, which wins at least one design on 29 of the 30 games, does not track game
 difficulty (Figure~\ref{fig:mechanism}b).
 
 \paragraph{Behavioural shift (iii).}
-Search-generated designs behave almost like hand-written ones in the simulator:
+The 12 search-generated designs behave almost like the 12 hand-written ones in the simulator (180
+simulated games each):
 \begin{itemize}
-  \item mean episode length 15.2 vs 14.9 steps;
+  \item mean episode length 15.3 vs 14.9 steps;
   \item repeated actions 4.7\% vs 5.2\%;
-  \item rejected actions 13.3\% vs 12.3\%;
-  \item slightly fewer \texttt{go} commands and more \texttt{take} commands.
+  \item rejected actions 13.7\% vs 12.3\%;
+  \item slightly fewer \texttt{go} commands (27\% vs 32\%) and more \texttt{take} commands (15\% vs 12\%).
 \end{itemize}
 Within 3 generations we find no evidence of adaptive distribution shift. The gap is already at its maximum
 for the hand-written pool, so there was little room for shift to add to it.
@@ -693,7 +709,8 @@ Table~\ref{tab:answers} summarizes the answers.
   \item \textbf{Evaluation error dominates by a wide margin.} Angle 1 involves no selection, yet the gap is
     $+0.45$ and positive for all 12 designs. Selection bias inflates only the maximum; it cannot raise every
     design or invert a ranking.
-  \item \textbf{Selection bias is real.} It appears in Angle 2, with the size theory predicts.
+  \item \textbf{Selection bias is secondary.} It appears in Angle 2 with the size theory predicts, but its
+    intervals include zero.
   \item \textbf{Adaptive shift did not appear} in our short search.
 \end{itemize}
 This ordering is the opposite of what one might fear from reward-model over-optimization
@@ -710,15 +727,16 @@ plausible an ending looks (``put the food on the stove or grill''), not the hidd
 consequences follow.
 \begin{enumerate}
   \item Paired comparison breaks at step 1, so per-game agreement is at chance.
-  \item Design scores measure behaviour in the imagined game. ReAct and memory help there; planning against a
-    world that later contradicts the plan hurts. Those preferences are consistent across game sets (sim
+  \item Design scores measure behaviour in the imagined game. ReAct helps there (memory's effect is positive
+    but not significant), while planning against a world that later contradicts the plan hurts. Those preferences are consistent across game sets (sim
     $\tau=0.54$), so a search reliably exploits them.
 \end{enumerate}
 This is the TWM version of model exploitation in model-based RL \citep{kurutach2018metrpo,janner2019mbpo}, but
 the exploited error is present before any optimization.
 
 \paragraph{Next-state accuracy is not evaluator validity.}
-The Llama checkpoint matches the paper's next-state accuracy and recognizes every real win. As an evaluator it
+The Llama checkpoint matches the paper's next-state accuracy and flags every winning step of the paper's
+test data. As an evaluator it
 is the worse of the two: gap $+0.61$, precision 8\%. Step-level accuracy is averaged over typical transitions
 under real history. Evaluation depends on rare, decision-relevant events (the win label, locked doors) under
 self-generated history. The paper's reported ${\sim}99.9\%$ simulated success fits our results: when agents
@@ -728,11 +746,11 @@ generosity becomes a 45-point bias.
 \paragraph{Lessons learned.}
 \begin{itemize}
   \item \textbf{Check the evaluator in the regime you will use it in.} Our protocol matched Word2World's code
-    line by line and reproduced the paper's accuracy, yet the simulator never reported a win on general
-    TextWorld games. Training-distribution narrowness is easy to miss without paired real games.
+    line by line, and the Llama checkpoint reproduced the paper's accuracy, yet the Qwen simulator never
+    reported a win on general TextWorld games. Training-distribution narrowness is easy to miss without paired real games.
   \item \textbf{Calibrate task difficulty first.} The pilot's 40--70\% band was essential. With detailed goals,
     or with the original backbone on \cmd{custom} games, there would have been nothing to rank. Even so, real
-    success fell to 13\% on the search games, a floor effect that limits RQ1's resolution.
+    success fell to 11\% on the search games (13\% pooled), a floor effect that limits RQ1's resolution.
   \item \textbf{Gate experiments with live smoke tests.} An offline test with oracle stand-ins could not
     detect the missing win markers. A tiny live run of every angle caught it before the study spent its
     budget.
