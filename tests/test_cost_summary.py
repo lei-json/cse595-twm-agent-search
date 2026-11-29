@@ -31,6 +31,7 @@ def test_cost_summary(tmp_path):
     _write(tmp_path / "run1", eps, steps)
     df = run_costs(tmp_path / "run1")
     assert sorted(df["attempt_id"]) == ["r", "s"]  # the copied episode is skipped
+    assert set(df.loc[df["engine"] == "real", "simulator"]) == {""}
     by = summarize(df, ["engine"]).set_index("engine")
     assert by.loc["real", "n_games"] == 1 and by.loc["real", "mean_calls_memory"] == 2
     assert by.loc["sim", "mean_twm_tokens_in"] == 2000 and by.loc["sim", "mean_wall_clock_s"] == 30.0

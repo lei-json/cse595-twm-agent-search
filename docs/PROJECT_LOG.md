@@ -725,9 +725,22 @@ the simulator ends them with (often false) wins.
   - Per game, the Llama simulator costs ~29 s of simulator time and ~14.5k simulator input tokens, similar to
     Qwen.
 
+### Final check (after the runs)
+- **Offline rebuild:** every analysis (Angles 1 and 2, held-out, Figure 3, cost comparison) was rerun on the Mac
+  from the copied logs. The numbers match the GPU's.
+- **Two fixes found by the rebuild:**
+  - `cost_summary.py`'s default run list included the derived `angle1_llama` run, which counted Angle 1's real
+    games twice and pooled the Qwen and Llama simulated games. It now skips runs with `derived_from` and
+    reports each simulator separately. The Qwen totals are unchanged: real 1,025 games, sim 545.
+  - `analyze_angle1.py` now orders tied designs by id, so its output is deterministic.
+- **Results committed:** the main results in `9a7c40e` (by the user), the Llama check's outputs with these
+  fixes in the following commit.
+- CLAUDE.md's Status now describes the finished study.
+
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
 - destroy the vast.ai instance (results are on the Mac); revoke the GitHub token used for the clone;
+- hand-check `runs/angle4_replay/handcheck_sample.csv` and read the pilot's `side_by_side.md` (Member D);
 - write up the results.
 
 ## Reproducing this log's checks on another machine

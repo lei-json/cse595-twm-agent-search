@@ -44,9 +44,9 @@ def main() -> None:
     per_design = pd.DataFrame({
         "design_id": p.designs, "S_real": s_real, "S_sim": s_sim, "gap": s_sim - s_real,
         "disagreement": [disagreement_metric(p, d) for d in p.designs],
-    }).sort_values("S_real", ascending=False)
+    }).sort_values(["S_real", "design_id"], ascending=[False, True])  # deterministic order for ties
     metrics["real_best"] = per_design.iloc[0]["design_id"]
-    metrics["sim_best"] = per_design.sort_values("S_sim", ascending=False).iloc[0]["design_id"]
+    metrics["sim_best"] = per_design.sort_values(["S_sim", "design_id"], ascending=[False, True]).iloc[0]["design_id"]
 
     (run_dir / "angle1_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     per_design.to_csv(run_dir / "angle1_per_design.csv", index=False)

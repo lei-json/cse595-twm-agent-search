@@ -1,13 +1,14 @@
 """The proposal's cost comparison: what one game costs in the simulator vs the real engine (LLM calls, tokens,
 wall-clock), per run and engine, plus the agent's module calls. Reads only runs/<run>/episodes.jsonl,
 steps.jsonl and manifest.json. Episodes copied from another run (`copied_from`, Angle 3's initial archive) are
-skipped, so nothing is counted twice.
+skipped, and so are derived runs (manifest `derived_from`, e.g. runs/angle1_llama, which pairs another run's
+episodes), so nothing is counted twice. Simulated games are reported per simulator model.
 
   uv run python scripts/cost_summary.py                      # every run in runs/ except zz_* smoke runs
   uv run python scripts/cost_summary.py --runs angle1_search angle2_fresh
 
 Writes runs/cost_summary.csv (one row per run x engine) and runs/cost_by_engine.csv (all runs pooled, with the
-sim/real ratio). Per-game wall-clock includes queueing at the shared servers (games run in parallel), so it
+sim/real ratio, one row per simulator model). Per-game wall-clock includes queueing at the shared servers (games run in parallel), so it
 measures latency under load; throughput is the manifests' session_games_per_hour.
 """
 
@@ -54,6 +55,8 @@ def run_costs(run_dir: Path) -> pd.DataFrame:
         eps[f"calls_{m}"] = eps["attempt_id"].map(mod[m]).fillna(0)
     manifest = json.loads((run_dir / "manifest.json").read_text()) if (run_dir / "manifest.json").exists() else {}
     eps["run"] = run_dir.name
+    eps["simulator"] = manifest.get("twm_model", "") if "sim" in set(eps["engine"]) else ""
+    eps.loc[eps["engine"] != "sim", "simulator"] = ""
     eps["games_per_hour_session"] = manifest.get("session_games_per_hour")
     eps["workers"] = manifest.get("workers")
     return eps
@@ -76,25 +79,33 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=RUNS_DIR)
     args = ap.parse_args()
 
+    def derived(d: Path) -> bool:
+        m = d / "manifest.json"
+        return m.exists() and "derived_from" in json.loads(m.read_text())
+
     run_dirs = ([RUNS_DIR / r for r in args.runs] if args.runs else
                 sorted(d for d in RUNS_DIR.iterdir() if d.is_dir() and not d.name.startswith("zz_")
-                       and (d / "episodes.jsonl").exists()))
+                       and (d / "episodes.jsonl").exists() and not derived(d)))
     eps = pd.concat([run_costs(d) for d in run_dirs], ignore_index=True)
     if eps.empty:
         sys.exit("no episodes found")
-    per_run = summarize(eps, ["run", "engine"])
-    thr = eps.groupby(["run", "engine"])[["games_per_hour_session", "workers"]].first().reset_index()
-    per_run = per_run.merge(thr, on=["run", "engine"])
-    by_engine = summarize(eps, ["engine"])
-    if {"real", "sim"} <= set(by_engine["engine"]):
-        r, s = (by_engine.set_index("engine").loc[e] for e in ("real", "sim"))
-        ratio = {"engine": "sim/real"} | {c: (s[c] / r[c] if r[c] else float("nan"))
-                                         for c in by_engine.columns if c != "engine"}
-        by_engine = pd.concat([by_engine, pd.DataFrame([ratio])], ignore_index=True)
+    per_run = summarize(eps, ["run", "engine", "simulator"])
+    thr = eps.groupby(["run", "engine", "simulator"])[["games_per_hour_session", "workers"]].first().reset_index()
+    per_run = per_run.merge(thr, on=["run", "engine", "simulator"])
+    by_engine = summarize(eps, ["engine", "simulator"])
+    real = by_engine[by_engine["engine"] == "real"]
+    ratios = []
+    if len(real) == 1:
+        r = real.iloc[0]
+        for _, s in by_engine[by_engine["engine"] == "sim"].iterrows():
+            ratios.append({"engine": "sim/real", "simulator": s["simulator"]}
+                          | {c: (s[c] / r[c] if r[c] else float("nan"))
+                             for c in by_engine.columns if c not in ("engine", "simulator")})
+    by_engine = pd.concat([by_engine, pd.DataFrame(ratios)], ignore_index=True)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     per_run.to_csv(args.out_dir / "cost_summary.csv", index=False)
     by_engine.to_csv(args.out_dir / "cost_by_engine.csv", index=False)
-    show = ["engine", "n_games", "success_rate", "mean_steps_used", "mean_wall_clock_s", "mean_env_time_s",
+    show = ["engine", "simulator", "n_games", "success_rate", "mean_steps_used", "mean_wall_clock_s", "mean_env_time_s",
             "mean_agent_calls", "mean_agent_tokens_in", "mean_twm_calls", "mean_twm_tokens_in", "mean_twm_tokens_out"]
     print(by_engine[show].to_string(index=False, float_format=lambda x: f"{x:.2f}"))
     print(f"wrote {args.out_dir / 'cost_summary.csv'} ({len(per_run)} rows) and {args.out_dir / 'cost_by_engine.csv'}")

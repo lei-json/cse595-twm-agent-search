@@ -41,41 +41,38 @@ Gates, in order:
 2. **Pilot** (`scripts/pilot.py`): pick the backbone whose ReAct baseline wins 40–70% of dev games, then read
    5 paired games side by side.
 
-## Status (as of 2026-11-29)
-- **Implemented:** all code for Step 0, Members A–D, Angles 1–4, the pilot and the held-out tests, and
-  `--workers N` parallel games on every runner (see "Parallel games" below). The legacy first-commit files
-  (`adas.py`, `optimizer_llm.py`, `agent_config.json`, `main.py`) were deleted, and their meta-prompt ideas
-  were moved into `search/meta.py`.
+## Status (as of 2026-11-29): all experiments done
+- **Implemented:** all code for Step 0, Members A–D, Angles 1–4, the pilot, the held-out tests, `--workers N`
+  parallel games, and the cost comparison (`scripts/cost_summary.py`: sim vs real calls, tokens and wall-clock
+  per game, per simulator model; skips copied episodes and derived runs).
 - **Verified:**
-  - 107 tests pass (`uv run pytest`).
-  - The offline smoke test of every pipeline (pilot, Angles 1–4, held-out, all figures) passes (`bash scripts/smoke_test.sh`).
-  - TWMEnv driven by the oracle reproduces RealEnv outcomes exactly.
-  - Live LLM agent run in the real engine: 5 dev games, Qwen 3.5 9B via Ollama. Dev-only, since Qwen is not an
-    allowed backbone.
-- **Not done yet (needs a GPU):**
-  - the simulator has never been served or validated;
-  - the **live smoke test with real LLMs** (only dry-run with oracles so far);
-  - the pilot and the backbone choice;
-  - every real experiment; **there are no real results.**
-  Follow `docs/GPU_SETUP.md`.
-- **Cost comparison:** `scripts/cost_summary.py` (sim vs real calls/tokens/wall-clock per game and agent
-  module calls, from the logs; copied episodes skipped) -> `runs/cost_summary.csv`, `runs/cost_by_engine.csv`.
-- **Untested against the real external models:** vLLM-served TWM, Gemma under vLLM (its chat template's
-  system-role handling; stable vLLM 0.34.0 serves it), the OpenRouter meta-agent. Expect small fixes on
-  the first GPU run.
-- **Study size: plan v2 (decided 2026-11-29)**, ~1,410 games, under 3 h (~2.6–2.8 h) on one A100 80 GB. Every
-  number (seeds, games per experiment, `--workers` per run) is in **[docs/EXPERIMENT_CONFIG.md](docs/EXPERIMENT_CONFIG.md)**;
-  check it before any run and keep it in sync. Only its current section is in force: the archived v0/v1 plans
-  at its bottom are **not to be followed**. In short: 15 games per design (`--limit-seeds 15`); Angle 2 pool
-  d01–d12 (no extras); Angle 3 = search seed 1, real + sim arms, 3 generations; held-out = d01 + 2 finals × 50
-  test games (`--limit-seeds 50`). `configs/seeds.json` is unchanged. All deviations are listed there, to report.
-- **Open team decisions:**
-  - the random arm's scorer (default: real);
-  - whether to revise the Angle-2 extra designs after Angle 1;
-  - the goal setting (brief / detailed), if the pilot hits the ceiling or the floor;
-  - whether to commit `runs/` (it can get large).
-- **Optional, not implemented:** ALFWorld extension; Llama-3.1-8B TWM robustness check (only a
-  `--twm-model` change).
+  - 109 tests pass (`uv run pytest`).
+  - Offline and live smoke tests PASSED; the live one ran on the GPU with the real models.
+  - Every analysis rebuilds offline from the committed logs on a laptop.
+- **Done on a vast.ai A100-SXM4-80GB (2026-11-29):**
+  - the simulator was served and validated;
+  - live smoke test, pilot (Gemma 4 12B: 0.40, in band), Angles 1–4, held-out, cost comparison;
+  - an Angle-1 robustness check with the Llama-3.1-8B simulator.
+  - Logs are in `runs/` (committed), figures in `figures/`. **Results, commands, decisions and report notes:
+    [docs/PROJECT_LOG.md](docs/PROJECT_LOG.md) "Session 4".**
+- **Changes made during the GPU run (all documented in PROJECT_LOG Session 4):**
+  - games switched to `tw-simple --rewards balanced --goal brief`: the simulator never reported a win on
+    `tw-make custom` games, which are outside its training family;
+  - stable vLLM 0.34.0 instead of a nightly build;
+  - meta-agent switched to the paid `openai/gpt-oss-120b`, since the `:free` slug was withdrawn;
+  - Angle 3's random arm restored, so the held-out tests cover d01 plus 3 final designs.
+- **Study size:** plan v2 plus the random arm, ~1,640 games
+  ([docs/EXPERIMENT_CONFIG.md](docs/EXPERIMENT_CONFIG.md); its archived v0/v1 plans are not to be followed).
+  Deviations from the proposal, to report:
+  - 15 games per design;
+  - Angle-2 pool d01–d12, with N ∈ {2, 4, 8};
+  - Angle 3: 1 search seed, 3 generations;
+  - held-out: 50 test games.
+- **Still open (people, not code):**
+  - hand-check `runs/angle4_replay/handcheck_sample.csv` (error-bin labels) and read
+    `runs/pilot_paired_*/side_by_side.md` (Member D);
+  - write the report and slides.
+- **Optional, not done:** ALFWorld extension; more Angle-3 search seeds; 30 games per design.
 
 ## Frozen contracts (Step 0). Changing any of these invalidates all collected scores.
 - **Env interface** (`env/base.py`): `reset(seed) -> (obs, goal)` and `step(action) -> (obs, won, lost, done)`.

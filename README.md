@@ -9,7 +9,7 @@ contracts and every command are in [CLAUDE.md](CLAUDE.md).
 ## Quick start
 ```bash
 uv sync                                                   # Python 3.13 (uv-managed), TextWorld, openai, scipy...
-uv run pytest                                             # ~100 tests, ~10 s
+uv run pytest                                             # 109 tests, ~35 s
 uv run python scripts/generate_games.py --split all       # TextWorld games from configs/seeds.json (gitignored)
 bash scripts/smoke_test.sh                                # every pipeline end to end, offline, no LLMs
 ```
