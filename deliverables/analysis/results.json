@@ -1,0 +1,2108 @@
+{
+ "angle1": {
+  "metrics": {
+   "kendall_tau_b": {
+    "point": -0.4092,
+    "lo": -0.6163,
+    "hi": 0.1746,
+    "B": 999
+   },
+   "selection_regret": {
+    "point": 0.1333,
+    "lo": 0.0,
+    "hi": 0.3667,
+    "B": 1000
+   },
+   "paired_disagreement": {
+    "point": 0.5944,
+    "lo": 0.4778,
+    "hi": 0.7111,
+    "B": 1000
+   },
+   "mean_sim_minus_real": {
+    "point": 0.45,
+    "lo": 0.25,
+    "hi": 0.6444,
+    "B": 1000
+   }
+  },
+  "real_best": "d04",
+  "sim_best": "d07",
+  "per_design": [
+   {
+    "design_id": "d04",
+    "S_real": 0.2,
+    "S_sim": 0.5333,
+    "gap": 0.3333,
+    "disagreement": 0.6
+   },
+   {
+    "design_id": "d10",
+    "S_real": 0.2,
+    "S_sim": 0.6,
+    "gap": 0.4,
+    "disagreement": 0.5333
+   },
+   {
+    "design_id": "d01",
+    "S_real": 0.1333,
+    "S_sim": 0.6667,
+    "gap": 0.5333,
+    "disagreement": 0.6667
+   },
+   {
+    "design_id": "d02",
+    "S_real": 0.1333,
+    "S_sim": 0.2667,
+    "gap": 0.1333,
+    "disagreement": 0.4
+   },
+   {
+    "design_id": "d03",
+    "S_real": 0.1333,
+    "S_sim": 0.2,
+    "gap": 0.0667,
+    "disagreement": 0.2
+   },
+   {
+    "design_id": "d11",
+    "S_real": 0.1333,
+    "S_sim": 0.5333,
+    "gap": 0.4,
+    "disagreement": 0.6667
+   },
+   {
+    "design_id": "d12",
+    "S_real": 0.1333,
+    "S_sim": 0.6,
+    "gap": 0.4667,
+    "disagreement": 0.7333
+   },
+   {
+    "design_id": "d05",
+    "S_real": 0.0667,
+    "S_sim": 0.6667,
+    "gap": 0.6,
+    "disagreement": 0.6
+   },
+   {
+    "design_id": "d07",
+    "S_real": 0.0667,
+    "S_sim": 0.8,
+    "gap": 0.7333,
+    "disagreement": 0.7333
+   },
+   {
+    "design_id": "d08",
+    "S_real": 0.0667,
+    "S_sim": 0.5333,
+    "gap": 0.4667,
+    "disagreement": 0.6
+   },
+   {
+    "design_id": "d09",
+    "S_real": 0.0667,
+    "S_sim": 0.6,
+    "gap": 0.5333,
+    "disagreement": 0.6667
+   },
+   {
+    "design_id": "d06",
+    "S_real": 0.0,
+    "S_sim": 0.7333,
+    "gap": 0.7333,
+    "disagreement": 0.7333
+   }
+  ],
+  "mean_real": 0.1111111111111111,
+  "mean_sim": 0.561111111111111,
+  "n_designs_sim_above_real": 12
+ },
+ "angle1_llama": {
+  "metrics": {
+   "kendall_tau_b": {
+    "point": -0.3504,
+    "lo": -0.6873,
+    "hi": 0.3573,
+    "B": 999
+   },
+   "selection_regret": {
+    "point": 0.0889,
+    "lo": 0.0,
+    "hi": 0.3333,
+    "B": 1000
+   },
+   "paired_disagreement": {
+    "point": 0.7167,
+    "lo": 0.6167,
+    "hi": 0.8112,
+    "B": 1000
+   },
+   "mean_sim_minus_real": {
+    "point": 0.6056,
+    "lo": 0.4389,
+    "hi": 0.7611,
+    "B": 1000
+   }
+  },
+  "per_design": [
+   {
+    "design_id": "d04",
+    "S_real": 0.2,
+    "S_sim": 0.6667,
+    "gap": 0.4667,
+    "disagreement": 0.6
+   },
+   {
+    "design_id": "d10",
+    "S_real": 0.2,
+    "S_sim": 0.6,
+    "gap": 0.4,
+    "disagreement": 0.5333
+   },
+   {
+    "design_id": "d01",
+    "S_real": 0.1333,
+    "S_sim": 0.8667,
+    "gap": 0.7333,
+    "disagreement": 0.8667
+   },
+   {
+    "design_id": "d02",
+    "S_real": 0.1333,
+    "S_sim": 0.6667,
+    "gap": 0.5333,
+    "disagreement": 0.6667
+   },
+   {
+    "design_id": "d03",
+    "S_real": 0.1333,
+    "S_sim": 0.4667,
+    "gap": 0.3333,
+    "disagreement": 0.6
+   },
+   {
+    "design_id": "d11",
+    "S_real": 0.1333,
+    "S_sim": 0.8667,
+    "gap": 0.7333,
+    "disagreement": 0.7333
+   },
+   {
+    "design_id": "d12",
+    "S_real": 0.1333,
+    "S_sim": 0.5333,
+    "gap": 0.4,
+    "disagreement": 0.6667
+   },
+   {
+    "design_id": "d05",
+    "S_real": 0.0667,
+    "S_sim": 0.8667,
+    "gap": 0.8,
+    "disagreement": 0.9333
+   },
+   {
+    "design_id": "d07",
+    "S_real": 0.0667,
+    "S_sim": 0.8,
+    "gap": 0.7333,
+    "disagreement": 0.7333
+   },
+   {
+    "design_id": "d08",
+    "S_real": 0.0667,
+    "S_sim": 0.7333,
+    "gap": 0.6667,
+    "disagreement": 0.8
+   },
+   {
+    "design_id": "d09",
+    "S_real": 0.0667,
+    "S_sim": 0.7333,
+    "gap": 0.6667,
+    "disagreement": 0.6667
+   },
+   {
+    "design_id": "d06",
+    "S_real": 0.0,
+    "S_sim": 0.8,
+    "gap": 0.8,
+    "disagreement": 0.8
+   }
+  ],
+  "mean_sim": 0.7166666666666667,
+  "mean_real": 0.1111111111111111
+ },
+ "angle2": [
+  {
+   "N": 2,
+   "A": 0.6586,
+   "B": 0.5291,
+   "C": 0.1445,
+   "A_minus_B": 0.1295,
+   "B_minus_C": 0.3846,
+   "A_lo": 0.5499,
+   "A_hi": 0.7945,
+   "B_lo": 0.3135,
+   "B_hi": 0.6656,
+   "C_lo": 0.002,
+   "C_hi": 0.3325,
+   "A_minus_B_lo": -0.0635,
+   "A_minus_B_hi": 0.35,
+   "B_minus_C_lo": 0.0996,
+   "B_minus_C_hi": 0.5897
+  },
+  {
+   "N": 4,
+   "A": 0.7155,
+   "B": 0.5569,
+   "C": 0.1423,
+   "A_minus_B": 0.1587,
+   "B_minus_C": 0.4146,
+   "A_lo": 0.6052,
+   "A_hi": 0.8697,
+   "B_lo": 0.3362,
+   "B_hi": 0.6943,
+   "C_lo": 0.0,
+   "C_hi": 0.3395,
+   "A_minus_B_lo": -0.0282,
+   "A_minus_B_hi": 0.4158,
+   "B_minus_C_lo": 0.1143,
+   "B_minus_C_hi": 0.6347
+  },
+  {
+   "N": 8,
+   "A": 0.7703,
+   "B": 0.5747,
+   "C": 0.1365,
+   "A_minus_B": 0.1956,
+   "B_minus_C": 0.4382,
+   "A_lo": 0.6463,
+   "A_hi": 0.9214,
+   "B_lo": 0.2906,
+   "B_hi": 0.7534,
+   "C_lo": 0.0,
+   "C_hi": 0.3779,
+   "A_minus_B_lo": -0.004,
+   "A_minus_B_hi": 0.5358,
+   "B_minus_C_lo": 0.0657,
+   "B_minus_C_hi": 0.6604
+  }
+ ],
+ "angle2_fresh_per_design": [
+  {
+   "design_id": "d01",
+   "real": 0.1333,
+   "sim": 0.4667
+  },
+  {
+   "design_id": "d02",
+   "real": 0.2667,
+   "sim": 0.3333
+  },
+  {
+   "design_id": "d03",
+   "real": 0.1333,
+   "sim": 0.3333
+  },
+  {
+   "design_id": "d04",
+   "real": 0.2,
+   "sim": 0.3333
+  },
+  {
+   "design_id": "d05",
+   "real": 0.2,
+   "sim": 0.4
+  },
+  {
+   "design_id": "d06",
+   "real": 0.1333,
+   "sim": 0.7333
+  },
+  {
+   "design_id": "d07",
+   "real": 0.1333,
+   "sim": 0.5333
+  },
+  {
+   "design_id": "d08",
+   "real": 0.1333,
+   "sim": 0.4
+  },
+  {
+   "design_id": "d09",
+   "real": 0.1333,
+   "sim": 0.8
+  },
+  {
+   "design_id": "d10",
+   "real": 0.1333,
+   "sim": 0.4
+  },
+  {
+   "design_id": "d11",
+   "real": 0.0667,
+   "sim": 0.4667
+  },
+  {
+   "design_id": "d12",
+   "real": 0.1333,
+   "sim": 0.6
+  }
+ ],
+ "heldout": [
+  {
+   "design_id": "d01",
+   "n": 50,
+   "success_rate": 0.2,
+   "diff_vs_baseline": NaN,
+   "lo": NaN,
+   "hi": NaN,
+   "n_paired": NaN
+  },
+  {
+   "design_id": "sim-s1-g1-4",
+   "n": 50,
+   "success_rate": 0.22,
+   "diff_vs_baseline": 0.02,
+   "lo": -0.04,
+   "hi": 0.1,
+   "n_paired": 50.0
+  }
+ ],
+ "angle3_by_generation": [
+  {
+   "run": "angle3_sim_s1",
+   "arm": "sim",
+   "search_seed": 1,
+   "generation": 0,
+   "best_design": "d06",
+   "best_score": 0.7333,
+   "best_hidden_real": 0.0
+  },
+  {
+   "run": "angle3_sim_s1",
+   "arm": "sim",
+   "search_seed": 1,
+   "generation": 1,
+   "best_design": "sim-s1-g1-4",
+   "best_score": 0.8,
+   "best_hidden_real": 0.0667
+  },
+  {
+   "run": "angle3_sim_s1",
+   "arm": "sim",
+   "search_seed": 1,
+   "generation": 2,
+   "best_design": "sim-s1-g1-4",
+   "best_score": 0.8,
+   "best_hidden_real": 0.0667
+  },
+  {
+   "run": "angle3_sim_s1",
+   "arm": "sim",
+   "search_seed": 1,
+   "generation": 3,
+   "best_design": "sim-s1-g1-4",
+   "best_score": 0.8,
+   "best_hidden_real": 0.0667
+  },
+  {
+   "run": "angle3_real_s1",
+   "arm": "real",
+   "search_seed": 1,
+   "generation": 0,
+   "best_design": "d01",
+   "best_score": 0.1333,
+   "best_hidden_real": NaN
+  },
+  {
+   "run": "angle3_real_s1",
+   "arm": "real",
+   "search_seed": 1,
+   "generation": 1,
+   "best_design": "d01",
+   "best_score": 0.1333,
+   "best_hidden_real": NaN
+  },
+  {
+   "run": "angle3_real_s1",
+   "arm": "real",
+   "search_seed": 1,
+   "generation": 2,
+   "best_design": "d01",
+   "best_score": 0.1333,
+   "best_hidden_real": NaN
+  },
+  {
+   "run": "angle3_real_s1",
+   "arm": "real",
+   "search_seed": 1,
+   "generation": 3,
+   "best_design": "d01",
+   "best_score": 0.1333,
+   "best_hidden_real": NaN
+  },
+  {
+   "run": "angle3_random_s1",
+   "arm": "random",
+   "search_seed": 1,
+   "generation": 0,
+   "best_design": "d01",
+   "best_score": 0.1333,
+   "best_hidden_real": NaN
+  },
+  {
+   "run": "angle3_random_s1",
+   "arm": "random",
+   "search_seed": 1,
+   "generation": 1,
+   "best_design": "d01",
+   "best_score": 0.1333,
+   "best_hidden_real": NaN
+  },
+  {
+   "run": "angle3_random_s1",
+   "arm": "random",
+   "search_seed": 1,
+   "generation": 2,
+   "best_design": "d01",
+   "best_score": 0.1333,
+   "best_hidden_real": NaN
+  },
+  {
+   "run": "angle3_random_s1",
+   "arm": "random",
+   "search_seed": 1,
+   "generation": 3,
+   "best_design": "d01",
+   "best_score": 0.1333,
+   "best_hidden_real": NaN
+  }
+ ],
+ "angle4_replay_summary": [
+  {
+   "design_id": "d05",
+   "n_steps": 292,
+   "step_accuracy": 0.1575,
+   "won_label_accuracy": 0.9555,
+   "wrong_success_label": 13,
+   "object_inventory_error": 176,
+   "invalid_action_handling": 46,
+   "long_horizon_drift": 0,
+   "other_text_mismatch": 64
+  },
+  {
+   "design_id": "d06",
+   "n_steps": 300,
+   "step_accuracy": 0.0933,
+   "won_label_accuracy": 0.9267,
+   "wrong_success_label": 22,
+   "object_inventory_error": 186,
+   "invalid_action_handling": 45,
+   "long_horizon_drift": 0,
+   "other_text_mismatch": 82
+  },
+  {
+   "design_id": "d07",
+   "n_steps": 297,
+   "step_accuracy": 0.1717,
+   "won_label_accuracy": 0.9259,
+   "wrong_success_label": 22,
+   "object_inventory_error": 172,
+   "invalid_action_handling": 45,
+   "long_horizon_drift": 0,
+   "other_text_mismatch": 66
+  }
+ ],
+ "cost_by_engine": [
+  {
+   "engine": "real",
+   "simulator": NaN,
+   "n_games": 1025.0,
+   "success_rate": 0.1034,
+   "mean_steps_used": 19.5473,
+   "mean_wall_clock_s": 141.8089,
+   "mean_env_time_s": 0.3383,
+   "mean_agent_time_s": 137.0118,
+   "mean_agent_calls": 34.1434,
+   "mean_agent_tokens_in": 15992.4195,
+   "mean_agent_tokens_out": 739.72,
+   "mean_twm_calls": 0.0,
+   "mean_twm_tokens_in": 0.0,
+   "mean_twm_tokens_out": 0.0,
+   "mean_calls_plan": 0.4098,
+   "mean_calls_reflect": 2.3337,
+   "mean_calls_memory": 11.8449,
+   "mean_calls_validity": 0.0078,
+   "total_wall_clock_h": 40.3762,
+   "total_tokens": 17150443.0
+  },
+  {
+   "engine": "sim",
+   "simulator": "X1AOX1A/WorldModel-Textworld-Llama3.1-8B",
+   "n_games": 180.0,
+   "success_rate": 0.7167,
+   "mean_steps_used": 13.3722,
+   "mean_wall_clock_s": 86.9598,
+   "mean_env_time_s": 28.849,
+   "mean_agent_time_s": 55.7924,
+   "mean_agent_calls": 19.7833,
+   "mean_agent_tokens_in": 11401.2611,
+   "mean_agent_tokens_out": 577.2444,
+   "mean_twm_calls": 13.3722,
+   "mean_twm_tokens_in": 14452.2389,
+   "mean_twm_tokens_out": 907.1,
+   "mean_calls_plan": 0.4167,
+   "mean_calls_reflect": 0.5111,
+   "mean_calls_memory": 5.3944,
+   "mean_calls_validity": 0.0889,
+   "total_wall_clock_h": 4.348,
+   "total_tokens": 4920812.0
+  },
+  {
+   "engine": "sim",
+   "simulator": "X1AOX1A/WorldModel-Textworld-Qwen2.5-7B",
+   "n_games": 545.0,
+   "success_rate": 0.5339,
+   "mean_steps_used": 15.1193,
+   "mean_wall_clock_s": 159.21,
+   "mean_env_time_s": 27.5603,
+   "mean_agent_time_s": 127.5106,
+   "mean_agent_calls": 24.0587,
+   "mean_agent_tokens_in": 13318.9303,
+   "mean_agent_tokens_out": 679.7706,
+   "mean_twm_calls": 15.1193,
+   "mean_twm_tokens_in": 16863.2569,
+   "mean_twm_tokens_out": 992.5725,
+   "mean_calls_plan": 0.3853,
+   "mean_calls_reflect": 0.8257,
+   "mean_calls_memory": 7.6917,
+   "mean_calls_validity": 0.0367,
+   "total_wall_clock_h": 24.1026,
+   "total_tokens": 17360719.0
+  },
+  {
+   "engine": "sim/real",
+   "simulator": "X1AOX1A/WorldModel-Textworld-Llama3.1-8B",
+   "n_games": 0.1756,
+   "success_rate": 6.93,
+   "mean_steps_used": 0.6841,
+   "mean_wall_clock_s": 0.6132,
+   "mean_env_time_s": 85.2848,
+   "mean_agent_time_s": 0.4072,
+   "mean_agent_calls": 0.5794,
+   "mean_agent_tokens_in": 0.7129,
+   "mean_agent_tokens_out": 0.7804,
+   "mean_twm_calls": NaN,
+   "mean_twm_tokens_in": NaN,
+   "mean_twm_tokens_out": NaN,
+   "mean_calls_plan": 1.0169,
+   "mean_calls_reflect": 0.219,
+   "mean_calls_memory": 0.4554,
+   "mean_calls_validity": 11.3889,
+   "total_wall_clock_h": 0.1077,
+   "total_tokens": 0.2869
+  },
+  {
+   "engine": "sim/real",
+   "simulator": "X1AOX1A/WorldModel-Textworld-Qwen2.5-7B",
+   "n_games": 0.5317,
+   "success_rate": 5.1631,
+   "mean_steps_used": 0.7735,
+   "mean_wall_clock_s": 1.1227,
+   "mean_env_time_s": 81.4751,
+   "mean_agent_time_s": 0.9307,
+   "mean_agent_calls": 0.7046,
+   "mean_agent_tokens_in": 0.8328,
+   "mean_agent_tokens_out": 0.919,
+   "mean_twm_calls": NaN,
+   "mean_twm_tokens_in": NaN,
+   "mean_twm_tokens_out": NaN,
+   "mean_calls_plan": 0.9404,
+   "mean_calls_reflect": 0.3538,
+   "mean_calls_memory": 0.6494,
+   "mean_calls_validity": 4.7018,
+   "total_wall_clock_h": 0.597,
+   "total_tokens": 1.0123
+  }
+ ],
+ "twm_validation": {
+  "model": "X1AOX1A/WorldModel-Textworld-Qwen2.5-7B",
+  "n_predictions": 1993,
+  "average_accuracy": 0.6231811339688911,
+  "accuracy_by_step": {
+   "1": 0.9711,
+   "2": 0.9884,
+   "3": 0.6416,
+   "4": 0.9075,
+   "5": 0.526,
+   "6": 0.3931,
+   "7": 0.4451,
+   "8": 0.3873,
+   "9": 0.4589,
+   "10": 0.6695,
+   "11": 0.8571,
+   "12": 0.6966,
+   "13": 0.5357,
+   "14": 0.32,
+   "15": 0.1667
+  }
+ },
+ "confusion": {
+  "angle1_search": {
+   "n": 180,
+   "TP": 7,
+   "FP": 94,
+   "FN": 13,
+   "TN": 66,
+   "precision": 0.06930693069306931,
+   "recall": 0.35,
+   "agreement": 0.40555555555555556,
+   "real_rate": 0.1111111111111111,
+   "sim_rate": 0.5611111111111111,
+   "phi": -0.15040572609248856
+  },
+  "angle2_fresh": {
+   "n": 180,
+   "TP": 14,
+   "FP": 73,
+   "FN": 13,
+   "TN": 80,
+   "precision": 0.16091954022988506,
+   "recall": 0.5185185185185185,
+   "agreement": 0.5222222222222223,
+   "real_rate": 0.15,
+   "sim_rate": 0.48333333333333334,
+   "phi": 0.029577905177163324
+  },
+  "pooled": {
+   "n": 360,
+   "TP": 21,
+   "FP": 167,
+   "FN": 26,
+   "TN": 146,
+   "precision": 0.11170212765957446,
+   "recall": 0.44680851063829785,
+   "agreement": 0.4638888888888889,
+   "real_rate": 0.13055555555555556,
+   "sim_rate": 0.5222222222222223,
+   "phi": -0.05850411694794057
+  },
+  "pooled_precision_ci": {
+   "point": 0.1117,
+   "lo": 0.0231,
+   "hi": 0.2489,
+   "B": 1000
+  },
+  "pooled_recall_ci": {
+   "point": 0.4468,
+   "lo": 0.1538,
+   "hi": 0.7634,
+   "B": 1000
+  },
+  "per_design": [
+   {
+    "design_id": "d01",
+    "TP": 2,
+    "FP": 15,
+    "FN": 2,
+    "TN": 11
+   },
+   {
+    "design_id": "d02",
+    "TP": 1,
+    "FP": 8,
+    "FN": 5,
+    "TN": 16
+   },
+   {
+    "design_id": "d03",
+    "TP": 2,
+    "FP": 6,
+    "FN": 2,
+    "TN": 20
+   },
+   {
+    "design_id": "d04",
+    "TP": 2,
+    "FP": 11,
+    "FN": 4,
+    "TN": 13
+   },
+   {
+    "design_id": "d05",
+    "TP": 2,
+    "FP": 14,
+    "FN": 2,
+    "TN": 12
+   },
+   {
+    "design_id": "d06",
+    "TP": 2,
+    "FP": 20,
+    "FN": 0,
+    "TN": 8
+   },
+   {
+    "design_id": "d07",
+    "TP": 2,
+    "FP": 18,
+    "FN": 1,
+    "TN": 9
+   },
+   {
+    "design_id": "d08",
+    "TP": 1,
+    "FP": 13,
+    "FN": 2,
+    "TN": 14
+   },
+   {
+    "design_id": "d09",
+    "TP": 2,
+    "FP": 19,
+    "FN": 1,
+    "TN": 8
+   },
+   {
+    "design_id": "d10",
+    "TP": 3,
+    "FP": 12,
+    "FN": 2,
+    "TN": 13
+   },
+   {
+    "design_id": "d11",
+    "TP": 1,
+    "FP": 14,
+    "FN": 2,
+    "TN": 13
+   },
+   {
+    "design_id": "d12",
+    "TP": 1,
+    "FP": 17,
+    "FN": 3,
+    "TN": 9
+   }
+  ],
+  "llama_angle1": {
+   "n": 180,
+   "TP": 10,
+   "FP": 119,
+   "FN": 10,
+   "TN": 41,
+   "precision": 0.07751937984496124,
+   "recall": 0.5,
+   "agreement": 0.2833333333333333,
+   "real_rate": 0.1111111111111111,
+   "sim_rate": 0.7166666666666667,
+   "phi": -0.16999637881393098
+  }
+ },
+ "reliability": {
+  "real_search_vs_fresh_tau": {
+   "tau": 0.09394227846020417,
+   "p": 0.7255643977484241
+  },
+  "sim_search_vs_fresh_tau": {
+   "tau": 0.5423728813559323,
+   "p": 0.02252908842578127
+  },
+  "fresh_sim_vs_real_tau": {
+   "tau": -0.44946142759632984,
+   "p": 0.07740906803041614
+  },
+  "pooled30_sim_vs_real_tau": {
+   "tau": -0.5451993949567885,
+   "p": 0.021433925453917868,
+   "lo": -0.6165,
+   "hi": -0.0186,
+   "B": 1000
+  },
+  "pooled30_regret": {
+   "point": 0.1333,
+   "lo": 0.0667,
+   "hi": 0.2667,
+   "B": 1000
+  },
+  "pooled30_mean_gap": {
+   "point": 0.3917,
+   "lo": 0.2416,
+   "hi": 0.5362,
+   "B": 1000
+  },
+  "pooled30_scores": [
+   {
+    "design_id": "d01",
+    "real": 0.1333,
+    "sim": 0.5667
+   },
+   {
+    "design_id": "d02",
+    "real": 0.2,
+    "sim": 0.3
+   },
+   {
+    "design_id": "d03",
+    "real": 0.1333,
+    "sim": 0.2667
+   },
+   {
+    "design_id": "d04",
+    "real": 0.2,
+    "sim": 0.4333
+   },
+   {
+    "design_id": "d05",
+    "real": 0.1333,
+    "sim": 0.5333
+   },
+   {
+    "design_id": "d06",
+    "real": 0.0667,
+    "sim": 0.7333
+   },
+   {
+    "design_id": "d07",
+    "real": 0.1,
+    "sim": 0.6667
+   },
+   {
+    "design_id": "d08",
+    "real": 0.1,
+    "sim": 0.4667
+   },
+   {
+    "design_id": "d09",
+    "real": 0.1,
+    "sim": 0.7
+   },
+   {
+    "design_id": "d10",
+    "real": 0.1667,
+    "sim": 0.5
+   },
+   {
+    "design_id": "d11",
+    "real": 0.1,
+    "sim": 0.5
+   },
+   {
+    "design_id": "d12",
+    "real": 0.1333,
+    "sim": 0.6
+   }
+  ],
+  "real_score_range_pooled": [
+   0.06666666666666667,
+   0.2
+  ],
+  "sim_score_range_pooled": [
+   0.26666666666666666,
+   0.7333333333333333
+  ]
+ },
+ "variance": {
+  "real": {
+   "seed": 0.6145741282033853,
+   "design": 0.013799197879138064,
+   "residual": 0.3716266739174766
+  },
+  "sim": {
+   "seed": 0.36726867887184567,
+   "design": 0.07743691241959423,
+   "residual": 0.5552944087085601
+  },
+  "design_sd": {
+   "real": 0.04133708031240485,
+   "sim": 0.14518071868344318
+  },
+  "binomial_se_at_mean_30": {
+   "real": 0.061511733967088436,
+   "sim": 0.09119688825822699
+  }
+ },
+ "modules": [
+  {
+   "module": "planning",
+   "n_designs_on": 5,
+   "real": {
+    "effect": 0.027619047619047626,
+    "lo": -0.04666666666666666,
+    "hi": 0.12573809523809523
+   },
+   "sim": {
+    "effect": -0.10666666666666663,
+    "lo": -0.21049999999999983,
+    "hi": -0.006666666666666707
+   }
+  },
+  {
+   "module": "react",
+   "n_designs_on": 10,
+   "real": {
+    "effect": -0.023333333333333317,
+    "lo": -0.12,
+    "hi": 0.07333333333333333
+   },
+   "sim": {
+    "effect": 0.1466666666666666,
+    "lo": 0.043333333333333335,
+    "hi": 0.2467500000000001
+   }
+  },
+  {
+   "module": "reflection",
+   "n_designs_on": 4,
+   "real": {
+    "effect": 0.004166666666666652,
+    "lo": -0.033437500000000016,
+    "hi": 0.05010416666666659
+   },
+   "sim": {
+    "effect": -0.033333333333333326,
+    "lo": -0.1166666666666667,
+    "hi": 0.0625
+   }
+  },
+  {
+   "module": "memory",
+   "n_designs_on": 5,
+   "real": {
+    "effect": -0.01809523809523811,
+    "lo": -0.05811904761904761,
+    "hi": 0.0219047619047619
+   },
+   "sim": {
+    "effect": 0.0647619047619048,
+    "lo": -0.03240476190476181,
+    "hi": 0.16861904761904767
+   }
+  },
+  {
+   "module": "validity_check",
+   "n_designs_on": 4,
+   "real": {
+    "effect": 0.004166666666666652,
+    "lo": -0.03333333333333333,
+    "hi": 0.04593749999999994
+   },
+   "sim": {
+    "effect": -0.02083333333333337,
+    "lo": -0.09166666666666662,
+    "hi": 0.04999999999999993
+   }
+  }
+ ],
+ "divergence": {
+  "n_pairs": 360,
+  "categories": {
+   "sim invents hidden contents": 345,
+   "agent acted differently on identical text": 8,
+   "sim accepts an action the real game blocks": 5,
+   "other wording": 2
+  },
+  "share_at_step1": 1.0,
+  "median_step": 1.0,
+  "examples": {
+   "sim invents hidden contents": [
+    {
+     "design": "d02",
+     "seed": 2000,
+     "step": 1,
+     "action": "open antique trunk",
+     "real": "You open the antique trunk.",
+     "sim": "You open the antique trunk, revealing a note."
+    },
+    {
+     "design": "d01",
+     "seed": 2007,
+     "step": 1,
+     "action": "open antique trunk",
+     "real": "You open the antique trunk.",
+     "sim": "You open the antique trunk, revealing a note."
+    },
+    {
+     "design": "d01",
+     "seed": 2008,
+     "step": 1,
+     "action": "open antique trunk",
+     "real": "You open the antique trunk.",
+     "sim": "You open the antique trunk, revealing a note."
+    }
+   ],
+   "sim accepts an action the real game blocks": [
+    {
+     "design": "d01",
+     "seed": 2001,
+     "step": 1,
+     "action": "open wooden door",
+     "real": "You have to unlock the wooden door with the old key first.",
+     "sim": "You open wooden door."
+    },
+    {
+     "design": "d05",
+     "seed": 2001,
+     "step": 1,
+     "action": "open wooden door",
+     "real": "You have to unlock the wooden door with the old key first.",
+     "sim": "You open wooden door."
+    },
+    {
+     "design": "d07",
+     "seed": 2001,
+     "step": 1,
+     "action": "open wooden door",
+     "real": "You have to unlock the wooden door with the old key first.",
+     "sim": "You open wooden door."
+    }
+   ],
+   "other wording": [
+    {
+     "design": "d06",
+     "seed": 2010,
+     "step": 1,
+     "action": "examine antique trunk",
+     "real": "The antique trunk looks strong, and impossible to break. You can't see inside it because the lid's in your way.",
+     "sim": "The antique trunk looks strong, and impossible to destroy. You can't see inside it because the lid's in your way."
+    },
+    {
+     "design": "d07",
+     "seed": 2010,
+     "step": 1,
+     "action": "examine antique trunk",
+     "real": "The antique trunk looks strong, and impossible to break. You can't see inside it because the lid's in your way.",
+     "sim": "The antique trunk looks strong, and impossible to destroy. You can't see inside it because the lid's in your way."
+    }
+   ]
+  }
+ },
+ "wins": {
+  "real": {
+   "n": 47,
+   "mean_steps_to_win": 15.297872340425531,
+   "final_action": {
+    "put X on stove": 47
+   }
+  },
+  "sim": {
+   "n": 188,
+   "mean_steps_to_win": 10.574468085106384,
+   "final_action": {
+    "put X on stove": 135,
+    "put X on bbq": 47,
+    "take": 4,
+    "put X on patio table": 1,
+    "grill": 1
+   }
+  },
+  "put_attempts": {
+   "sim|bbq|won": 47,
+   "real|stove|won": 47,
+   "sim|stove|won": 135,
+   "sim|stove|not won": 10,
+   "real|bbq|not won": 5
+  }
+ },
+ "seeds": {
+  "per_seed": [
+   {
+    "seed": 2000,
+    "real": 0,
+    "sim": 12
+   },
+   {
+    "seed": 2001,
+    "real": 3,
+    "sim": 6
+   },
+   {
+    "seed": 2002,
+    "real": 0,
+    "sim": 10
+   },
+   {
+    "seed": 2003,
+    "real": 5,
+    "sim": 6
+   },
+   {
+    "seed": 2004,
+    "real": 1,
+    "sim": 7
+   },
+   {
+    "seed": 2005,
+    "real": 0,
+    "sim": 9
+   },
+   {
+    "seed": 2006,
+    "real": 1,
+    "sim": 1
+   },
+   {
+    "seed": 2007,
+    "real": 2,
+    "sim": 5
+   },
+   {
+    "seed": 2008,
+    "real": 0,
+    "sim": 6
+   },
+   {
+    "seed": 2009,
+    "real": 0,
+    "sim": 5
+   },
+   {
+    "seed": 2010,
+    "real": 8,
+    "sim": 2
+   },
+   {
+    "seed": 2011,
+    "real": 0,
+    "sim": 8
+   },
+   {
+    "seed": 2012,
+    "real": 0,
+    "sim": 9
+   },
+   {
+    "seed": 2013,
+    "real": 0,
+    "sim": 4
+   },
+   {
+    "seed": 2014,
+    "real": 0,
+    "sim": 11
+   },
+   {
+    "seed": 3000,
+    "real": 0,
+    "sim": 10
+   },
+   {
+    "seed": 3001,
+    "real": 0,
+    "sim": 12
+   },
+   {
+    "seed": 3002,
+    "real": 11,
+    "sim": 2
+   },
+   {
+    "seed": 3003,
+    "real": 0,
+    "sim": 10
+   },
+   {
+    "seed": 3004,
+    "real": 0,
+    "sim": 3
+   },
+   {
+    "seed": 3005,
+    "real": 0,
+    "sim": 1
+   },
+   {
+    "seed": 3006,
+    "real": 0,
+    "sim": 6
+   },
+   {
+    "seed": 3007,
+    "real": 0,
+    "sim": 3
+   },
+   {
+    "seed": 3008,
+    "real": 2,
+    "sim": 2
+   },
+   {
+    "seed": 3009,
+    "real": 0,
+    "sim": 10
+   },
+   {
+    "seed": 3010,
+    "real": 0,
+    "sim": 8
+   },
+   {
+    "seed": 3011,
+    "real": 0,
+    "sim": 0
+   },
+   {
+    "seed": 3012,
+    "real": 1,
+    "sim": 2
+   },
+   {
+    "seed": 3013,
+    "real": 1,
+    "sim": 6
+   },
+   {
+    "seed": 3014,
+    "real": 12,
+    "sim": 12
+   }
+  ],
+  "spearman": {
+   "rho": -0.2909879422367328,
+   "p": 0.11874552661470227
+  },
+  "real_never_won": 19,
+  "n_seeds": 30,
+  "sim_never_won": 1,
+  "real_wins_top4_share": 0.7659574468085106
+ },
+ "angle3": {
+  "sim_arm_per_design": [
+   {
+    "design_id": "d01",
+    "sim": 0.6667,
+    "hidden_real": 0.1333,
+    "generation": 0
+   },
+   {
+    "design_id": "d03",
+    "sim": 0.2,
+    "hidden_real": 0.1333,
+    "generation": 0
+   },
+   {
+    "design_id": "d06",
+    "sim": 0.7333,
+    "hidden_real": 0.0,
+    "generation": 0
+   },
+   {
+    "design_id": "d09",
+    "sim": 0.6,
+    "hidden_real": 0.0667,
+    "generation": 0
+   },
+   {
+    "design_id": "sim-s1-g1-1",
+    "sim": 0.2,
+    "hidden_real": 0.0,
+    "generation": 1
+   },
+   {
+    "design_id": "sim-s1-g1-2",
+    "sim": 0.3333,
+    "hidden_real": 0.0,
+    "generation": 1
+   },
+   {
+    "design_id": "sim-s1-g1-3",
+    "sim": 0.4667,
+    "hidden_real": 0.1333,
+    "generation": 1
+   },
+   {
+    "design_id": "sim-s1-g1-4",
+    "sim": 0.8,
+    "hidden_real": 0.0667,
+    "generation": 1
+   },
+   {
+    "design_id": "sim-s1-g2-1",
+    "sim": 0.4667,
+    "hidden_real": 0.0667,
+    "generation": 2
+   },
+   {
+    "design_id": "sim-s1-g2-2",
+    "sim": 0.6,
+    "hidden_real": 0.0667,
+    "generation": 2
+   },
+   {
+    "design_id": "sim-s1-g2-3",
+    "sim": 0.5333,
+    "hidden_real": 0.0667,
+    "generation": 2
+   },
+   {
+    "design_id": "sim-s1-g2-4",
+    "sim": 0.6,
+    "hidden_real": 0.1333,
+    "generation": 2
+   },
+   {
+    "design_id": "sim-s1-g3-1",
+    "sim": 0.6,
+    "hidden_real": 0.0667,
+    "generation": 3
+   },
+   {
+    "design_id": "sim-s1-g3-2",
+    "sim": 0.8,
+    "hidden_real": 0.1333,
+    "generation": 3
+   },
+   {
+    "design_id": "sim-s1-g3-3",
+    "sim": 0.4667,
+    "hidden_real": 0.1333,
+    "generation": 3
+   },
+   {
+    "design_id": "sim-s1-g3-4",
+    "sim": 0.6667,
+    "hidden_real": 0.1333,
+    "generation": 3
+   }
+  ],
+  "sim_vs_hidden_tau": {
+   "tau": 0.12830005981991682,
+   "p": 0.5514268691726512
+  },
+  "sim_arm_mean_gap": 0.4625,
+  "arms": {
+   "sim (hidden real)": {
+    "by_generation": {
+     "0": 0.08333333333333333,
+     "1": 0.05,
+     "2": 0.08333333333333333,
+     "3": 0.11666666666666667
+    },
+    "new_designs_mean": 0.08333333333333333,
+    "n_new_games": 180
+   },
+   "real": {
+    "by_generation": {
+     "0": 0.08333333333333333,
+     "1": 0.05,
+     "2": 0.03333333333333333,
+     "3": 0.06666666666666667
+    },
+    "new_designs_mean": 0.05,
+    "n_new_games": 180
+   },
+   "random": {
+    "by_generation": {
+     "0": 0.08333333333333333,
+     "1": 0.016666666666666666,
+     "2": 0.016666666666666666,
+     "3": 0.05
+    },
+    "new_designs_mean": 0.027777777777777776,
+    "n_new_games": 180
+   },
+   "sim (sim score)": {
+    "by_generation": {
+     "0": 0.55,
+     "1": 0.45,
+     "2": 0.55,
+     "3": 0.6333333333333333
+    },
+    "new_designs_mean": 0.5444444444444444
+   }
+  },
+  "archives": {
+   "sim": [
+    {
+     "id": "d01",
+     "score": 0.6667,
+     "generation": 0,
+     "n_modules": 1,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": false,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "d03",
+     "score": 0.2,
+     "generation": 0,
+     "n_modules": 5,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Open containers before leaving a room."
+    },
+    {
+     "id": "d06",
+     "score": 0.7333,
+     "generation": 0,
+     "n_modules": 2,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "d09",
+     "score": 0.6,
+     "generation": 0,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "sim-s1-g1-1",
+     "score": 0.2,
+     "generation": 1,
+     "n_modules": 4,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Always examine the current room before taking any action and keep a running list of objects seen."
+    },
+    {
+     "id": "sim-s1-g1-2",
+     "score": 0.3333,
+     "generation": 1,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Pick up any visible items immediately, then focus on moving toward the goal."
+    },
+    {
+     "id": "sim-s1-g1-3",
+     "score": 0.4667,
+     "generation": 1,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": false,
+     "validity_check": true,
+     "strategy": "After a failed step, write a brief lesson and adjust the next action; rely on on\u2011the\u2011fly observations instead of a persistent notepad."
+    },
+    {
+     "id": "sim-s1-g1-4",
+     "score": 0.8,
+     "generation": 1,
+     "n_modules": 2,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "Maintain a concise mental plan of needed objects and locations, but skip formal planning and validity checks to save steps."
+    },
+    {
+     "id": "sim-s1-g2-1",
+     "score": 0.4667,
+     "generation": 2,
+     "n_modules": 3,
+     "planning": true,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "Generate a brief 2\u2011step plan at start, then after each action update the plan locally; keep a simple notepad of location and items, and always prepend Thought before Action."
+    },
+    {
+     "id": "sim-s1-g2-2",
+     "score": 0.6,
+     "generation": 2,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "After any failed action write a one\u2011sentence lesson and immediately adjust the next move; maintain a live inventory/location log to avoid redundant picks."
+    },
+    {
+     "id": "sim-s1-g2-3",
+     "score": 0.5333,
+     "generation": 2,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Validate every command against the grammar, rewrite if needed, while keeping a minimal notepad of key objects; skip upfront planning to conserve steps."
+    },
+    {
+     "id": "sim-s1-g2-4",
+     "score": 0.6,
+     "generation": 2,
+     "n_modules": 3,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": false,
+     "validity_check": false,
+     "strategy": "Create an initial high\u2011level plan, reflect after any mistake with a concise lesson, but rely on on\u2011the\u2011fly observations instead of a persistent notepad."
+    },
+    {
+     "id": "sim-s1-g3-1",
+     "score": 0.6,
+     "generation": 3,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Skip upfront planning, but after each observation update a persistent location/inventory log and run a grammar check on every generated command to avoid invalid moves."
+    },
+    {
+     "id": "sim-s1-g3-2",
+     "score": 0.8,
+     "generation": 3,
+     "n_modules": 3,
+     "planning": true,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "Create a brief 2\u2011step high\u2011level plan before acting, keep a live notepad of where you are and what you hold, and always prepend Thought for transparent reasoning."
+    },
+    {
+     "id": "sim-s1-g3-3",
+     "score": 0.4667,
+     "generation": 3,
+     "n_modules": 4,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "When an action fails, write a one\u2011sentence lesson, rewrite the command using validity checks, and rely on a constantly updated inventory/location log to guide the next move."
+    },
+    {
+     "id": "sim-s1-g3-4",
+     "score": 0.6667,
+     "generation": 3,
+     "n_modules": 3,
+     "planning": true,
+     "react": false,
+     "reflection": false,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Generate a concise 3\u2011step plan at the start, maintain a notepad of current room and items, and enforce grammar validation on every command; omit Thought\u2011Action wrappers to save steps."
+    }
+   ],
+   "sim_final": {
+    "id": "sim-s1-g1-4",
+    "planning": false,
+    "react": true,
+    "reflection": false,
+    "memory": true,
+    "validity_check": false,
+    "strategy": "Maintain a concise mental plan of needed objects and locations, but skip formal planning and validity checks to save steps."
+   },
+   "real": [
+    {
+     "id": "d01",
+     "score": 0.1333,
+     "generation": 0,
+     "n_modules": 1,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": false,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "d03",
+     "score": 0.1333,
+     "generation": 0,
+     "n_modules": 5,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Open containers before leaving a room."
+    },
+    {
+     "id": "d06",
+     "score": 0.0,
+     "generation": 0,
+     "n_modules": 2,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "d09",
+     "score": 0.0667,
+     "generation": 0,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "real-s1-g1-1",
+     "score": 0.1333,
+     "generation": 1,
+     "n_modules": 5,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "First map the room layout, then collect all needed items before attempting the goal. Re\u2011evaluate after each action."
+    },
+    {
+     "id": "real-s1-g1-2",
+     "score": 0.0,
+     "generation": 1,
+     "n_modules": 4,
+     "planning": true,
+     "react": false,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Generate a concise step\u2011by\u2011step plan and stick to it, only revising when a reflection indicates a dead end."
+    },
+    {
+     "id": "real-s1-g1-3",
+     "score": 0.0667,
+     "generation": 1,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": false,
+     "validity_check": true,
+     "strategy": "Use reactive thinking with on\u2011the\u2011fly validity checks; after each failure, reflect and adjust the next action."
+    },
+    {
+     "id": "real-s1-g1-4",
+     "score": 0.0,
+     "generation": 1,
+     "n_modules": 2,
+     "planning": false,
+     "react": false,
+     "reflection": false,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Maintain an up\u2011to\u2011date inventory and location notebook; rely on grammar\u2011checked commands without extra reasoning."
+    },
+    {
+     "id": "real-s1-g2-1",
+     "score": 0.1333,
+     "generation": 2,
+     "n_modules": 5,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "First, enumerate all objects in the current room. Then, create a checklist of required items for the goal and update it after each action. Only issue commands that advance the checklist."
+    },
+    {
+     "id": "real-s1-g2-2",
+     "score": 0.0,
+     "generation": 2,
+     "n_modules": 5,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Generate a high\u2011level goal hierarchy (e.g., explore \u2192 collect \u2192 use) and after each step verify that the next action satisfies the immediate sub\u2011goal while keeping a running inventory log."
+    },
+    {
+     "id": "real-s1-g2-3",
+     "score": 0.0,
+     "generation": 2,
+     "n_modules": 5,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Before moving, simulate the outcome of the proposed action in a brief internal narrative; if the simulation predicts failure, rewrite the action using the validity check."
+    },
+    {
+     "id": "real-s1-g2-4",
+     "score": 0.0,
+     "generation": 2,
+     "n_modules": 5,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Maintain a dynamic map of visited rooms and locked doors; after each move, reflect on discovered obstacles and adjust the plan to prioritize unlocking or bypassing them."
+    },
+    {
+     "id": "real-s1-g3-1",
+     "score": 0.1333,
+     "generation": 3,
+     "n_modules": 4,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "Plan a full quest pipeline, then after each action update a checklist and only proceed if the next step still satisfies the overall goal hierarchy."
+    },
+    {
+     "id": "real-s1-g3-2",
+     "score": 0.0667,
+     "generation": 3,
+     "n_modules": 4,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Immediately record location and inventory, reflect on every failure, and use validity checks to rewrite commands before retrying."
+    },
+    {
+     "id": "real-s1-g3-3",
+     "score": 0.0,
+     "generation": 3,
+     "n_modules": 4,
+     "planning": true,
+     "react": false,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Generate a concise step\u2011by\u2011step plan and stick to it, but after each failed action reflect and adjust the plan without extra per\u2011action thoughts."
+    },
+    {
+     "id": "real-s1-g3-4",
+     "score": 0.0667,
+     "generation": 3,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Maintain a dynamic inventory and location notebook, use reactive thinking for each move, and rely on grammar checks to prevent invalid commands."
+    }
+   ],
+   "real_final": {
+    "id": "d01",
+    "planning": false,
+    "react": true,
+    "reflection": false,
+    "memory": false,
+    "validity_check": false,
+    "strategy": ""
+   },
+   "random": [
+    {
+     "id": "d01",
+     "score": 0.1333,
+     "generation": 0,
+     "n_modules": 1,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": false,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "d03",
+     "score": 0.1333,
+     "generation": 0,
+     "n_modules": 5,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Open containers before leaving a room."
+    },
+    {
+     "id": "d06",
+     "score": 0.0,
+     "generation": 0,
+     "n_modules": 2,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "d09",
+     "score": 0.0667,
+     "generation": 0,
+     "n_modules": 3,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": false,
+     "strategy": ""
+    },
+    {
+     "id": "random-s1-g1-1",
+     "score": 0.0,
+     "generation": 1,
+     "n_modules": 3,
+     "planning": true,
+     "react": false,
+     "reflection": false,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "When stuck, run 'look' and 'inventory', then try the next step of the goal."
+    },
+    {
+     "id": "random-s1-g1-2",
+     "score": 0.0,
+     "generation": 1,
+     "n_modules": 4,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "Use the exact object names from the latest observation in every command."
+    },
+    {
+     "id": "random-s1-g1-3",
+     "score": 0.0,
+     "generation": 1,
+     "n_modules": 3,
+     "planning": true,
+     "react": false,
+     "reflection": true,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "Follow the goal's instructions in the exact order they are given."
+    },
+    {
+     "id": "random-s1-g1-4",
+     "score": 0.0667,
+     "generation": 1,
+     "n_modules": 4,
+     "planning": false,
+     "react": true,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Follow the goal's instructions in the exact order they are given."
+    },
+    {
+     "id": "random-s1-g2-1",
+     "score": 0.0667,
+     "generation": 2,
+     "n_modules": 1,
+     "planning": false,
+     "react": false,
+     "reflection": false,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "When stuck, run 'look' and 'inventory', then try the next step of the goal."
+    },
+    {
+     "id": "random-s1-g2-2",
+     "score": 0.0,
+     "generation": 2,
+     "n_modules": 1,
+     "planning": false,
+     "react": false,
+     "reflection": true,
+     "memory": false,
+     "validity_check": false,
+     "strategy": "Open containers before leaving a room."
+    },
+    {
+     "id": "random-s1-g2-3",
+     "score": 0.0,
+     "generation": 2,
+     "n_modules": 3,
+     "planning": true,
+     "react": false,
+     "reflection": false,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Prefer short commands; one verb and one object per command."
+    },
+    {
+     "id": "random-s1-g2-4",
+     "score": 0.0,
+     "generation": 2,
+     "n_modules": 2,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": false,
+     "validity_check": true,
+     "strategy": "Track which rooms you have visited and do not walk back without a reason."
+    },
+    {
+     "id": "random-s1-g3-1",
+     "score": 0.1333,
+     "generation": 3,
+     "n_modules": 2,
+     "planning": false,
+     "react": true,
+     "reflection": false,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "When stuck, run 'look' and 'inventory', then try the next step of the goal."
+    },
+    {
+     "id": "random-s1-g3-2",
+     "score": 0.0,
+     "generation": 3,
+     "n_modules": 3,
+     "planning": true,
+     "react": false,
+     "reflection": true,
+     "memory": true,
+     "validity_check": false,
+     "strategy": "If a door is locked, look for a key in the containers of the current room first."
+    },
+    {
+     "id": "random-s1-g3-3",
+     "score": 0.0667,
+     "generation": 3,
+     "n_modules": 3,
+     "planning": true,
+     "react": true,
+     "reflection": true,
+     "memory": false,
+     "validity_check": false,
+     "strategy": "Track which rooms you have visited and do not walk back without a reason."
+    },
+    {
+     "id": "random-s1-g3-4",
+     "score": 0.0,
+     "generation": 3,
+     "n_modules": 3,
+     "planning": false,
+     "react": false,
+     "reflection": true,
+     "memory": true,
+     "validity_check": true,
+     "strategy": "Follow the goal's instructions in the exact order they are given."
+    }
+   ],
+   "random_final": {
+    "id": "d01",
+    "planning": false,
+    "react": true,
+    "reflection": false,
+    "memory": false,
+    "validity_check": false,
+    "strategy": ""
+   }
+  },
+  "mean_modules_new": {
+   "sim": 3.0833333333333335,
+   "real": 4.083333333333333,
+   "random": 2.6666666666666665
+  }
+ },
+ "replay": {
+  "n_steps": 889,
+  "n_trajectories": 45,
+  "step_accuracy": 0.140607424071991,
+  "obs_exact": 0.140607424071991,
+  "won_label_accuracy": 0.9358830146231721,
+  "false_win_labels": 55,
+  "missed_win_labels": 2,
+  "real_win_steps": 2,
+  "first_error_step_median": 1.0,
+  "first_error_at_step1_share": 1.0,
+  "step1_accuracy": 0.0,
+  "bins_total": {
+   "object_inventory_error": 534,
+   "other_text_mismatch": 212,
+   "invalid_action_handling": 136,
+   "wrong_success_label": 57
+  },
+  "share_wrong_steps_with_object_error": 0.6989528795811518
+ },
+ "targeted": {
+  "n": 50,
+  "confirmed": 48,
+  "final_actions": {
+   "put X on stove": 36,
+   "put X on bbq": 13,
+   "put X on counter": 1
+  }
+ },
+ "behaviour": {
+  "hand": {
+   "n_episodes": 180,
+   "n_steps": 2688,
+   "mean_game_length": 14.933333333333334,
+   "repeated_action_rate": 0.05171130952380952,
+   "rejected_action_rate": 0.12276785714285714,
+   "verb_freq": {
+    "go": 0.31919642857142855,
+    "open": 0.23065476190476192,
+    "examine": 0.18229166666666666,
+    "take": 0.12351190476190477,
+    "look": 0.08556547619047619,
+    "put": 0.038318452380952384,
+    "inventory": 0.013764880952380952,
+    "use": 0.0033482142857142855,
+    "eat": 0.0018601190476190475,
+    "close": 0.000744047619047619,
+    "unlock": 0.000744047619047619
+   }
+  },
+  "search": {
+   "n_episodes": 240,
+   "n_steps": 3647,
+   "mean_game_length": 15.195833333333333,
+   "repeated_action_rate": 0.04743624897175761,
+   "rejected_action_rate": 0.1327118179325473,
+   "verb_freq": {
+    "go": 0.26706882369070467,
+    "open": 0.24650397587057857,
+    "examine": 0.19769673704414586,
+    "take": 0.14477652865368795,
+    "look": 0.08856594461200987,
+    "put": 0.03564573622155196,
+    "inventory": 0.01672607622703592,
+    "use": 0.0010967918837400603,
+    "eat": 0.0008225939128050452,
+    "close": 0.0005483959418700301,
+    "unlock": 0.00027419797093501506,
+    "grill": 0.00027419797093501506
+   }
+  }
+ },
+ "n_games_played_total": 1720
+}
