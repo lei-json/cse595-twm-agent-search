@@ -1,0 +1,7 @@
+Downloading hf-xet (4.1MiB)
+ Downloaded hf-xet
+Installed 15 packages in 63ms
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files:   8%|▊         | 1/13 [00:00<00:04,  2.44it/s]Fetching 13 files:  46%|████▌     | 6/13 [00:00<00:00,  7.79it/s]Fetching 13 files:  69%|██████▉   | 9/13 [00:01<00:00,  6.32it/s]Fetching 13 files:  77%|███████▋  | 10/13 [00:30<00:15,  5.09s/it]Fetching 13 files:  85%|████████▍ | 11/13 [01:39<00:35, 17.58s/it]Fetching 13 files:  92%|█████████▏| 12/13 [01:58<00:17, 17.81s/it]Fetching 13 files: 100%|██████████| 13/13 [01:59<00:00, 13.89s/it]Fetching 13 files: 100%|██████████| 13/13 [01:59<00:00,  9.21s/it]
+[32m✓ Downloaded[0m
+  path: /workspace/.hf_home/hub/models--X1AOX1A--WorldModel-Textworld-Llama3.1-8B/snapshots/0cc3d6046690ea2f947dca9843531fbcaf7e19c9
+DL_EXIT=0

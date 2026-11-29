@@ -1,0 +1,24 @@
+angle1_llama: 180 real + 180 sim episodes
+design_id  S_real  S_sim   gap  disagreement
+      d04   0.200  0.667 0.467         0.600
+      d10   0.200  0.600 0.400         0.533
+      d02   0.133  0.667 0.533         0.667
+      d01   0.133  0.867 0.733         0.867
+      d03   0.133  0.467 0.333         0.600
+      d11   0.133  0.867 0.733         0.733
+      d12   0.133  0.533 0.400         0.667
+      d05   0.067  0.867 0.800         0.933
+      d07   0.067  0.800 0.733         0.733
+      d08   0.067  0.733 0.667         0.800
+      d09   0.067  0.733 0.667         0.667
+      d06   0.000  0.800 0.800         0.800
+         kendall_tau_b: -0.350  95% CI [-0.687, +0.357]
+      selection_regret: +0.089  95% CI [+0.000, +0.333]
+   paired_disagreement: +0.717  95% CI [+0.617, +0.811]
+   mean_sim_minus_real: +0.606  95% CI [+0.439, +0.761]
+wrote /root/cse595/runs/angle1_llama/angle1_metrics.json
+saved figures/figure1_llama.png / .pdf (12 designs)
+engine  n_games  success_rate  mean_steps_used  mean_wall_clock_s  mean_env_time_s  mean_agent_calls  mean_agent_tokens_in  mean_twm_calls  mean_twm_tokens_in  mean_twm_tokens_out
+   sim      180          0.72            13.37              86.96            28.85             19.78              11401.26           13.37            14452.24               907.10
+wrote runs/angle1_llama/cost_summary.csv (1 rows) and runs/angle1_llama/cost_by_engine.csv
+LLAMA_COMBINE_DONE

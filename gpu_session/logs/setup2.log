@@ -1,0 +1,229 @@
+........................................................................ [ 66%]
+....................................                                     [100%]
+108 passed in 36.06s
+[1/180] seed 1007: quest_length=None walkthrough=8
+[2/180] seed 1004: quest_length=None walkthrough=12
+[3/180] seed 1017: quest_length=None walkthrough=8
+[4/180] seed 1012: quest_length=None walkthrough=8
+[5/180] seed 1000: quest_length=None walkthrough=12
+[6/180] seed 1016: quest_length=None walkthrough=9
+[7/180] seed 1014: quest_length=None walkthrough=8
+[8/180] seed 1011: quest_length=None walkthrough=12
+[9/180] seed 1006: quest_length=None walkthrough=8
+[10/180] seed 1002: quest_length=None walkthrough=12
+[11/180] seed 1019: quest_length=None walkthrough=12
+[12/180] seed 1009: quest_length=None walkthrough=12
+[13/180] seed 1018: quest_length=None walkthrough=8
+[14/180] seed 1010: quest_length=None walkthrough=9
+[15/180] seed 1005: quest_length=None walkthrough=12
+[16/180] seed 1015: quest_length=None walkthrough=12
+[17/180] seed 2005: quest_length=None walkthrough=9
+[18/180] seed 2000: quest_length=None walkthrough=12
+[19/180] seed 1008: quest_length=None walkthrough=8
+[20/180] seed 2011: quest_length=None walkthrough=12
+[21/180] seed 2010: quest_length=None walkthrough=8
+[22/180] seed 1013: quest_length=None walkthrough=12
+[23/180] seed 2009: quest_length=None walkthrough=9
+[24/180] seed 1003: quest_length=None walkthrough=12
+[25/180] seed 1001: quest_length=None walkthrough=8
+[26/180] seed 2007: quest_length=None walkthrough=8
+[27/180] seed 2004: quest_length=None walkthrough=12
+[28/180] seed 2002: quest_length=None walkthrough=9
+[29/180] seed 2001: quest_length=None walkthrough=9
+[30/180] seed 2008: quest_length=None walkthrough=12
+[31/180] seed 2006: quest_length=None walkthrough=12
+[32/180] seed 2003: quest_length=None walkthrough=8
+[33/180] seed 2012: quest_length=None walkthrough=12
+[34/180] seed 2014: quest_length=None walkthrough=12
+[35/180] seed 2016: quest_length=None walkthrough=9
+[36/180] seed 2026: quest_length=None walkthrough=9
+[37/180] seed 2027: quest_length=None walkthrough=12
+[38/180] seed 2024: quest_length=None walkthrough=12
+[39/180] seed 2013: quest_length=None walkthrough=9
+[40/180] seed 2020: quest_length=None walkthrough=8
+[41/180] seed 2018: quest_length=None walkthrough=9
+[42/180] seed 3005: quest_length=None walkthrough=12
+[43/180] seed 2021: quest_length=None walkthrough=9
+[44/180] seed 2028: quest_length=None walkthrough=12
+[45/180] seed 2022: quest_length=None walkthrough=12
+[46/180] seed 2029: quest_length=None walkthrough=12
+[47/180] seed 3006: quest_length=None walkthrough=9
+[48/180] seed 3003: quest_length=None walkthrough=12
+[49/180] seed 2017: quest_length=None walkthrough=12
+[50/180] seed 3008: quest_length=None walkthrough=8
+[51/180] seed 3004: quest_length=None walkthrough=12
+[52/180] seed 3000: quest_length=None walkthrough=12
+[53/180] seed 2025: quest_length=None walkthrough=12
+[54/180] seed 3009: quest_length=None walkthrough=12
+[55/180] seed 2015: quest_length=None walkthrough=8
+[56/180] seed 2019: quest_length=None walkthrough=8
+[57/180] seed 3002: quest_length=None walkthrough=8
+[58/180] seed 2023: quest_length=None walkthrough=12
+[59/180] seed 3001: quest_length=None walkthrough=12
+[60/180] seed 3012: quest_length=None walkthrough=12
+[61/180] seed 3011: quest_length=None walkthrough=12
+[62/180] seed 3007: quest_length=None walkthrough=12
+[63/180] seed 3013: quest_length=None walkthrough=12
+[64/180] seed 3010: quest_length=None walkthrough=12
+[65/180] seed 3014: quest_length=None walkthrough=8
+[66/180] seed 3016: quest_length=None walkthrough=12
+[67/180] seed 3018: quest_length=None walkthrough=8
+[68/180] seed 3015: quest_length=None walkthrough=9
+[69/180] seed 3021: quest_length=None walkthrough=12
+[70/180] seed 3020: quest_length=None walkthrough=8
+[71/180] seed 3023: quest_length=None walkthrough=12
+[72/180] seed 3022: quest_length=None walkthrough=8
+[73/180] seed 4003: quest_length=None walkthrough=12
+[74/180] seed 4005: quest_length=None walkthrough=9
+[75/180] seed 3026: quest_length=None walkthrough=12
+[76/180] seed 4001: quest_length=None walkthrough=12
+[77/180] seed 3019: quest_length=None walkthrough=8
+[78/180] seed 3029: quest_length=None walkthrough=9
+[79/180] seed 4006: quest_length=None walkthrough=8
+[80/180] seed 4008: quest_length=None walkthrough=12
+[81/180] seed 4002: quest_length=None walkthrough=8
+[82/180] seed 4010: quest_length=None walkthrough=9
+[83/180] seed 4000: quest_length=None walkthrough=8
+[84/180] seed 4007: quest_length=None walkthrough=8
+[85/180] seed 3017: quest_length=None walkthrough=8
+[86/180] seed 3024: quest_length=None walkthrough=12
+[87/180] seed 4009: quest_length=None walkthrough=8
+[88/180] seed 3028: quest_length=None walkthrough=12
+[89/180] seed 3025: quest_length=None walkthrough=9
+[90/180] seed 4011: quest_length=None walkthrough=12
+[91/180] seed 4013: quest_length=None walkthrough=12
+[92/180] seed 4004: quest_length=None walkthrough=12
+[93/180] seed 3027: quest_length=None walkthrough=8
+[94/180] seed 4012: quest_length=None walkthrough=12
+[95/180] seed 4014: quest_length=None walkthrough=12
+[96/180] seed 4015: quest_length=None walkthrough=9
+[97/180] seed 4017: quest_length=None walkthrough=8
+[98/180] seed 4016: quest_length=None walkthrough=12
+[99/180] seed 4018: quest_length=None walkthrough=12
+[100/180] seed 4019: quest_length=None walkthrough=12
+[101/180] seed 4022: quest_length=None walkthrough=8
+[102/180] seed 4020: quest_length=None walkthrough=8
+[103/180] seed 4021: quest_length=None walkthrough=8
+[104/180] seed 4028: quest_length=None walkthrough=8
+[105/180] seed 4029: quest_length=None walkthrough=9
+[106/180] seed 4024: quest_length=None walkthrough=8
+[107/180] seed 4023: quest_length=None walkthrough=12
+[108/180] seed 4025: quest_length=None walkthrough=9
+[109/180] seed 4027: quest_length=None walkthrough=12
+[110/180] seed 4034: quest_length=None walkthrough=12
+[111/180] seed 4043: quest_length=None walkthrough=8
+[112/180] seed 4042: quest_length=None walkthrough=8
+[113/180] seed 4045: quest_length=None walkthrough=12
+[114/180] seed 4036: quest_length=None walkthrough=12
+[115/180] seed 4033: quest_length=None walkthrough=12
+[116/180] seed 4026: quest_length=None walkthrough=8
+[117/180] seed 4040: quest_length=None walkthrough=12
+[118/180] seed 4038: quest_length=None walkthrough=12
+[119/180] seed 4031: quest_length=None walkthrough=12
+[120/180] seed 4030: quest_length=None walkthrough=12
+[121/180] seed 4044: quest_length=None walkthrough=8
+[122/180] seed 4035: quest_length=None walkthrough=12
+[123/180] seed 4046: quest_length=None walkthrough=12
+[124/180] seed 4032: quest_length=None walkthrough=12
+[125/180] seed 4039: quest_length=None walkthrough=9
+[126/180] seed 4041: quest_length=None walkthrough=8
+[127/180] seed 4047: quest_length=None walkthrough=12
+[128/180] seed 4037: quest_length=None walkthrough=12
+[129/180] seed 4048: quest_length=None walkthrough=9
+[130/180] seed 4049: quest_length=None walkthrough=12
+[131/180] seed 4050: quest_length=None walkthrough=12
+[132/180] seed 4054: quest_length=None walkthrough=12
+[133/180] seed 4051: quest_length=None walkthrough=9
+[134/180] seed 4053: quest_length=None walkthrough=8
+[135/180] seed 4055: quest_length=None walkthrough=12
+[136/180] seed 4052: quest_length=None walkthrough=8
+[137/180] seed 4058: quest_length=None walkthrough=8
+[138/180] seed 4059: quest_length=None walkthrough=9
+[139/180] seed 4056: quest_length=None walkthrough=9
+[140/180] seed 4062: quest_length=None walkthrough=9
+[141/180] seed 4069: quest_length=None walkthrough=8
+[142/180] seed 4060: quest_length=None walkthrough=12
+[143/180] seed 4066: quest_length=None walkthrough=12
+[144/180] seed 4057: quest_length=None walkthrough=12
+[145/180] seed 4068: quest_length=None walkthrough=8
+[146/180] seed 4072: quest_length=None walkthrough=8
+[147/180] seed 4063: quest_length=None walkthrough=12
+[148/180] seed 4074: quest_length=None walkthrough=9
+[149/180] seed 4064: quest_length=None walkthrough=9
+[150/180] seed 4067: quest_length=None walkthrough=12
+[151/180] seed 4075: quest_length=None walkthrough=8
+[152/180] seed 4061: quest_length=None walkthrough=12
+[153/180] seed 4071: quest_length=None walkthrough=9
+[154/180] seed 4077: quest_length=None walkthrough=12
+[155/180] seed 4073: quest_length=None walkthrough=9
+[156/180] seed 4078: quest_length=None walkthrough=9
+[157/180] seed 4070: quest_length=None walkthrough=12
+[158/180] seed 4076: quest_length=None walkthrough=12
+[159/180] seed 4065: quest_length=None walkthrough=9
+[160/180] seed 4079: quest_length=None walkthrough=12
+[161/180] seed 4081: quest_length=None walkthrough=8
+[162/180] seed 4082: quest_length=None walkthrough=8
+[163/180] seed 4080: quest_length=None walkthrough=12
+[164/180] seed 4084: quest_length=None walkthrough=12
+[165/180] seed 4086: quest_length=None walkthrough=8
+[166/180] seed 4085: quest_length=None walkthrough=8
+[167/180] seed 4083: quest_length=None walkthrough=9
+[168/180] seed 4087: quest_length=None walkthrough=9
+[169/180] seed 4088: quest_length=None walkthrough=12
+[170/180] seed 4089: quest_length=None walkthrough=12
+[171/180] seed 4090: quest_length=None walkthrough=8
+[172/180] seed 4093: quest_length=None walkthrough=8
+[173/180] seed 4091: quest_length=None walkthrough=8
+[174/180] seed 4092: quest_length=None walkthrough=12
+[175/180] seed 4095: quest_length=None walkthrough=8
+[176/180] seed 4098: quest_length=None walkthrough=12
+[177/180] seed 4097: quest_length=None walkthrough=12
+[178/180] seed 4096: quest_length=None walkthrough=8
+[179/180] seed 4099: quest_length=None walkthrough=8
+[180/180] seed 4094: quest_length=None walkthrough=12
+manifest: /root/cse595/games/manifest.json (180 games)
+== Pilot
+model        4          0.75         12510.2        4    0.547025        13.0                   0.0    False
+No backbone in the 40-70% band: raise the quest length if all are too strong, lower it if too weak.
+wrote /root/cse595/runs/zz_smoke_pilot_backbones.csv
+wrote /root/cse595/runs/zz_smoke_pilot_paired/side_by_side.md
+== Angle 1
+      d11    0.75     4.0   0.75    4.0
+      d12    0.75     4.0   0.75    4.0
+tables written to /root/cse595/runs/zz_smoke_a1
+         kendall_tau_b: +1.000  95% CI [+1.000, +1.000]
+      selection_regret: +0.000  95% CI [+0.000, +0.000]
+   paired_disagreement: +0.000  95% CI [+0.000, +0.000]
+   mean_sim_minus_real: +0.000  95% CI [+0.000, +0.000]
+wrote /root/cse595/runs/zz_smoke_a1/angle1_metrics.json
+saved runs/zz_smoke_figures/figure1.png / .pdf (12 designs)
+== Angle 2
+tables written to /root/cse595/runs/zz_smoke_a2_search
+tables written to /root/cse595/runs/zz_smoke_a2_fresh
+ N      A      B      C  A_minus_B  A_minus_B_lo  A_minus_B_hi  B_minus_C  B_minus_C_lo  B_minus_C_hi
+ 2 +0.690 +0.690 +0.690     +0.000        -0.032        +0.204     +0.000        +0.000        +0.000
+ 4 +0.797 +0.797 +0.797     +0.000        -0.023        +0.358     +0.000        +0.000        +0.000
+ 8 +0.885 +0.885 +0.885     +0.000        -0.012        +0.409     +0.000        +0.000        +0.000
+12 +0.944 +0.944 +0.944     +0.000        -0.007        +0.402     +0.000        +0.000        +0.000
+wrote /root/cse595/runs/zz_smoke_a2_fresh/angle2_results.csv and runs/zz_smoke_figures/figure2.png
+== Angle 3 (random proposals stand in for the meta-agent)
+wrote /root/cse595/runs/zz_smoke_a3_real/final_design.json
+wrote /root/cse595/runs/zz_smoke_a3_sim/final_design.json
+wrote /root/cse595/runs/zz_smoke_a3_random/final_design.json
+   sim           2       1.000             1.000
+saved runs/zz_smoke_figures/figure3.png / .pdf
+== Held-out test
+tables written to /root/cse595/runs/zz_smoke_heldout
+design_id  n  success_rate
+      d01  4        +0.750
+wrote /root/cse595/runs/zz_smoke_heldout/heldout_results.csv
+== Angle 4
+d03             32            1.0                 1.0                    0                       0                        0                   0                    0
+wrote /root/cse595/runs/zz_smoke_a4_replay/replay_steps.jsonl, replay_summary.csv, handcheck_sample.csv
+hand: episodes=48 length=15.17 repeated=0.275 rejected=0.000
+search: episodes=36 length=16.22 repeated=0.342 rejected=0.000
+saved runs/zz_smoke_figures/angle4_behaviour.png/.json
+0/0 confirmed; wrote /root/cse595/runs/zz_smoke_a4_targeted/confirmed_exploits.jsonl
+SMOKE TEST PASSED (outputs in runs/zz_smoke_*; remove with: bash scripts/smoke_test.sh clean)
+removed smoke outputs
+SETUP2_EXIT=0

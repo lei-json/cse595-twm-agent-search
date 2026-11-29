@@ -1,0 +1,52 @@
+replaying 45 real trajectories of ['d07', 'd06', 'd05']
+[1/45] d07 seed=2000
+[2/45] d07 seed=2010
+[3/45] d07 seed=2009
+[4/45] d07 seed=2006
+[5/45] d07 seed=2011
+[6/45] d07 seed=2003
+[7/45] d07 seed=2002
+[8/45] d07 seed=2005
+[9/45] d07 seed=2008
+[10/45] d07 seed=2004
+[11/45] d07 seed=2001
+[12/45] d07 seed=2012
+[13/45] d07 seed=2014
+[14/45] d07 seed=2007
+[15/45] d07 seed=2013
+[16/45] d06 seed=2002
+[17/45] d06 seed=2013
+[18/45] d06 seed=2010
+[19/45] d06 seed=2007
+[20/45] d06 seed=2004
+[21/45] d06 seed=2000
+[22/45] d06 seed=2006
+[23/45] d06 seed=2011
+[24/45] d06 seed=2012
+[25/45] d06 seed=2008
+[26/45] d06 seed=2003
+[27/45] d06 seed=2014
+[28/45] d06 seed=2005
+[29/45] d06 seed=2001
+[30/45] d06 seed=2009
+[31/45] d05 seed=2000
+[32/45] d05 seed=2012
+[33/45] d05 seed=2013
+[34/45] d05 seed=2001
+[35/45] d05 seed=2003
+[36/45] d05 seed=2010
+[37/45] d05 seed=2009
+[38/45] d05 seed=2007
+[39/45] d05 seed=2008
+[40/45] d05 seed=2002
+[41/45] d05 seed=2011
+[42/45] d05 seed=2004
+[43/45] d05 seed=2014
+[44/45] d05 seed=2006
+[45/45] d05 seed=2005
+           n_steps  step_accuracy  won_label_accuracy  wrong_success_label  object_inventory_error  invalid_action_handling  long_horizon_drift  other_text_mismatch
+design_id                                                                                                                                                           
+d05            292       0.157534            0.955479                   13                     176                       46                   0                   64
+d06            300       0.093333            0.926667                   22                     186                       45                   0                   82
+d07            297       0.171717            0.925926                   22                     172                       45                   0                   66
+wrote /root/cse595/runs/angle4_replay/replay_steps.jsonl, replay_summary.csv, handcheck_sample.csv

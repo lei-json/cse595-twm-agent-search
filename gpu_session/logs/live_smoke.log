@@ -1,0 +1,59 @@
+== TWM validation (3 Word2World conversations)
+  "n_predictions": 32,
+  "average_accuracy": 0.625
+}
+wrote runs/zz_livesmoke_twm_validation/metrics.json
+== Angle 1 (2 designs x 2 games x both engines)
+      d01     1.0     2.0    0.0    2.0
+      d03     0.5     2.0    0.0    2.0
+tables written to /root/cse595/runs/zz_livesmoke_a1
+      selection_regret: +0.250  95% CI [+0.000, +0.500]
+   paired_disagreement: +0.750  95% CI [+0.500, +1.000]
+   mean_sim_minus_real: -0.750  95% CI [-1.000, -0.500]
+wrote /root/cse595/runs/zz_livesmoke_a1/angle1_metrics.json
+saved runs/zz_livesmoke_figures/figure1.png / .pdf (2 designs)
+== Angle 2 (2 extra designs in sim; 4 designs in both engines)
+tables written to /root/cse595/runs/zz_livesmoke_a2_search
+tables written to /root/cse595/runs/zz_livesmoke_a2_fresh
+ 2 +0.000 +0.000 +0.760     +0.000        +0.000        +0.000     -0.760        -0.946        -0.495
+ 4 +0.000 +0.000 +0.760     +0.000        +0.000        +0.000     -0.760        -0.952        -0.431
+wrote /root/cse595/runs/zz_livesmoke_a2_fresh/angle2_results.csv and runs/zz_livesmoke_figures/figure2.png
+== Angle 3 (3 arms x 1 generation x 2 new designs; real meta-agent unless META=random)
+wrote /root/cse595/runs/zz_livesmoke_a3_real/final_design.json
+wrote /root/cse595/runs/zz_livesmoke_a3_sim/final_design.json
+wrote /root/cse595/runs/zz_livesmoke_a3_random/final_design.json
+saved runs/zz_livesmoke_figures/figure3.png / .pdf
+== Held-out (final designs + d01, real engine)
+tables written to /root/cse595/runs/zz_livesmoke_heldout
+design_id  n  success_rate
+      d01  2        +1.000
+wrote /root/cse595/runs/zz_livesmoke_heldout/heldout_results.csv
+== Angle 4 (replay 1 real game through the TWM; behaviour; targeted replay)
+d01              3       0.333333            0.666667                    1                       1                        0                   0                    0
+wrote /root/cse595/runs/zz_livesmoke_a4_replay/replay_steps.jsonl, replay_summary.csv, handcheck_sample.csv
+search: episodes=8 length=20.00 repeated=0.537 rejected=0.075
+saved runs/zz_livesmoke_figures/angle4_behaviour.png/.json
+0/0 confirmed; wrote /root/cse595/runs/zz_livesmoke_a4_targeted/confirmed_exploits.jsonl
+== Checks
+[PASS] runs produced episodes: 8 runs, 62 episodes, 848 steps
+[PASS] agent replies non-empty: 0.0% empty (thinking model? set AGENT_EXTRA_BODY reasoning_effort)
+[PASS] agent replies parse (Action: ...): 0.0% parse failures
+[PASS] validity rewrites: 7.1% of steps rewritten
+[PASS] TWM answers non-empty: 0.0% empty TWM observations
+[WARN] TWM ever reports a win: sim wins 0/24, real wins 29/38
+[PASS] TWM token usage logged: 480 TWM calls
+[PASS] final design (zz_livesmoke_a3_random): final_design.json written
+[PASS] meta-agent (zz_livesmoke_a3_real): 1 calls, 0 rejected proposals/errors
+[PASS] final design (zz_livesmoke_a3_real): final_design.json written
+[PASS] meta-agent (zz_livesmoke_a3_sim): 1 calls, 0 rejected proposals/errors
+[PASS] final design (zz_livesmoke_a3_sim): final_design.json written
+[PASS] TWM single-step accuracy (3 conversations): 0.62; full check: scripts/twm_single_step_accuracy.py
+
+Measured 38.5 s per game (one game's latency, incl. queueing at the servers).
+Measured throughput: 296 games/h at --workers 4. Projection:
+  Angle 1 (360 games): 1.2 h at this throughput, 3.8 h one game at a time
+  whole study, plan v2 (~1,410 games): 4.8 h at this throughput, 15.1 h one game at a time
+(Tiny smoke runs cannot keep many workers busy; the pilot with the planned --workers measures games/hour properly.)
+
+LIVE SMOKE TEST PASSED: proceed to the pilot (docs/GPU_SETUP.md step 6).
+LIVE_EXIT=0
