@@ -694,6 +694,37 @@ the simulator ends them with (often false) wins.
 - (ii) shows up as a growing but non-significant A−B.
 - (iii) shows no behavioural shift over 3 generations.
 
+### Robustness check: Angle 1 with the Llama-3.1-8B simulator (user request, 09:55–10:06)
+- **Setup:** Qwen was stopped and `X1AOX1A/WorldModel-Textworld-Llama3.1-8B` was served on port 8000 with the
+  same flags, except `--gpu-memory-utilization 0.38` (KV cache 113,664 tokens).
+- **Run:**
+  - `run_eval.py --angle 1 --designs configs/designs/angle1 --split search --limit-seeds 15 --engines sim --twm-model X1AOX1A/WorldModel-Textworld-Llama3.1-8B --run-id angle1_llama_sim --workers 32`
+    played 180 simulated games in ~10 min.
+  - `~/llama_combine.sh` built the derived run `runs/angle1_llama`: Angle 1's 180 **real** episodes from
+    `angle1_search` plus Llama's 180 simulated ones. The manifest records `derived_from`, and no source run was
+    modified.
+  - It then ran `analyze_angle1`, `plot_figure1 --out figures/figure1_llama` and `cost_summary`.
+  - Archive `results_llama_20261129_1006.tgz` was copied to the Mac and extracted.
+- **Results** (same real scores, so only the simulator differs):
+
+  | Metric | Qwen-7B (`angle1_search`) | Llama-8B (`angle1_llama`) |
+  |---|---|---|
+  | Kendall τ_b [95% CI] | −0.41 [−0.62, +0.18] | −0.35 [−0.69, +0.36] |
+  | Selection regret | +0.13 [0.00, +0.37] | +0.09 [0.00, +0.33] |
+  | Paired disagreement | 0.59 [0.48, 0.71] | **0.72 [0.62, 0.81]** |
+  | Mean sim − real | +0.45 [+0.25, +0.64] | **+0.61 [+0.44, +0.76]** |
+  | Mean simulated success | 0.56 | **0.72** (real: 0.11) |
+
+- **Interpretation:**
+  - **The findings are not specific to the Qwen checkpoint.** Llama is the checkpoint that reproduces the
+    paper's accuracy (EM 71.8%, wins called on 171/171), and it is **even more optimistic**: a larger gap,
+    more disagreement, every design over-estimated, and the ranking still uncorrelated or negative.
+  - Llama's strong win recall on the paper's data (with 17 false wins) becomes heavy over-calling of wins with
+    our agents.
+  - So better next-state accuracy on the training distribution doesn't make a safer evaluator.
+  - Per game, the Llama simulator costs ~29 s of simulator time and ~14.5k simulator input tokens, similar to
+    Qwen.
+
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
 - destroy the vast.ai instance (results are on the Mac); revoke the GitHub token used for the clone;
