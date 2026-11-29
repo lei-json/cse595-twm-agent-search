@@ -605,9 +605,98 @@ The proposal names three sources:
 - **Caveat:** real success near the floor (0–0.20) compresses the real scores. τ_b is then noisy, and regret
   (0.13) may understate the cost of selecting by simulated score.
 
+### All phases finished (09:49, every exit code 0)
+- **Timeline:**
+  - Phase A: 08:37–09:33. Angle 1 ended 09:02 and Angle 2 at 09:33.
+  - Phase B: 09:02–09:46.
+  - Phase C: 09:46–09:49.
+  - The experiments took ~1 h 12 min in all; the instance ran ~06:35–10:00, ~3.4 h, ≈ $3.70.
+- **Archive:** `~/results_20261129_0949.tgz` (runs + figures, 4.1 MB) was copied to the Mac's repo root and
+  extracted into `runs/` and `figures/`. Episode counts match the GPU: Angle 1 360, Angle 2 360, Angle 3 arms
+  240 each (60 of them copied), sim hidden 240, held-out 100. `runs/` is not committed; that's still an open
+  team decision.
+
+**Angle 2 (best-of-N; `runs/angle2_fresh/angle2_results.csv`, `figures/figure2.png`).** A = simulated score on
+the search games, B = simulated score on fresh games, C = real score on fresh games. 1,000 draws; CIs from
+B = 200 bootstrap replicates.
+
+| N | A | B | C | A−B (luck) [CI] | B−C (simulator error) [CI] |
+|---|---|---|---|---|---|
+| 2 | 0.66 | 0.53 | 0.14 | +0.13 [−0.06, +0.35] | **+0.39 [+0.10, +0.59]** |
+| 4 | 0.72 | 0.56 | 0.14 | +0.16 [−0.03, +0.42] | **+0.42 [+0.11, +0.64]** |
+| 8 | 0.77 | 0.58 | 0.14 | +0.20 [−0.00, +0.54] | **+0.44 [+0.07, +0.66]** |
+
+Luck grows with N, as the optimizer's curse predicts, but its CI touches 0. Simulator error is about 2–3×
+larger and its CI excludes 0.
+
+**Angle 3 (search seed 1, 3 generations × 4; `figures/figure3.png`, `figures/angle3_by_generation.csv`).**
+- **Sim arm:** the best simulated score rose 0.73 (d06) → **0.80** (`sim-s1-g1-4`, generation 1), but that
+  design's **hidden real score is 0.07** (gen 0's d06: 0.00).
+- **Real and random arms:** never beat the initial archive. Their final design is **d01** (0.13 real) in both.
+- **Final designs:**
+  - real arm: d01;
+  - random arm: d01;
+  - sim arm: `sim-s1-g1-4` = ReAct + memory, with the strategy "Maintain a concise mental plan of needed
+    objects and locations, but skip formal planning and validity checks to save steps."
+
+**Held-out (test 4000–4049, real engine; `runs/heldout/heldout_results.csv`).** d01 scored **0.20**; the sim
+arm's final scored **0.22**. Difference +0.02, 95% CI [−0.04, +0.10]: no detectable improvement. (The real and
+random arms' finals are d01, so it was played once.)
+
+**Angle 4:**
+- **Replay** (teacher-forced, `runs/angle4_replay/replay_summary.csv`): the 3 designs with the largest sim−real
+  gap (d05, d06, d07), 45 real trajectories, ~890 steps.
+  - Exact-match step accuracy is 0.09–0.17. Win-label accuracy is 0.93–0.96.
+  - Error bins over the three designs:
+    - object/inventory errors 172–186 per design;
+    - other text mismatch 64–82;
+    - invalid-action handling ~45;
+    - wrong success label 13–22;
+    - long-horizon drift 0.
+  - Caveats:
+    - exact match counts TextWorld's random flavour text as an error;
+    - teacher-forced Qwen under-reports wins (see above);
+    - check a sample by hand: `handcheck_sample.csv`.
+- **Targeted replay** (`runs/angle4_targeted/confirmed_exploits.jsonl`): **48/50** sim-won/real-lost games of
+  the sim arm were confirmed. Replaying the same action sequence still gives a simulated win and a real loss,
+  so the simulator rewards action sequences that don't win the real game.
+- **Behaviour** (`figures/angle4_behaviour.png`): hand-written designs (180 episodes) vs sim-arm search designs
+  (240 episodes):
+
+  | | Mean episode length | Repeated actions | Rejected actions |
+  |---|---|---|---|
+  | Hand-written | 14.93 | 5.2% | 12.3% |
+  | Search | 15.20 | 4.7% | 13.3% |
+
+  The behaviour is nearly identical, so there's little evidence of adaptive distribution shift (iii) in 3
+  generations.
+
+**Cost comparison (`runs/cost_by_engine.csv`; all runs, copied episodes skipped):**
+
+| Per game | Real (1,025 games) | Sim (545 games) | Sim / real |
+|---|---|---|---|
+| Success rate | 0.10 | **0.53** | 5.2× |
+| Steps | 19.6 | 15.1 | 0.77× |
+| Wall-clock (under load) | 141.8 s | 159.2 s | 1.12× |
+| Environment time | 0.34 s | 27.6 s (simulator) | **81×** |
+| Agent calls | 34.1 | 24.1 | 0.70× |
+| Simulator calls / input tokens | — | 15.1 / 16,863 | — |
+
+TextWorld's real engine is nearly free. The simulator makes the environment 81× slower and adds ~17k tokens per
+game. Here the simulator **saves no cost**: the agent dominates, and simulated games are only shorter because
+the simulator ends them with (often false) wins.
+
+**Interim error analysis, updated:** the full results confirm that **(i) evaluation error dominates**.
+- Simulator error B−C (+0.39 to +0.44) is about 2–3× luck A−B, and only B−C's CI excludes 0.
+- The Angle 3 sim arm chased simulated score (0.80) while its real score stayed at 0.07.
+- 48/50 sim-won/real-lost games are confirmed by targeted replay as simulated wins the real engine doesn't
+  give.
+- (ii) shows up as a growing but non-significant A−B.
+- (iii) shows no behavioural shift over 3 generations.
+
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
-- finish phases A–C on the GPU (running), copy `results_<date>.tgz` to the Mac, destroy the instance;
+- destroy the vast.ai instance (results are on the Mac); revoke the GitHub token used for the clone;
 - write up the results.
 
 ## Reproducing this log's checks on another machine
