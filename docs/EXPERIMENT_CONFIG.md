@@ -21,7 +21,7 @@ The whole study must finish in **under 3 hours on one A100 80 GB**, about 2.6–
 | Games per design (search and fresh splits) | 30 | **15** | A success rate's standard error is ~13 points at p = 0.5 (~9 at 30). τ_b, regret and the Angle-2 confidence intervals get wider, and the optimizer's curse gets stronger. |
 | Angle 2 design pool | 24 (d01–d12 + e01–e12) | **12** (d01–d12); best-of-N with N ∈ {2, 4, 8} | Fewer designs to select from, so N stops at 8. |
 | Angle 3 repeats (search seeds) | 2–3 | **1** | The search isn't replicated, so a result could be luck of that one run. |
-| Angle 3 arms | real, sim, random | **real, sim** | No random control, so you can't claim the meta-agent beats random proposals. The sim-vs-hidden-real comparison stays. |
+| Angle 3 arms | real, sim, random | real, sim, **random** (the random arm was restored on 2026-11-29: the measured speed allowed it) | none |
 | Angle 3 length | 5 generations × 4 designs | **3 generations × 4 designs** | Less room for the search to drift. |
 | Held-out tests | ≥100 games; every arm's final design | **50 games** (4000–4049); d01 + 2 final designs | The standard error of a difference is ~7–10 points (~5–7 at 100), so only bigger effects show up. |
 
@@ -34,10 +34,10 @@ The whole study must finish in **under 3 hours on one A100 80 GB**, about 2.6–
 | Step budget | 20 actions per game |
 | Temperature | 0 (agent and simulator) |
 | History window | last 8 steps |
-| Games (tw-make) | house theme, 5 rooms, 10 objects, quest length 3–5 (from the seed) |
+| Games (tw-make) | **`tw-make tw-simple --rewards balanced --goal brief --seed N`** (changed 2026-11-29 from `custom` 5 rooms / 10 objects / quest length 3–5: the simulator never reported a win on those; see PROJECT_LOG Session 4) |
 | Simulator (TWM) | `X1AOX1A/WorldModel-Textworld-Qwen2.5-7B`, bf16, vLLM |
 | Agent backbone | `google/gemma-4-12B-it` (bf16, vLLM 0.34.0; thinking off) unless the pilot rejects it (alternative: `openai/gpt-oss-20b`) |
-| Meta-agent (Angle 3) | `openai/gpt-oss-120b:free` on **OpenRouter's free tier**, reasoning effort low, temperature 0.7, ≤5 attempts per proposal. The same model for both arms and the live smoke test. v2 makes ~6–30 meta calls (+ ~2–10 in the live smoke test), within the free tier's 50 requests/day. If that model has left the free list, choose another large free model **before** the live smoke test and record it here |
+| Meta-agent (Angle 3) | `openai/gpt-oss-120b` on **OpenRouter (paid; the `:free` variant was withdrawn by 2026-11-29)**, reasoning effort low, temperature 0.7, ≤5 attempts per proposal. The same model for both arms and the live smoke test. v2 makes ~6–30 meta calls (+ ~2–10 in the live smoke test), at ~$0.00001 each |
 | GPU | **A100 80 GB**: simulator `--gpu-memory-utilization 0.30`, agent `0.55` |
 
 ## Seeds used
@@ -57,11 +57,12 @@ The whole study must finish in **under 3 hours on one A100 80 GB**, about 2.6–
 | **Angle 2** | `angle2_fresh` | d01–d12 (12) | fresh, 15 | real + sim | **360** | **16** |
 | **Angle 3**, real arm | `angle3_real_s1` | 4 initial (copied) + 12 new | search, 15 | real | **180** | **16** |
 | **Angle 3**, sim arm | `angle3_sim_s1` (+ `_hidden`) | 4 initial (copied) + 12 new | search, 15 | sim (+ hidden real) | **360** | **16** (32 in flight) |
+| **Angle 3**, random arm | `angle3_random_s1` | 4 initial (copied) + 12 random | search, 15 | real | **180** | **8** |
 | **Held-out** | `heldout` | d01 + the 2 final designs (played once if they're the same) | test, 50 | real | **≤150** | **48** |
 | Angle 4, replay | `angle4_replay` | top 3 sim−real gap designs of Angle 1 | their 15 real games each | simulator only | ≤45 replays | 8 |
 | Angle 4, targeted | `angle4_targeted` | sim-won / real-lost pairs of `angle3_sim_s1` | — | both | ≤50 replays | 8 |
 | Angle 4, behaviour | figures only | Angle 1 vs `angle3_sim_s1` | — | — | none | — |
-| **Total games** | | | | | **~1,410** (+ ~30 per pilot candidate) | |
+| **Total games** | | | | | **~1,590** (+ ~30 per pilot candidate) | |
 
 **How each experiment works.**
 - **Angle 2** draws N designs at random, keeps the one with the best simulator score on the search games, and
@@ -84,7 +85,7 @@ games run alongside its simulated ones.
 |---|---|---|---|---|
 | 0 | setup, TWM validation, live smoke test (`WORKERS=4`), pilot (20 / 10) | — | — | ~1 h |
 | A | Angle 1 + Angle 2 (Angle 2 doesn't wait for Angle 1) | 32 + 16 | 48 | ~55 min |
-| B | Angle 3 real + sim arms (wait for Angle 1); Angle-4 replay | 16 + 16; 8 | 16 + 32 (+8) | ~40 min |
+| B | Angle 3 real + sim + random arms (wait for Angle 1); Angle-4 replay | 16 + 16 + 8; 8 | 16 + 32 + 8 (+8) | ~40 min |
 | C | held-out (waits for Angle 3); Angle-4 behaviour + targeted | 48; 8 | ≤48 (+8) | ~10–15 min |
 | | **Total** | | | **~2.6–2.8 h (~$7)** |
 

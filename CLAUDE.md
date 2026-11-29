@@ -17,7 +17,7 @@ contract below. Project history and status details: [docs/PROJECT_LOG.md](docs/P
 | [Word2World repo](https://github.com/X1AOX1A/Word2World): `scripts/interact_with_world_model/run.py`, `scripts/single_step_accuracy/run.py` | TWM client protocol (`[SUCCESS]` marker, history, decoding) and the single-step accuracy metric | `env/twm_env.py`, `scripts/twm_single_step_accuracy.py` |
 | [HF dataset X1AOX1A/LLMasWorldModels](https://huggingface.co/datasets/X1AOX1A/LLMasWorldModels): `init_contexts/textworld/wm_instruct_test.json`, `llama_factory/textworld_test_173.json` | the exact TWM system message (raw opening text + `AVAILABLE ACTIONS:`) and turn format; the validation split | `env/twm_env.py`, `scripts/twm_single_step_accuracy.py` |
 | [HF model X1AOX1A/WorldModel-Textworld-Qwen2.5-7B](https://huggingface.co/X1AOX1A/WorldModel-Textworld-Qwen2.5-7B) | the frozen simulator | served with vLLM |
-| TextWorld 1.7.0 (PyPI) | games (`tw-make custom`) and the `textworld.gym` API | `env/games.py`, `env/real_env.py` |
+| TextWorld 1.7.0 (PyPI) | games (`tw-make tw-simple`, the simulator's training family) and the `textworld.gym` API | `env/games.py`, `env/real_env.py` |
 
 ## What the study is
 A *measurement* study, not an attempt to build the best agent. Typed agent designs are scored in the real
@@ -61,7 +61,7 @@ Gates, in order:
 - **Still worth implementing:** a cost-comparison summary table (calls/tokens/wall-clock, sim vs real; the
   data is already logged).
 - **Untested against the real external models:** vLLM-served TWM, Gemma under vLLM (its chat template's
-  system-role handling; stable vLLM 0.34.0 serves it), the OpenRouter free-tier meta-agent. Expect small fixes on
+  system-role handling; stable vLLM 0.34.0 serves it), the OpenRouter meta-agent. Expect small fixes on
   the first GPU run.
 - **Study size: plan v2 (decided 2026-11-29)**, ~1,410 games, under 3 h (~2.6–2.8 h) on one A100 80 GB. Every
   number (seeds, games per experiment, `--workers` per run) is in **[docs/EXPERIMENT_CONFIG.md](docs/EXPERIMENT_CONFIG.md)**;
@@ -72,7 +72,7 @@ Gates, in order:
 - **Open team decisions:**
   - the random arm's scorer (default: real);
   - whether to revise the Angle-2 extra designs after Angle 1;
-  - the quest length, if the pilot hits the ceiling or the floor;
+  - the goal setting (brief / detailed), if the pilot hits the ceiling or the floor;
   - whether to commit `runs/` (it can get large).
 - **Optional, not implemented:** ALFWorld extension; Llama-3.1-8B TWM robustness check (only a
   `--twm-model` change).
@@ -88,11 +88,12 @@ Gates, in order:
 - **Design schema** (`agent/designs.py`): `{"id", "planning", "react", "reflection", "memory", "validity_check",
   "strategy"}` (5 bools + strategy ≤ 300 chars). One JSON per design, file name = id.
 - **Constants** (`configs/constants.json`): step_budget 20, temperature 0 (agent + TWM), history_window 8,
-  tw-make settings (world 5 rooms, 10 objects, quest length 3–5 = `Random(seed).randint`, theme house).
+  tw-make settings: **`tw-simple --rewards balanced --goal brief`** (since 2026-11-29; the original `custom` 5-room
+  worlds were out of the simulator's training distribution, which then never reported a win: PROJECT_LOG Session 4).
 - **Seed splits** (`configs/seeds.json`, frozen, sha1 in every manifest): dev 1000–1019, search 2000–2029,
   fresh 3000–3029, test 4000–4099.
 - **Models**: TWM fixed. Agent backbone must **not** be Qwen-family (Gemma 4 12B default, gpt-oss-20b alt).
-  Meta-agent: gpt-oss-120b on OpenRouter's free tier (`openai/gpt-oss-120b:free`; Groq or Gemini Flash also work),
+  Meta-agent: gpt-oss-120b on OpenRouter (`openai/gpt-oss-120b`, paid; the `:free` variant was withdrawn),
   the same one for every arm and seed.
 
 ## Word2World TWM protocol (`env/twm_env.py`). Copied from their repo and released data, do not "improve".
@@ -175,7 +176,7 @@ scripts/    make_seeds, generate_games, pilot, run_eval, run_angle1, run_angle3,
             analyze_heldout, plot_figure1/3, twm_single_step_accuracy, smoke_test.sh (offline, oracles),
             live_smoke_test.sh + check_live_smoke.py (tiny run with real LLMs; PASS/FAIL + time projection)
 configs/    constants.json, seeds.json, strategies.json, designs/angle1/d01–d12, designs/angle2/e01–e12
-tests/      pytest suite (107 tests, ~25 s; TextWorld-dependent tests skip without tw-make)
+tests/      pytest suite (108 tests, ~25 s; TextWorld-dependent tests skip without tw-make)
 games/ data/ runs/zz_*   gitignored (regenerate / download / smoke outputs)
 runs/<id>/  manifest.json, steps.jsonl, episodes.jsonl (+ derived CSVs). Append-only, never hand-edited.
 ```

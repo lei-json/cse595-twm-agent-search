@@ -30,18 +30,17 @@ def tw_make_executable() -> str:
 
 
 def tw_make_args(seed: int, out: Path, tw: dict) -> list[str]:
-    ql = quest_length_for_seed(seed, tw["quest_length_min"], tw["quest_length_max"])
-    return [
-        "custom",
-        "--world-size", str(tw["world_size"]),
-        "--nb-objects", str(tw["nb_objects"]),
-        "--quest-length", str(ql),
-        "--theme", tw["theme"],
-        "--seed", str(seed),
-        "--output", str(out),
-        "-f",
-        "--silent",
-    ]
+    """tw-make arguments for one seed. `tw` is configs/constants.json's "tw_make" block.
+
+    challenge "tw-simple" (the current setting): TextWorld's built-in simple game, the family Word2World's
+    simulator was trained on. Otherwise (the original setting): `custom` worlds with a per-seed quest length."""
+    if tw.get("challenge") == "tw-simple":
+        game = ["tw-simple", "--rewards", tw["rewards"], "--goal", tw["goal"]]
+    else:
+        ql = quest_length_for_seed(seed, tw["quest_length_min"], tw["quest_length_max"])
+        game = ["custom", "--world-size", str(tw["world_size"]), "--nb-objects", str(tw["nb_objects"]),
+                "--quest-length", str(ql), "--theme", tw["theme"]]
+    return [*game, "--seed", str(seed), "--output", str(out), "-f", "--silent"]
 
 
 def make_game(seed: int, games_dir: Path, tw: dict, force: bool = False, describe: bool = True) -> dict:
@@ -59,7 +58,7 @@ def make_game(seed: int, games_dir: Path, tw: dict, force: bool = False, describ
             raise RuntimeError(f"tw-make failed for seed {seed}:\n{proc.stdout}\n{proc.stderr}")
     entry = {
         "seed": seed,
-        "quest_length": int(args[args.index("--quest-length") + 1]),
+        "quest_length": int(args[args.index("--quest-length") + 1]) if "--quest-length" in args else None,
         "tw_make_args": [a if a != str(out) else out.name for a in args],
         "z8_sha1": hashlib.sha1(out.read_bytes()).hexdigest(),
     }

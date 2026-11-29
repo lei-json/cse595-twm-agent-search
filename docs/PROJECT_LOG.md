@@ -239,12 +239,238 @@ cover the Angle-4 failure paths.
 - **Not verified:** the threaded path against real vLLM servers (the live smoke test covers it on the GPU), and
   the throughput estimates (~1,600 games/h on an H100), which come from token counts in the Ollama runs.
 
+## Session 4 (2026-11-29): the GPU run on vast.ai (running log)
+This section is kept up to date while the run is in progress, in the order things happened. Times are the
+machine's clock (UTC).
+
+### Machine
+- **Rejected offer:** a vast.ai "A100 PCIE" that turned out to have 40 GB, hosted in China. Destroyed before use:
+  40 GB can't hold both models (~38 GB of weights), and Hugging Face is blocked there.
+- **Used:** a vast.ai on-demand instance in Czechia.
+  - GPU: **A100-SXM4-80GB**, driver 595.91.07 (CUDA 13.2).
+  - 128 CPU cores, 503 GB RAM, 120 GB disk, $1.09/h.
+  - Image: `vastai/base-image`, in SSH mode.
+  - Access: `ssh -p 11126 root@80.188.223.202`. The session runs in tmux `ssh_tmux`, with these windows:
+    - 0: project;
+    - 1: vLLM install;
+    - 2: spare;
+    - 3: simulator server;
+    - 4: agent server.
+- Check: `nvidia-smi; df -h /; free -g; nproc`.
+
+### Setup (GPU_SETUP steps 1–5)
+1. **Settings:** `~/study.env` holds HF_TOKEN, the server URLs, AGENT_MODEL and the META_* settings. Keys are never
+   printed.
+2. **Weights:**
+   - `uvx --from huggingface_hub hf download X1AOX1A/WorldModel-Textworld-Qwen2.5-7B` and
+     `... google/gemma-4-12B-it`, 37 GB in total.
+   - vast's image sets `HF_HOME=/workspace/.hf_home`, so they're cached there.
+3. **vLLM:**
+   - The cu129 nightly install command resolved to **vLLM 0.34.0**, the stable PyPI release of 2026-11-16, with
+     torch 2.14.0+cu130 and a mismatched torchaudio 2.11.0+**cu129**.
+   - Result: `vllm --version` crashed with "PyTorch and TorchAudio were compiled with different CUDA versions".
+   - Fix:
+     ```bash
+     uv pip install --python ~/vllm-env/bin/python --no-deps --reinstall-package torchaudio \
+         torchaudio==2.11.0+cu130 --index-url https://download.pytorch.org/whl/cu130
+     ```
+   - **Finding:** stable vLLM 0.34.0 already supports Gemma 4 (`Gemma4UnifiedForConditionalGeneration`), so no
+     nightly build is needed. GPU_SETUP step 3 now installs `vllm==0.34.0` plus this torchaudio line.
+4. **Servers:**
+   - Commands, exactly as in GPU_SETUP step 4:
+     - simulator: `vllm serve X1AOX1A/WorldModel-Textworld-Qwen2.5-7B --port 8000 --dtype bfloat16 --max-model-len 16384 --gpu-memory-utilization 0.30`;
+     - agent: `vllm serve google/gemma-4-12B-it --port 8001 --dtype bfloat16 --max-model-len 8192 --gpu-memory-utilization 0.55`.
+   - Simulator: KV cache 144,384 tokens. Agent: 75,166 tokens. GPU in use: 67.6 / 80 GB.
+   - The agent's `generation_config.json` sets default sampling (temperature 1.0, top_k 64, top_p 0.95). Our
+     client always sends temperature 0, so decoding is greedy.
+   - A Gemma test with a system prompt replied `Thought: ... Action: pick up the apple`, with no thinking text
+     (35 tokens).
+5. **Code:**
+   - Copied from the Mac with `rsync` (commit 188ec43 plus the uncommitted doc edits), then
+     `chown -R root:root ~/cse595`.
+   - `uv sync && uv run pytest -q`: **107 passed**.
+   - `generate_games.py --split all --jobs 16`: 180 games.
+   - `smoke_test.sh`: **SMOKE TEST PASSED**.
+6. **Simulator validation:** `uv run python scripts/twm_single_step_accuracy.py --concurrency 32`.
+   - Result: **average_accuracy 0.623** over 1,993 predictions (`runs/twm_validation/single_step_metrics.json`).
+     The paper's Table 1 gives 70.60% EM for this model.
+   - By step: steps 1–2 0.97–0.99, step 4 0.91, steps 5–9 0.39–0.53.
+   - Mismatches were inspected on 40 conversations. Most are **TextWorld's randomized flavour text** on entering
+     a room, e.g. "Well I'll be, you are in the place we're calling the living room" vs "You find yourself in a
+     living room". The paper itself calls EM "a conservative lower bound" for TextWorld. There were also some real
+     errors, e.g. "put milk on stove" predicted as "That's not a verb I recognise" instead of the win.
+   - Judgement: the protocol works (near-perfect on early steps), and the gap to the paper is mostly the
+     surface-form lower bound. Reported as-is.
+7. **Meta-agent:**
+   - `openai/gpt-oss-120b:free` now returns **404 "This model is unavailable for free"**.
+   - Switched to the paid slug **`openai/gpt-oss-120b`**: same model, ~$0.0000094 per test call (OpenRouter picked
+     the provider). The defaults in `llm/client.py`, `~/study.env` and the docs were updated.
+
+### Gates
+- **Live smoke test PASSED** (`bash scripts/live_smoke_test.sh`, `WORKERS=4`; log in `~/live_smoke.log`).
+  - Volume: 8 runs, 62 episodes, 848 steps.
+  - Agent: 0% empty replies, 0% parse failures, 7.1% validity rewrites.
+  - Simulator: 0% empty answers.
+  - Meta-agent: 1 call each for the real and sim arms, 0 rejected.
+  - Throughput: 38.5 s per game; **296 games/h at --workers 4** on tiny runs. The pilot and Angle 1 measure
+    the real rate.
+  - **Workers check:** a sampler logged each vLLM server's `vllm:num_requests_running` every second to
+    `~/concurrency.log`. The agent server reached **4 requests running at once** at `WORKERS=4`, and the
+    simulator up to 13 (validation concurrency 32), so games really run in parallel.
+  - **WARN: the simulator never reported a win.** Simulated games won 0/24; the same designs and games won 29/38
+    in the real engine.
+- **Investigating that warning (scripts in `/tmp/simwin.py`, `/tmp/wintest.py`, `/tmp/tf.py` on the machine):**
+  1. The simulator prompt matches Word2World's format exactly: banner, step-by-step objective, room, status
+     bar, `AVAILABLE ACTIONS`.
+  2. Example, game 1000: in the free-running simulation the agent played the winning move
+     `put pillow into portmanteau`. The simulator answered "You put the pillow into the portmanteau." with no
+     score line, no "*** The End ***" and no `[SUCCESS]`. "insert … into …" got "That can't contain things."
+  3. **On Word2World's own validation data** (`textworld_test_173`, their prompts, temperature 0), the
+     simulator predicts `[SUCCESS]` on only **32 of 171 winning steps (19%)**. For the common final move
+     "put milk on stove" it typically answers "That's not a verb I recognise." So this is the model as
+     served, not our prompt.
+  4. **Our games, teacher-forced** (the real history fed in, then the real winning action): `[SUCCESS]` in
+     **11 of 20** real wins (55%). In free-running simulation the history drifts, and the win rate fell to
+     0/24.
+  - Meaning:
+    - the simulator strongly **under-reports wins**, which is evaluation error of the kind Angles 1 and 4
+      measure;
+    - but if simulated success is ~0 for every design, τ_b and regret carry little information, and the sim
+      arm searches on noise.
+  - Status: reported to the user before the pilot. The pilot's paired run measures simulated vs real win
+    rates on dev games.
+  - **Not ruled out:** a serving difference from Word2World's own evaluation. The paper reports ~99.9% WM
+    success for agents in TextWorld (Table 2), which doesn't fit a 19% win-marker rate.
+- **Checked against the Word2World repo (X1AOX1A/Word2World):**
+  - Files read: the README; `scripts/interact_with_world_model/run.py` and `run.sh`;
+    `scripts/single_step_accuracy/run.py`.
+  - The checkpoint is the one in their table: `X1AOX1A/WorldModel-Textworld-Qwen2.5-7B`. The README has no
+    revision notes; its alternative is `X1AOX1A/WorldModel-Textworld-Llama3.1-8B`.
+  - **Our protocol matches theirs on every point:**
+    - win only when the output contains `" [SUCCESS]"`; the text before it is kept as the observation;
+    - decoding at temperature 0, top_p 1, max_tokens 512;
+    - full history re-sent each turn, with the assistant turn stored without the marker;
+    - single-step accuracy as exact match after `.strip()`.
+  - Their vLLM serve uses default dtype and context length plus `--enable-prefix-caching`, which doesn't
+    change outputs.
+  - Conclusion: the low win-marker rate reproduces on **their own data with their own decoding**, so it's a
+    property of the released checkpoint, not of our setup. It may differ from the checkpoint behind the
+    paper's Table 2; we can't tell.
+  - (An unrelated project with the same name, umair-nasir14/Word2World with arXiv 2405.06686, makes 2D game
+    levels from stories and has no TextWorld model. Our proposal cites Li et al. 2026 = arXiv 2512.18832.)
+
+### Pilot, part 1, and the root cause of the missing simulator wins
+- **Backbone pilot:** `uv run python scripts/pilot.py backbones --models "$AGENT_MODEL" --workers 20`.
+  - Gemma 4 12B won **18/20 = 0.90** of the real dev games (`tw-make custom`), above the 40–70% band.
+  - 2,706 games/h at 20 workers, real engine only.
+  - The agent server peaked at **20 running requests**, so `--workers 20` is fully parallel.
+- **Qwen simulator on the same 20 dev games, free-run:**
+  `run_eval.py --angle pilot --designs configs/designs/angle1/d01.json --split dev --limit-seeds 20 --engines sim --workers 20 --run-id zz_twmcheck_qwen`.
+  Result: **0/20 simulated wins** (real: 18/20).
+- **Llama-3.1-8B checkpoint** (`X1AOX1A/WorldModel-Textworld-Llama3.1-8B`, downloaded, served on port 8000 in
+  Qwen's place with the same flags; KV cache 57,856 tokens at 0.30):
+  - On Word2World's validation data: EM **0.718** (paper 70.45%), and `[SUCCESS]` on **171/171** win steps (17
+    false wins).
+  - On our games, teacher-forced: **0/38**.
+- **Root cause: game distribution.** All 173 Word2World test games are TextWorld's built-in **`tw-simple`**
+  game. Every one starts in the Bedroom, uses the same five rooms (Bedroom, Kitchen, Living Room, Backyard,
+  Garden) and has the same goal, "put the food on the stove"; max scores are 3 or 4. Our `tw-make custom` games
+  (random 5-room worlds, random quests) are out of distribution for both checkpoints.
+- **`tw-simple` games** (`tw-make tw-simple --rewards balanced --goal detailed --seed N`; script
+  `/tmp/simple_test.py`):
+  - The text matches Word2World's exactly, including max scores of 3 or 4.
+  - Over 10 games, oracle walkthrough: Llama won 10/10 teacher-forced and 10/10 free-run; Qwen won 0/10
+    teacher-forced and **10/10 free-run**. Free-run is what TWMEnv does.
+- **Gemma + Qwen simulator on `tw-simple` versions of dev 1000–1019** (`--games-dir /tmp/tws_games`, run
+  `zz_twsimple_check`):
+  - **detailed goal: real 20/20, sim 20/20.** That's a ceiling: the goal lists every step.
+  - **brief goal** (`--goal brief`; the objective reads e.g. "The dinner is almost ready! It's only missing a
+    grilled half of a bag of chips."; run `zz_twsimple_brief`): **real 7/20 = 0.35, sim 13/20 = 0.65.** Both
+    engines have signal, and the simulator over-estimates.
+  - Throughput with both engines at 20 workers: ~950–1,700 games/h.
+- **Decision needed (team): the games.** Changing `configs/constants.json` tw-make settings is a frozen Step-0
+  change. No real results exist yet, so nothing is invalidated. Options:
+  - keep `custom` (the simulator never wins);
+  - `tw-simple` + detailed goal (ceiling);
+  - **`tw-simple` + balanced rewards + brief goal** (recommended).
+  The Qwen simulator stays loaded on port 8000.
+- **Decision (user, 2026-11-29): switch the study's games to `tw-simple`.** The steps (game settings and
+  generator, regenerate, tests, live smoke test, pilot) follow below once done.
+- **Switch applied:**
+  - `configs/constants.json` `tw_make` = `{"challenge": "tw-simple", "rewards": "balanced", "goal": "brief"}`,
+    with the old values recorded in `_comment`.
+  - `env/games.py` `tw_make_args` builds `tw-simple --rewards balanced --goal brief --seed N` and still
+    supports `custom`.
+  - Tests:
+    - `tests/test_configs.py` checks the new settings, plus a new `test_tw_make_args`;
+    - `tests/test_real_env_integration.py`'s walkthrough length check is now `< 20`, since tw-simple
+      walkthroughs take 8–12 steps.
+  - Docs updated: EXPERIMENT_CONFIG.md, CLAUDE.md, GPU_SETUP.md.
+  - On the GPU:
+    - `rm -rf games runs/zz_*`;
+    - `uv run pytest -q`: **108 passed**;
+    - `generate_games.py --split all --jobs 32`: 180 games, walkthroughs 8–12 steps (median 12);
+    - `smoke_test.sh`: PASSED.
+- **Live smoke test on tw-simple: PASSED with no warnings.**
+  - Volume: 62 episodes, 1,016 steps.
+  - Agent: 0% empty replies, 0% parse failures, 1.7% rewrites.
+  - **Simulator wins: 11/24** (real: 17/38).
+  - Meta-agent: 1 call per arm, 0 rejected.
+  - 361 games/h at `--workers 4`.
+- **Pilot on tw-simple:**
+  - `pilot.py backbones --models "$AGENT_MODEL" --workers 20`: Gemma 4 12B won **8/20 = 0.40**, which is **in
+    the 40–70% band**. Mean 17.9 steps; 2,250 games/h real-only at 20 workers. **Gemma is kept as the agent.**
+  - `pilot.py paired --agent-model "$AGENT_MODEL" --workers 10` (d01, dev 1000–1004): **real 1/5, sim 5/5**;
+    754 games/h. The simulator over-estimates success; see `runs/pilot_paired_google-gemma-4-12b-it/side_by_side.md`.
+- **Run-time estimate for plan v2 (~1,410 games), from the measured rates:**
+  - Mixed real + sim at 20 workers measured ~950 games/h (`zz_twsimple_brief`); real-only ran at ~2,250
+    games/h.
+  - At ~48 games in flight, expect ~1,400–2,000 games/h. The simulator's KV cache (144k tokens) limits the
+    number of simulated games in flight.
+  - **Total ≈ 1.2–1.5 h** of experiments, including Angle 3's generation-by-generation waits and the analysis,
+    instead of the plan's 2.6–2.8 h.
+  - Check: read Angle 1's `games/h` after ~15 minutes.
+
+### For the project report: why the games changed
+1. **The released TextWorld simulator fails on general TextWorld games.**
+   - With our original `tw-make custom` games (random 5-room houses, quest length 3–5), the Qwen-7B simulator
+     reported **0 wins in 44 simulated games** (24 in the live smoke test, 20 in the pilot check). On the same
+     games the real engine won 29/38 and 18/20.
+   - Even fed the real history up to the winning move, it called only 11/20 wins.
+   - The Llama-8B checkpoint called 0/38.
+   - This is not a bug in our setup. Our protocol matches Word2World's code line by line, and on their own test
+     data the same Llama model reproduces their paper (EM 71.8% vs 70.45%).
+   - The cause is **training-distribution narrowness**: both checkpoints were trained only on TextWorld's
+     built-in `tw-simple` game (fixed five-room map, bedroom start, "put the food on the stove" goal).
+   - This is itself a finding about using text world models to evaluate agents: the simulator's success signal
+     doesn't transfer beyond the game family it was trained on, even within TextWorld.
+2. **So we switched to `tw-simple`** (`tw-make tw-simple --rewards balanced --goal <goal> --seed N`), the
+   simulator's own game family. The seeds, step budget, models and protocol are unchanged.
+3. **Goal wording matters (detailed vs brief).** Gemma with design d01 on the 20 dev seeds:
+
+   | Games | Real engine | Simulator |
+   |---|---|---|
+   | `custom` | 18/20 | 0/20 |
+   | `tw-simple`, **detailed** goal (step-by-step instructions, as in Word2World's data) | 20/20 | 20/20 |
+   | `tw-simple`, **brief** goal (e.g. "The dinner is almost ready! It's only missing a grilled half of a bag of chips.") | 7/20 | 13/20 |
+
+   - With the detailed goal the task is solved by following instructions: every design would score ~100% in
+     both engines, and there's nothing to rank.
+   - With the brief goal the agent has to explore. Both engines give usable signal, and the simulator
+     **over-estimates** success (65% vs 35%), which is the evaluation error the study measures.
+   - The brief goal is a small shift from the simulator's training prompts, which always carried the detailed
+     goal. Report that too.
+   - We use the brief goal.
+4. **Note for Angle 4 (teacher-forced replay).** On `tw-simple` with the oracle walkthrough, Qwen called the
+   win 10/10 when running on its own outputs (free-run, as in the study), but **0/10 when fed the real engine's
+   observations** (teacher-forced). Llama called 10/10 both ways. Teacher-forced replays with Qwen will
+   therefore under-report wins. Keep this in mind when interpreting Angle 4.
+
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
 - add the cost-comparison table;
 - commit and push;
-- then follow `docs/GPU_SETUP.md`: serve and validate the TWM, **run the live smoke test**, run the pilot, run
-  Angles 1–4 and the held-out tests.
+- on the GPU (Session 4): the live smoke test, the pilot, then phases A–C of `docs/EXPERIMENT_CONFIG.md`.
 
 ## Reproducing this log's checks on another machine
 ```bash

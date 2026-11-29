@@ -38,12 +38,9 @@ start an experiment before **step 5b (live smoke test)** and **step 6 (the pilot
 - **Accounts:**
   - a **Hugging Face token** (read access), after accepting the Gemma licence on the
     [google/gemma-4-12B-it](https://huggingface.co/google/gemma-4-12B-it) page (Gemma is gated);
-  - an **OpenRouter API key** for Angle 3's meta-agent: `openai/gpt-oss-120b:free` on the free tier.
-    - Check that the model is still on the free list ([openrouter.ai/models?q=free](https://openrouter.ai/models?q=free)).
-    - In OpenRouter's **Settings → Privacy**, allow the free endpoints; without that, free models return
-      "No endpoints found matching your data policy".
-    - The free tier allows 20 requests/minute and **50 requests/day** (1,000/day once you've bought $10 of
-      credit). The study makes ≤~40 meta-agent calls in all.
+  - an **OpenRouter API key with a little credit** for Angle 3's meta-agent: `openai/gpt-oss-120b` (paid; the
+    `:free` variant was withdrawn and returns 404 "unavailable for free"). It costs ~$0.00001 per call, so the
+    study's ≤~40 meta-agent calls cost well under $0.10.
 - **On the clock:** vast.ai bills storage even while an instance is stopped. **Destroy** it after step 8.
 
 **Time and cost.** These are estimates for the agreed study, **v2 in [EXPERIMENT_CONFIG.md](EXPERIMENT_CONFIG.md)**:
@@ -158,15 +155,15 @@ curl -s localhost:8000/v1/models && curl -s localhost:8001/v1/models
 export TWM_BASE_URL=http://localhost:8000/v1
 export AGENT_BASE_URL=http://localhost:8001/v1
 export AGENT_MODEL=google/gemma-4-12B-it          # must equal the name vLLM serves
-# meta-agent (Angle 3): OpenRouter free tier
+# meta-agent (Angle 3): OpenRouter, paid (a few cents for the whole study)
 export META_BASE_URL=https://openrouter.ai/api/v1
 export META_API_KEY=sk-or-...
-export META_MODEL=openai/gpt-oss-120b:free         # the same model for every arm; see EXPERIMENT_CONFIG.md
+export META_MODEL=openai/gpt-oss-120b              # the same model for every arm; see EXPERIMENT_CONFIG.md
 export META_EXTRA_BODY='{"reasoning": {"effort": "low"}}'   # gpt-oss reasons first; keep it short
 # for gpt-oss (or any thinking model) as the AGENT, also:
 # export AGENT_EXTRA_BODY='{"reasoning_effort":"low"}'
 
-# one meta-agent call, and the free-tier quota left today:
+# one meta-agent call, and the key's credit:
 curl -s $META_BASE_URL/chat/completions -H "Authorization: Bearer $META_API_KEY" -H "Content-Type: application/json" \
   -d "{\"model\": \"$META_MODEL\", \"messages\": [{\"role\": \"user\", \"content\": \"Reply with OK\"}]}" | head -c 600; echo
 curl -s $META_BASE_URL/key -H "Authorization: Bearer $META_API_KEY"; echo
@@ -228,7 +225,7 @@ uv run python scripts/pilot.py backbones --models "$AGENT_MODEL" --workers 20
 `--workers 20` plays all 20 games at once, so the pilot finishes sooner (see "How many workers" in step 7).
 
 - **Keep the candidate whose ReAct baseline wins 40–70% of the 20 dev games.**
-- If every candidate is above ~85% or below ~15%, change the backbone or the quest length in
+- If every candidate is above ~85% or below ~15%, change the backbone or the goal setting (`tw_make.goal`: brief / detailed) in
   `configs/constants.json` (then regenerate the games) **before** any experiment.
 - The output also shows `games_per_hour`: the throughput of that session at its `--workers`. 20 games
   can't fill the GPU, so for the real budget start Angle 1 with its planned `--workers` and read the
@@ -302,8 +299,9 @@ uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle1 --s
 uv run python scripts/analyze_angle2.py --search-runs angle1_search --fresh-run angle2_fresh --Ns 2 4 8
 
 # Phase B, after Angle 1 has finished
-# B1. Angle 3 (Member C): search seed 1, real and sim arms, 3 generations; initial archive copied from Angle 1
-for arm in real sim; do
+# B1. Angle 3 (Member C): search seed 1, real, sim and random arms, 3 generations; initial archive copied from Angle 1
+#     (the random arm runs with --workers 8 instead of 16)
+for arm in real sim random; do
   tmux new-window -c "$PWD" -n "a3-$arm" "source ~/study.env && uv run python scripts/run_angle3.py \
     --arm $arm --search-seed 1 --generations 3 --limit-seeds 15 --reuse-initial-from angle1_search --workers 16 \
     --dtype bf16 --serving-stack 'vLLM <version>' --gpu-type A100-80GB; read"
@@ -311,7 +309,7 @@ done
 # B2. Angle 4 replay (Member D; simulator only)
 uv run python scripts/run_angle4.py replay --runs angle1_search --top-gap 3 --gap-run angle1_search --workers 8
 # when both Angle-3 windows have finished:
-uv run python scripts/plot_figure3.py --runs angle3_sim_s1 angle3_real_s1
+uv run python scripts/plot_figure3.py --runs angle3_sim_s1 angle3_real_s1 angle3_random_s1
 
 # Phase C
 # C1. Held-out tests (Member B): d01 + both final designs, 50 test games, real engine
@@ -356,7 +354,8 @@ terminate the instance**: idle GPUs still bill.
 | vLLM: `Gemma4Unified...` architecture not supported | vLLM older than 0.34.0 | reinstall per step 3 (`vllm==0.34.0`) |
 | vLLM: CUDA driver too old / `torch.cuda.is_available()` False | host driver below CUDA 13.0 | rent a host with Max CUDA ≥ 13.0 |
 | OpenRouter 404 "No endpoints found matching your data policy" | free endpoints not allowed for the key | Settings → Privacy → allow free endpoints |
-| OpenRouter 429 / "free-models-per-day" | free quota (20/min, 50/day) used up | wait for 00:00 UTC, or buy $10 of credit (1,000/day); the client already retries short bursts |
+| OpenRouter 404 "unavailable for free" | a `:free` slug that was withdrawn | use the paid slug `openai/gpt-oss-120b` |
+| OpenRouter 402 / 429 | no credit left, or rate limited | add credit; the client already retries short bursts |
 | OpenRouter: model not found | the `:free` model left the free list | choose another large free model, record it in EXPERIMENT_CONFIG.md, use it for both arms |
 | games/h stops rising when you add workers | too many games in flight: the KV cache is full and vLLM queues requests | keep the total near 48; check `GPU KV cache usage` in the vLLM log |
 | Connection errors only at high `--workers` | the server or the open-file limit is overwhelmed | `ulimit -n 65536` in every window; lower the workers |

@@ -18,8 +18,19 @@ def test_seed_splits_disjoint_and_sized():
 def test_constants():
     c = load_constants()
     assert c["step_budget"] == 20 and c["temperature"] == 0
-    tw = c["tw_make"]
-    assert 3 <= tw["quest_length_min"] <= tw["quest_length_max"] <= 5
+    assert c["tw_make"] == {"challenge": "tw-simple", "rewards": "balanced", "goal": "brief"}
+
+
+def test_tw_make_args():
+    from pathlib import Path
+
+    from env.games import tw_make_args
+    simple = tw_make_args(7, Path("g/7.z8"), {"challenge": "tw-simple", "rewards": "balanced", "goal": "brief"})
+    assert simple == ["tw-simple", "--rewards", "balanced", "--goal", "brief", "--seed", "7", "--output", "g/7.z8",
+                      "-f", "--silent"]
+    custom = tw_make_args(7, Path("g/7.z8"), {"world_size": 5, "nb_objects": 10, "quest_length_min": 3,
+                                              "quest_length_max": 5, "theme": "house"})
+    assert custom[0] == "custom" and 3 <= int(custom[custom.index("--quest-length") + 1]) <= 5
 
 
 def test_angle1_designs():

@@ -4,7 +4,7 @@ so the same code talks to Ollama (localhost:11434/v1), vLLM (localhost:8000/v1),
 Three roles, each configured from CLI flags or environment variables:
   AGENT_*  agent backbone (Gemma 4 12B / gpt-oss-20b; never a Qwen model in real runs)
   TWM_*    the simulator, X1AOX1A/WorldModel-Textworld-Qwen2.5-7B served by vLLM
-  META_*   the Angle-3 meta-agent (gpt-oss-120b, free tier on OpenRouter; Groq / Gemini Flash also work)
+  META_*   the Angle-3 meta-agent (gpt-oss-120b on OpenRouter, paid: the :free variant was withdrawn)
 with suffixes _MODEL, _BASE_URL, _API_KEY, _EXTRA_BODY (JSON, e.g. '{"reasoning_effort": "low"}').
 """
 
@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 DEFAULTS = {
     "AGENT": {"model": "gemma4:12b", "base_url": "http://localhost:11434/v1"},
     "TWM": {"model": "X1AOX1A/WorldModel-Textworld-Qwen2.5-7B", "base_url": "http://localhost:8000/v1"},
-    "META": {"model": "openai/gpt-oss-120b:free", "base_url": "https://openrouter.ai/api/v1"},
+    "META": {"model": "openai/gpt-oss-120b", "base_url": "https://openrouter.ai/api/v1"},
 }
 _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 
