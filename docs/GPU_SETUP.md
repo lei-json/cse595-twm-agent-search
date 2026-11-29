@@ -317,6 +317,8 @@ uv run python scripts/run_eval.py --angle heldout --split test --limit-seeds 50 
     "${M[@]}" --workers 48 \
     --designs configs/designs/angle1/d01.json runs/angle3_real_s1/final_design.json runs/angle3_sim_s1/final_design.json
 uv run python scripts/analyze_heldout.py --run-id heldout --baseline d01
+# Cost comparison (proposal): sim vs real calls, tokens, wall-clock per game, over every run
+uv run python scripts/cost_summary.py
 # C2. Angle 4 (Member D), next to the held-out tests
 uv run python scripts/run_angle4.py behaviour --group hand=angle1_search --group search=angle3_sim_s1
 uv run python scripts/run_angle4.py targeted --run angle3_sim_s1 --real-run angle3_sim_s1_hidden --workers 8

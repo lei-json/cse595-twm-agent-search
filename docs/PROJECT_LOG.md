@@ -468,7 +468,6 @@ machine's clock (UTC).
 
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
-- add the cost-comparison table;
 - commit and push;
 - on the GPU (Session 4): the live smoke test, the pilot, then phases A–C of `docs/EXPERIMENT_CONFIG.md`.
 

@@ -64,6 +64,8 @@ uv run python scripts/run_angle4.py replay --runs ${P}_a1 --designs d01 --max-ep
 uv run python scripts/run_angle4.py behaviour --group hand=${P}_a1 --group search=${P}_a3_sim --out $FIG/angle4_behaviour | tail -2
 uv run python scripts/run_angle4.py targeted --run ${P}_a3_sim --real-run ${P}_a3_sim_hidden --limit 3 \
   --twm "$TWM_SPEC" --workers "$WORKERS" --out ${P}_a4_targeted | tail -1
+echo "== Cost comparison (sim vs real)"
+uv run python scripts/cost_summary.py --runs ${P}_a1 ${P}_a3_sim ${P}_a3_sim_hidden --out-dir runs/${P}_cost | tail -1
 
 echo "== Checks"
 uv run python scripts/check_live_smoke.py --prefix ${P}

@@ -58,8 +58,8 @@ Gates, in order:
   - the pilot and the backbone choice;
   - every real experiment; **there are no real results.**
   Follow `docs/GPU_SETUP.md`.
-- **Still worth implementing:** a cost-comparison summary table (calls/tokens/wall-clock, sim vs real; the
-  data is already logged).
+- **Cost comparison:** `scripts/cost_summary.py` (sim vs real calls/tokens/wall-clock per game and agent
+  module calls, from the logs; copied episodes skipped) -> `runs/cost_summary.csv`, `runs/cost_by_engine.csv`.
 - **Untested against the real external models:** vLLM-served TWM, Gemma under vLLM (its chat template's
   system-role handling; stable vLLM 0.34.0 serves it), the OpenRouter meta-agent. Expect small fixes on
   the first GPU run.
@@ -173,10 +173,10 @@ stats/      metrics.py, selection.py
 analysis/   replay.py (teacher-forced + targeted replay), bins.py (error bins), behaviour.py
 docs/       project PDFs (source of truth), EXPERIMENT_CONFIG.md (the numbers we run), GPU_SETUP.md, PROJECT_LOG.md, claude-plan-member-a.md
 scripts/    make_seeds, generate_games, pilot, run_eval, run_angle1, run_angle3, run_angle4, analyze_angle1/2,
-            analyze_heldout, plot_figure1/3, twm_single_step_accuracy, smoke_test.sh (offline, oracles),
+            analyze_heldout, plot_figure1/3, cost_summary, twm_single_step_accuracy, smoke_test.sh (offline, oracles),
             live_smoke_test.sh + check_live_smoke.py (tiny run with real LLMs; PASS/FAIL + time projection)
 configs/    constants.json, seeds.json, strategies.json, designs/angle1/d01–d12, designs/angle2/e01–e12
-tests/      pytest suite (108 tests, ~25 s; TextWorld-dependent tests skip without tw-make)
+tests/      pytest suite (109 tests, ~35 s; TextWorld-dependent tests skip without tw-make)
 games/ data/ runs/zz_*   gitignored (regenerate / download / smoke outputs)
 runs/<id>/  manifest.json, steps.jsonl, episodes.jsonl (+ derived CSVs). Append-only, never hand-edited.
 ```
