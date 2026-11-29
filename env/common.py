@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,12 @@ GAMES_DIR = ROOT / "games"
 RUNS_DIR = ROOT / "runs"
 
 END_REASONS = ("won", "lost", "budget", "quit")
+
+# TextWorld's Python layer (gym registry, Game.load, engine setup) is not thread-safe. Every call into
+# TextWorld holds this lock, so games can run in worker threads (runner.batch --workers). Engine calls
+# take milliseconds, so serialising them costs nothing next to the LLM calls. Re-entrant because the
+# oracle simulator loads game contexts while it holds the lock.
+TEXTWORLD_LOCK = threading.RLock()
 
 # Observation returned when the agent quits. The command never reaches the engine
 # (TextWorld would otherwise ask "Are you sure you want to quit?").

@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from env.common import GAMES_DIR, QUIT_OBSERVATION, classify_end, is_quit_action, load_constants
+from env.common import GAMES_DIR, QUIT_OBSERVATION, TEXTWORLD_LOCK, classify_end, is_quit_action, load_constants
 from env.games import game_path
 
 # Only these infos are requested from TextWorld. Do NOT add admissible_commands.
@@ -105,8 +105,9 @@ class RealEnv:
     def reset(self, seed: int) -> tuple[str, str]:
         self.close()
         t0 = time.perf_counter()
-        self._inner = self._factory(int(seed))
-        raw, infos = self._inner.reset()
+        with TEXTWORLD_LOCK:
+            self._inner = self._factory(int(seed))
+            raw, infos = self._inner.reset()
         self.env_time_s = time.perf_counter() - t0
         self.seed = int(seed)
         self.goal = (infos.get("objective") or "").strip()
@@ -129,7 +130,8 @@ class RealEnv:
             self.last_raw_observation = None
         else:
             t0 = time.perf_counter()
-            raw, _score, _tw_done, infos = self._inner.step(action)
+            with TEXTWORLD_LOCK:
+                raw, _score, _tw_done, infos = self._inner.step(action)
             self.env_time_s += time.perf_counter() - t0
             self.last_raw_observation = raw
             obs = clean_observation(raw)
@@ -147,7 +149,8 @@ class RealEnv:
     def close(self) -> None:
         if self._inner is not None:
             try:
-                self._inner.close()
+                with TEXTWORLD_LOCK:
+                    self._inner.close()
             except Exception:
                 pass
             self._inner = None

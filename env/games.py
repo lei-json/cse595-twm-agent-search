@@ -75,4 +75,7 @@ def load_walkthrough(z8_path: Path) -> list[str]:
     """The game's reference solution. PRIVILEGED: tests and smoke runs only, never for real agents."""
     import textworld
 
-    return list(textworld.Game.load(str(Path(z8_path).with_suffix(".json"))).walkthrough)
+    from env.common import TEXTWORLD_LOCK
+
+    with TEXTWORLD_LOCK:
+        return list(textworld.Game.load(str(Path(z8_path).with_suffix(".json"))).walkthrough)

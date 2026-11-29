@@ -13,6 +13,7 @@ triples already logged are skipped; frozen manifest fields must not change on re
   uv run python scripts/run_eval.py --angle heldout --designs configs/designs/angle1/d01.json runs/angle3_*_s1/final_design.json --split test --engines real --run-id heldout
   # offline smoke test, no LLMs at all
   uv run python scripts/run_eval.py --split dev --engines real,sim --agent noisy-walkthrough --twm oracle --run-id smoke
+Add --workers N to play N games at the same time (values per run: docs/GPU_SETUP.md step 7).
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agent.designs import DesignError, load_design, load_designs, module_key  # noqa: E402
 from env.common import RUNS_DIR, load_seeds  # noqa: E402
 from runner.batch import evaluate  # noqa: E402
-from runner.cli import SMOKE_AGENTS, Models, add_model_args, designs_hash  # noqa: E402
+from runner.cli import SMOKE_AGENTS, Models, add_model_args, designs_hash, session_stats  # noqa: E402
 from runner.logger import RunLogger  # noqa: E402
 from runner.tables import build_tables, unpaired_seeds  # noqa: E402
 
@@ -88,14 +89,13 @@ def main(argv: list[str] | None = None, defaults: dict | None = None) -> Path:
     logger.start({"run_id": run_id, "angle": args.angle, "arm": None, "search_seed": None,
                   **models.manifest(engines, split=args.split, seeds=seeds,
                                     design_ids=[d["id"] for d in designs], designs_hash=designs_hash(designs))})
-    envs = {e: models.env(e) for e in engines}
     t0 = time.perf_counter()
-    evaluate(designs, seeds, engines, envs, models.agent_factory(), logger, args.split)
-    for env in envs.values():
-        env.close()
+    new = evaluate(designs, seeds, engines, models.env, models.agent_factory(), logger, args.split,
+                   workers=args.workers)
+    session_s = time.perf_counter() - t0
 
     tables = build_tables(logger.run_dir)
-    logger.finish(n_episodes=len(tables["outcomes"]), session_seconds=round(time.perf_counter() - t0, 1))
+    logger.finish(n_episodes=len(tables["outcomes"]), **session_stats(len(new), session_s, args.workers))
     if len(engines) > 1 and not unpaired_seeds(tables["outcomes"]).empty:
         print("WARNING: some (design, seed) pairs were played in only one engine")
     print(tables["scores"].to_string(index=False))

@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import importlib
 import json
+import threading
 from pathlib import Path
 
 from env.common import GAMES_DIR, load_constants, seeds_file_hash
@@ -46,6 +47,9 @@ def add_model_args(ap: argparse.ArgumentParser, agent_default: str = "llm") -> N
     g.add_argument("--dtype", default=None, help="manifest only, e.g. bf16")
     g.add_argument("--serving-stack", default=None, help="manifest only, e.g. 'vLLM 0.x'")
     g.add_argument("--gpu-type", default=None, help="manifest only, e.g. A40")
+    ap.add_argument("--workers", type=int, default=1,
+                    help="games played at the same time (threads; vLLM batches their requests). "
+                         "Values per run: docs/GPU_SETUP.md step 7")
 
 
 class Models:
@@ -57,15 +61,18 @@ class Models:
         self.budget = self.consts["step_budget"]
         self._agent_llm = None
         self._twm_llm = None
+        self._oracle = None
+        self._lock = threading.Lock()  # env() is called from worker threads
 
     # -- agent -------------------------------------------------------------------------
     def agent_llm(self):
-        if self._agent_llm is None:
-            from llm.client import build_llm
+        with self._lock:
+            if self._agent_llm is None:
+                from llm.client import build_llm
 
-            self._agent_llm = build_llm("AGENT", self.args.agent_model, self.args.agent_base_url,
-                                        temperature=self.consts["temperature"])
-        return self._agent_llm
+                self._agent_llm = build_llm("AGENT", self.args.agent_model, self.args.agent_base_url,
+                                            temperature=self.consts["temperature"])
+            return self._agent_llm
 
     def agent_factory(self):
         """Returns make(design, seed) -> Agent. Only smoke-test oracles ever use the seed."""
@@ -96,6 +103,8 @@ class Models:
 
     # -- environments --------------------------------------------------------------------
     def env(self, engine: str):
+        """A NEW environment for `engine` (runner.batch.evaluate builds one per worker thread).
+        The simulator LLM client (or oracle) is shared by all of them."""
         if engine == "real":
             from env.real_env import RealEnv
 
@@ -110,17 +119,21 @@ class Models:
         if spec == "oracle":
             from llm.oracle_twm import OracleTWM
 
-            return TWMEnv(OracleTWM(self.args.games_dir), games_dir=self.args.games_dir, step_budget=self.budget)
+            with self._lock:  # one oracle for all envs: building its seed index loads every game once
+                if self._oracle is None:
+                    self._oracle = OracleTWM(self.args.games_dir)
+            return TWMEnv(self._oracle, games_dir=self.args.games_dir, step_budget=self.budget)
         return load_object(spec)(step_budget=self.budget)
 
     def twm_llm(self):
-        if self._twm_llm is None:
-            from env.twm_env import TWM_MAX_TOKENS
-            from llm.client import build_llm
+        with self._lock:
+            if self._twm_llm is None:
+                from env.twm_env import TWM_MAX_TOKENS
+                from llm.client import build_llm
 
-            self._twm_llm = build_llm("TWM", self.args.twm_model, self.args.twm_base_url, temperature=0,
-                                      max_tokens=TWM_MAX_TOKENS)
-        return self._twm_llm
+                self._twm_llm = build_llm("TWM", self.args.twm_model, self.args.twm_base_url, temperature=0,
+                                          max_tokens=TWM_MAX_TOKENS)
+            return self._twm_llm
 
     def twm_model_name(self) -> str:
         if self.args.twm == "oracle":
@@ -145,9 +158,17 @@ class Models:
             "history_window": self.consts["history_window"],
             "seeds_file_hash": seeds_file_hash(),
             "engines": engines,
+            "workers": getattr(self.args, "workers", 1),  # not frozen: a resume may use another value
         }
         m.update(extra)
         return m
+
+
+def session_stats(n_new_episodes: int, seconds: float, workers: int) -> dict:
+    """Manifest fields for one session. Throughput comes from the session time, not from per-game
+    wall_clock_s (which includes queueing at the servers when games run in parallel)."""
+    return {"session_seconds": round(seconds, 1), "session_episodes": n_new_episodes, "workers": workers,
+            "session_games_per_hour": round(n_new_episodes / seconds * 3600, 1) if seconds > 0 else None}
 
 
 def designs_hash(designs: list[dict]) -> str:

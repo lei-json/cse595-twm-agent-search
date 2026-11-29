@@ -23,7 +23,10 @@ def entity_names(z8_path: Path) -> set[str]:
     """Lower-cased names of every entity (objects, containers, doors, rooms) in the game."""
     import textworld
 
-    game = textworld.Game.load(str(Path(z8_path).with_suffix(".json")))
+    from env.common import TEXTWORLD_LOCK
+
+    with TEXTWORLD_LOCK:
+        game = textworld.Game.load(str(Path(z8_path).with_suffix(".json")))
     names = {(info.name or "").strip().lower() for info in game.infos.values()}
     return {n for n in names if len(n) > 2}
 

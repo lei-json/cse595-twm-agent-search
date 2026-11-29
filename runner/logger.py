@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import platform
 import subprocess
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -51,6 +52,7 @@ class RunLogger:
         self.manifest_path = self.run_dir / "manifest.json"
         self.steps_path = self.run_dir / "steps.jsonl"
         self.episodes_path = self.run_dir / "episodes.jsonl"
+        self._lock = threading.Lock()  # games in worker threads append to the same files
 
     # -- manifest ------------------------------------------------------------------------
     def start(self, manifest: dict) -> dict:
@@ -91,10 +93,10 @@ class RunLogger:
     def log_episode(self, record: dict) -> None:
         self._append(self.episodes_path, record)
 
-    @staticmethod
-    def _append(path: Path, record: dict) -> None:
-        with path.open("a") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    def _append(self, path: Path, record: dict) -> None:
+        line = json.dumps(record, ensure_ascii=False) + "\n"
+        with self._lock, path.open("a") as f:
+            f.write(line)
             f.flush()
 
     def read_episodes(self) -> list[dict]:

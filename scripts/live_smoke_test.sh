@@ -5,11 +5,12 @@
 # a simulator that never answers properly, meta-agent/API failures, out-of-memory errors.
 # ~70 short games; roughly 30-60 min on one A100 (much longer on a laptop).
 #
-# Needs the servers/keys from docs/GPU_SETUP.md (AGENT_*, TWM_*, GROQ_API_KEY / META_*).
+# Needs the servers/keys from docs/GPU_SETUP.md (AGENT_*, TWM_*, META_* with the OpenRouter key).
 #   bash scripts/live_smoke_test.sh          # run, then the checker prints PASS/FAIL and a time projection
 #   bash scripts/live_smoke_test.sh clean    # delete runs/zz_livesmoke_*
 # Dry run of the script itself without any LLM (what was verified offline):
 #   AGENT_SPEC=noisy-walkthrough TWM_SPEC=oracle META=random bash scripts/live_smoke_test.sh
+# WORKERS=N (default 4) games run at the same time, so the parallel path is tested against the real servers.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 P=zz_livesmoke
@@ -17,7 +18,8 @@ if [[ "${1:-}" == "clean" ]]; then rm -rf runs/${P}_*; echo "removed runs/${P}_*
 AGENT_SPEC=${AGENT_SPEC:-llm}
 TWM_SPEC=${TWM_SPEC:-twm}
 META=${META:-llm}
-M=(--agent "$AGENT_SPEC" --twm "$TWM_SPEC")
+WORKERS=${WORKERS:-4}
+M=(--agent "$AGENT_SPEC" --twm "$TWM_SPEC" --workers "$WORKERS")
 FIG=runs/${P}_figures
 D=configs/designs
 N=2   # games per design
@@ -46,7 +48,7 @@ uv run python scripts/analyze_angle2.py --search-runs ${P}_a1 ${P}_a2_search --f
 echo "== Angle 3 (3 arms x 1 generation x 2 new designs; real meta-agent unless META=random)"
 for arm in real sim random; do
   uv run python scripts/run_angle3.py --arm $arm --search-seed 1 --split dev --limit-seeds $N --generations 1 \
-    --per-gen 2 --initial d01 d03 --meta "$META" "${M[@]}" --run-id ${P}_a3_${arm} | tail -1
+    --per-gen 2 --initial d01 d03 --meta "$META" --reuse-initial-from ${P}_a1 "${M[@]}" --run-id ${P}_a3_${arm} | tail -1
 done
 uv run python scripts/plot_figure3.py --runs ${P}_a3_sim ${P}_a3_real ${P}_a3_random --out $FIG/figure3 | tail -1
 
@@ -58,10 +60,10 @@ uv run python scripts/analyze_heldout.py --run-id ${P}_heldout --B 50 | tail -4
 
 echo "== Angle 4 (replay 1 real game through the TWM; behaviour; targeted replay)"
 uv run python scripts/run_angle4.py replay --runs ${P}_a1 --designs d01 --max-episodes-per-design 1 \
-  --twm "$TWM_SPEC" --out ${P}_a4_replay | tail -2
+  --twm "$TWM_SPEC" --workers "$WORKERS" --out ${P}_a4_replay | tail -2
 uv run python scripts/run_angle4.py behaviour --group hand=${P}_a1 --group search=${P}_a3_sim --out $FIG/angle4_behaviour | tail -2
 uv run python scripts/run_angle4.py targeted --run ${P}_a3_sim --real-run ${P}_a3_sim_hidden --limit 3 \
-  --twm "$TWM_SPEC" --out ${P}_a4_targeted | tail -1
+  --twm "$TWM_SPEC" --workers "$WORKERS" --out ${P}_a4_targeted | tail -1
 
 echo "== Checks"
 uv run python scripts/check_live_smoke.py --prefix ${P}

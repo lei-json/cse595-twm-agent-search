@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analysis.behaviour import read_jsonl  # noqa: E402
 from env.common import RUNS_DIR  # noqa: E402
 
-# Full-study game counts per the Execution Plan's compute budget (Angle 1 / whole study, upper end).
-FULL_GAMES = {"Angle 1 (720 games)": 720, "whole study (~11,000 games)": 11_000}
+# Game counts of the agreed study (docs/EXPERIMENT_CONFIG.md, plan v2); update them with that file.
+FULL_GAMES = {"Angle 1 (360 games)": 360, "whole study, plan v2 (~1,410 games)": 1_410}
 
 
 def main() -> None:
@@ -81,10 +81,19 @@ def main() -> None:
         print(f"[{status}] {name}: {detail}")
 
     per_game = eps["wall_clock_s"].mean()
-    print(f"\nMeasured {per_game:.1f} s per game, one game at a time. Projection at this speed:")
-    for label, n in FULL_GAMES.items():
-        print(f"  {label}: {n * per_game / 3600:.1f} h serial")
-    print("(The tiny smoke designs and games are not representative; the pilot measures games/hour properly.)")
+    sessions = [json.loads((d / "manifest.json").read_text()) for d in runs if (d / "manifest.json").exists()]
+    sessions = [m for m in sessions if m.get("session_episodes") and m.get("session_seconds")]
+    n_sess = sum(m["session_episodes"] for m in sessions)
+    s_sess = sum(m["session_seconds"] for m in sessions)
+    workers = sorted({m.get("workers", 1) for m in sessions})
+    print(f"\nMeasured {per_game:.1f} s per game (one game's latency, incl. queueing at the servers).")
+    if s_sess:
+        rate = n_sess / s_sess * 3600
+        print(f"Measured throughput: {rate:.0f} games/h at --workers {'/'.join(map(str, workers))}. Projection:")
+        for label, n in FULL_GAMES.items():
+            print(f"  {label}: {n / rate:.1f} h at this throughput, {n * per_game / 3600:.1f} h one game at a time")
+    print("(Tiny smoke runs cannot keep many workers busy; the pilot with the planned --workers measures "
+          "games/hour properly.)")
 
     if any(s == "FAIL" for s, _, _ in results):
         print("\nLIVE SMOKE TEST FAILED: fix the FAIL lines before the pilot or any experiment.")

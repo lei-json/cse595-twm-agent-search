@@ -171,9 +171,67 @@ collided with the live-agent test runs).
 The pilot was also added to the offline smoke test (it had never run). Two unit tests with a lying simulator now
 cover the Angle-4 failure paths.
 
+## Session 3 (2026-11-29): parallel games and the 4-hour study size
+
+### Built
+- **`--workers N` on every runner** (`run_eval`/`run_angle1`, `run_angle3`, `pilot`, `run_angle4 replay|targeted`).
+  `runner/batch.evaluate` plays N games at once in threads; vLLM batches their requests.
+  - Each thread gets its own Env per engine (`Models.env` is now the env factory); the LLM clients are shared.
+  - `env.common.TEXTWORLD_LOCK` (re-entrant) wraps every TextWorld call: RealEnv reset/step/close, TWMEnv's
+    initial context, OracleTWM, `load_walkthrough`, `entity_names`. TextWorld's Python layer isn't thread-safe
+    (Jericho copies its C library per instance, but the gym registry and `Game.load` are shared). Engine calls
+    take milliseconds, so the lock costs nothing next to the LLM calls.
+  - `RunLogger` appends under a lock; `LLM.stats` counters too.
+  - Ctrl-C or an error in any game sets every running batch's stop flag; games stop after their current step
+    with `EpisodeAborted` (orphan steps, dropped by analysis, replayed on resume). The real error is reported,
+    not the aborts it caused.
+  - Angle 3 scores a whole generation in one batch; with workers > 1 the sim arm's hidden real games run
+    alongside its simulated ones (`Search(concurrent_hidden=True)`).
+  - Progress lines end with `games/h` and `ETA`; manifests get `workers`, `session_episodes`,
+    `session_games_per_hour`. The pilot's `games_per_hour` is now session throughput (per-game `wall_clock_s`
+    includes server queueing under concurrency).
+- **`run_angle3.py --reuse-initial-from RUN`** (`search/reuse.py`): copies the initial designs' episodes and steps
+  from Angle 1 (tagged `copied_from`) instead of replaying them. Refused unless agent, agent/TWM model,
+  temperature, step budget, history window, seeds-file hash, split and design contents match.
+
+### Decisions
+- **Study size, in two steps** (all numbers and the `--workers` per run are in `docs/EXPERIMENT_CONFIG.md`; the
+  superseded plans are archived there, marked not to be followed):
+  - **v1** (superseded): 15 games per design, everything else as proposed. ~4,360 games, ~3.5–4 h on an H100,
+    ~6.5–7 h on an A100.
+  - **v2 (in force)**, chosen by the user to finish in under 3 h on one A100: ~1,410 games, ~2.6–2.8 h, ~$7.
+    - 15 games per design;
+    - Angle 2's pool is d01–d12 only (N = 2, 4, 8);
+    - Angle 3 runs search seed 1 only, with the real and sim arms (no random arm) and 3 generations;
+    - the held-out tests are d01 + the 2 final designs × 50 test games.
+    Fallbacks: add the random arm back if Angle 1 measures ≥ 900 games/h; use `--generations 2` if it's well
+    under 800.
+  The analysis scripts were checked on smoke outputs in the v2 shape (a 12-design Angle-2 pool with
+  `--Ns 2 4 8`, and Figure 3 with only the sim and real arms).
+  `configs/seeds.json` and `constants.json` are unchanged in both. Every deviation is to be reported; their costs
+  are listed in EXPERIMENT_CONFIG.md:
+  - per-design scores are noisier (SE ≈ 13 points at p = 0.5, vs ≈ 9 at 30 games);
+  - Angle 3 isn't replicated and has no random control;
+  - the held-out difference has an SE of ~7–10 points.
+- **GPU: A100 80 GB** for v2 (~2.6–2.8 h); an H100 would take ~1.8–2 h.
+- vLLM's temperature-0 decoding isn't batch-invariant, so server load can flip a rare token. This already held
+  whenever processes shared a server, and it affects both engines alike; the code's outcomes don't depend on N.
+
+### Verification
+- **Unit tests: 107 passed** (98 + 9 in `tests/test_workers.py`): 1 vs 6 workers give identical outcomes; one
+  env per thread, all closed; every step line valid and complete per attempt_id; a shared env dict is refused
+  with workers > 1; an error stops every game and a resume finishes without replaying anything; `stop_all`
+  aborts a running batch; Angle 3 serial vs parallel gives the same archive, final design and hidden scores; a
+  generation is scored as one batch; hidden-scorer errors propagate; reuse copies without replaying and refuses
+  mismatched sources; real engine + oracle simulator at 4 workers match 1 worker exactly.
+- **Offline smoke test** passes with `--workers 4` on every pipeline and `--reuse-initial-from` in Angle 3
+  (Angle 1 with the oracle simulator: τ_b = 1, regret = 0, disagreement = 0).
+- **Live smoke test, dry run with oracles** passes with `WORKERS=4` (the default).
+- **Not verified:** the threaded path against real vLLM servers (the live smoke test covers it on the GPU), and
+  the throughput estimates (~1,600 games/h on an H100), which come from token counts in the Ollama runs.
+
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
-- add `--workers` parallel episodes;
 - add the cost-comparison table;
 - commit and push;
 - then follow `docs/GPU_SETUP.md`: serve and validate the TWM, **run the live smoke test**, run the pilot, run
@@ -182,7 +240,7 @@ See the Status section in `CLAUDE.md`. In short:
 ## Reproducing this log's checks on another machine
 ```bash
 uv sync
-uv run pytest                                                     # 98 passed
+uv run pytest                                                     # 107 passed
 uv run python scripts/generate_games.py --split dev               # identical games: same seeds and tw-make settings
 bash scripts/smoke_test.sh                                        # prints "SMOKE TEST PASSED"
 uv run python scripts/run_eval.py --split dev --limit-seeds 4 --engines real,sim \

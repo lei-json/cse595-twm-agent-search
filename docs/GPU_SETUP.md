@@ -10,7 +10,8 @@ start an experiment before **step 5b (live smoke test)** and **step 6 (the pilot
 
   | GPU | Fits? | Notes |
   |---|---|---|
-  | **A100 80 GB** (recommended) | comfortable | room for both models plus working memory |
+  | **A100 80 GB** (the plan is sized for it) | comfortable | the agreed study ([EXPERIMENT_CONFIG.md](EXPERIMENT_CONFIG.md)) fits in ~2.6–2.8 h |
+  | H100 80 GB | comfortable | same memory, about twice as fast: ~1.8–2 h for the same study |
   | L40S / A40 48 GB | tight | works, but little room for many parallel games; Gemma 4 E4B as the agent is easier |
   | 2×T4 (Kaggle) | no | the simulator alone needs both cards |
 
@@ -21,17 +22,23 @@ start an experiment before **step 5b (live smoke test)** and **step 6 (the pilot
   - a **Hugging Face token**, after accepting the Gemma licence on its model page (Gemma is gated);
   - a **Groq API key**, for Angle 3's meta-agent.
 
-**Time and cost.** These are estimates; the pilot (step 6) measures the real rate.
+**Time and cost.** These are estimates for the agreed study, **v2 in [EXPERIMENT_CONFIG.md](EXPERIMENT_CONFIG.md)**:
+~1,410 games, with `--workers` keeping ~48 games in flight. Angle 1's progress lines give the measured rate.
 
-| Item | A100 80 GB, current code (one game at a time) |
-|---|---|
-| Setup (steps 1–5) | ~45 min |
-| Live smoke test (step 5b) | ~30–60 min |
-| Pilot | ~1 h |
-| Angle 1 | ~7–10 h |
-| Whole study | ~100 h |
+| Item | A100 80 GB (~800 games/h) | H100 80 GB (~1,600 games/h) |
+|---|---|---|
+| Setup (steps 1–5) | ~45 min | ~45 min |
+| Live smoke test (step 5b) | ~10–15 min | ~10 min |
+| Pilot | ~10 min | ~5–10 min |
+| Phase A: Angle 1 + Angle 2 (720 games) | ~55 min | ~30 min |
+| Phase B: Angle 3, real + sim arms (540 games) | ~40 min | ~20–25 min |
+| Phase C: held-out (≤150 games) + Angle 4 | ~10–15 min | ~10 min |
+| **Total** | **~2.6–2.8 h (~$7)** | **~1.8–2 h (~$8)** |
 
-Runs of different experiments can share the GPU at the same time (see step 7), which cuts the total a lot.
+With many games in flight, the GPU itself is the limit: every game is ~12 steps × ~2 agent calls of ~1,100
+prompt tokens and ~100 output tokens, plus a simulator call per simulated step. That's why more workers stop
+helping beyond ~48–64 games in flight. Earlier, larger plans (archived in EXPERIMENT_CONFIG.md, not to be
+followed) needed ~6.5–7 h (v1) and ~12–16 h (v0, the proposal's full size) on an A100.
 
 ## 1. Machine basics
 
@@ -117,7 +124,7 @@ Put these settings in a file (e.g. `~/study.env`) and `source` it in every tmux 
 flags every run should record in its manifest:
 
 ```bash
-M=(--dtype bf16 --serving-stack "vLLM <version>" --gpu-type A100-80GB)   # an array keeps the quoted version intact
+M=(--dtype bf16 --serving-stack "vLLM <version>" --gpu-type A100-80GB)   # your card; an array keeps the quoted version intact
 ```
 
 ## 5b. Live smoke test (required)
@@ -156,18 +163,22 @@ this step: it uses oracles instead of LLMs.
 overwrites `runs/pilot_backbones.csv`, so the per-model results live in `runs/pilot_<model>/`.
 
 ```bash
-uv run python scripts/pilot.py backbones --models "$AGENT_MODEL"
+uv run python scripts/pilot.py backbones --models "$AGENT_MODEL" --workers 20
 ```
+
+`--workers 20` plays all 20 games at once, so the pilot finishes sooner (see "How many workers" in step 7).
 
 - **Keep the candidate whose ReAct baseline wins 40–70% of the 20 dev games.**
 - If every candidate is above ~85% or below ~15%, change the backbone or the quest length in
   `configs/constants.json` (then regenerate the games) **before** any experiment.
-- The output also shows games per hour: multiply it out to check the budget.
+- The output also shows `games_per_hour`: the throughput of that session at its `--workers`. 20 games
+  can't fill the GPU, so for the real budget start Angle 1 with its planned `--workers` and read the
+  `games/h` and `ETA` at the end of its progress lines after ~15 minutes.
 
 **Paired check.** Run the chosen backbone in both engines:
 
 ```bash
-uv run python scripts/pilot.py paired --agent-model "$AGENT_MODEL"
+uv run python scripts/pilot.py paired --agent-model "$AGENT_MODEL" --workers 10
 ```
 
 Read `runs/pilot_paired_*/side_by_side.md` with Member D. The simulator should handle simple steps
@@ -177,51 +188,89 @@ Read `runs/pilot_paired_*/side_by_side.md` with Member D. The simulator should h
 
 **Don't change the agent model, constants or seeds from here on;** the runners refuse to resume if they change.
 
-| Order | Step | Depends on |
-|---|---|---|
-| A | Angle 1 | the pilot |
-| B | Angle 2 | Angle 1's simulated scores |
-| C | Angle 3 | the pilot; can run at the same time as A and B |
-| D | Held-out tests | Angle 3's final designs |
-| E | Angle 4 | Angle 1 and Angle 3 logs |
+**Study size: v2 in [EXPERIMENT_CONFIG.md](EXPERIMENT_CONFIG.md)** (agreed to fit in under 3 h on one A100).
+Every number below, including each run's `--workers`, comes from that file; if the two disagree, that file
+wins, and its archived plans are not to be followed. In short:
+- 15 games per design on the search and fresh splits;
+- Angle 2's pool is d01–d12;
+- Angle 3 runs search seed 1 only, with the real and sim arms and 3 generations;
+- the held-out tests use 50 test games.
+
+The seed file and constants are unchanged.
+
+| Order | Step | Games | Depends on |
+|---|---|---|---|
+| A | Angle 1 | 360 | the pilot |
+| A | Angle 2, at the same time as Angle 1 | 360 | the pilot (its analysis reads Angle 1's simulated scores) |
+| B | Angle 3, real + sim arms | 540 | Angle 1: its initial archive (d01, d03, d06, d09) is copied from Angle 1 |
+| C | Held-out tests | ≤150 | Angle 3's final designs |
+| — | Angle 4 | simulator only | replay: Angle 1 (run it during B); behaviour and targeted: Angle 3 |
+
+**How many workers.** `--workers N` plays N games of one run at the same time (threads); vLLM batches
+their requests. The code's outcomes don't depend on N: each game is independent and starts from a fresh agent
+and environment (tested with oracles). One caveat: vLLM's temperature-0 decoding isn't batch-invariant, so a
+rare token can come out differently under different load. That already holds whenever several processes share
+a server, and it affects both engines alike, so it adds no bias to sim-vs-real comparisons. What matters is the
+**total number of games in flight across every process sharing the GPU: aim for about 48** on an 80 GB card.
+- Fewer than ~32 leaves the GPU partly idle.
+- Beyond ~64 the agent server's KV cache fills up: vLLM queues the extra requests, so games/h stops rising.
+  The vLLM log line `GPU KV cache usage` near 100% with requests `Waiting` means you're past that point.
+- The Angle-3 **sim** arm counts twice: its hidden real-engine games run next to its simulated ones.
+
+| Phase | Runs at the same time | `--workers` | Games in flight | A100 (est.) |
+|---|---|---|---|---|
+| A | Angle 1 + Angle 2 | 32 + 16 | 48 | ~55 min |
+| B | Angle 3 real + sim arms; Angle-4 replay | 16 + 16; 8 | 16 + 32 (+8) | ~40 min |
+| C | held-out; Angle-4 behaviour + targeted | 48; 8 | ≤48 (+8) | ~10–15 min |
+
+**Check the budget early.** About 15 minutes into phase A, read the `games/h` and `ETA` at the end of Angle 1's
+progress lines. The plan assumes ~800 games/h on an A100. Then follow the fallbacks in
+[EXPERIMENT_CONFIG.md](EXPERIMENT_CONFIG.md):
+- at **≥ 900 games/h**, you may add the random arm back;
+- if it's **clearly below 800**, use `--generations 2` for both Angle-3 arms.
 
 ```bash
-# A. Angle 1 (Member A)
-uv run python scripts/run_angle1.py "${M[@]}"
+S=(--limit-seeds 15)   # 15 games per design on the search and fresh splits (EXPERIMENT_CONFIG.md v2)
+
+# Phase A, in two windows at the same time
+# A1. Angle 1 (Member A)
+uv run python scripts/run_angle1.py "${M[@]}" "${S[@]}" --workers 32
 uv run python scripts/analyze_angle1.py --run-id angle1_search
 uv run python scripts/plot_figure1.py --run-id angle1_search
+# A2. Angle 2 (Member B): pool = d01–d12, fresh games in both engines (their search scores come from Angle 1)
+uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle1 --split fresh --engines real,sim \
+    --run-id angle2_fresh "${M[@]}" "${S[@]}" --workers 16
+uv run python scripts/analyze_angle2.py --search-runs angle1_search --fresh-run angle2_fresh --Ns 2 4 8
 
-# B. Angle 2 (Member B): the two scoring runs can run at the same time
-uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle2 --split search --engines sim \
-    --run-id angle2_search_extra "${M[@]}"
-uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle1 configs/designs/angle2 \
-    --split fresh --engines real,sim --run-id angle2_fresh "${M[@]}"
-uv run python scripts/analyze_angle2.py --search-runs angle1_search angle2_search_extra --fresh-run angle2_fresh
+# Phase B, after Angle 1 has finished
+# B1. Angle 3 (Member C): search seed 1, real and sim arms, 3 generations; initial archive copied from Angle 1
+for arm in real sim; do
+  tmux new-window -c "$PWD" -n "a3-$arm" "source ~/study.env && uv run python scripts/run_angle3.py \
+    --arm $arm --search-seed 1 --generations 3 --limit-seeds 15 --reuse-initial-from angle1_search --workers 16 \
+    --dtype bf16 --serving-stack 'vLLM <version>' --gpu-type A100-80GB; read"
+done
+# B2. Angle 4 replay (Member D; simulator only)
+uv run python scripts/run_angle4.py replay --runs angle1_search --top-gap 3 --gap-run angle1_search --workers 8
+# when both Angle-3 windows have finished:
+uv run python scripts/plot_figure3.py --runs angle3_sim_s1 angle3_real_s1
 
-# C. Angle 3 (Member C): six independent searches, each launched in its own tmux window so they run in parallel
-for arm in real sim random; do for s in 1 2; do
-  tmux new-window -c "$PWD" -n "a3-$arm-s$s" "source ~/study.env && uv run python scripts/run_angle3.py \
-    --arm $arm --search-seed $s --dtype bf16 --serving-stack 'vLLM <version>' --gpu-type A100-80GB; read"
-done; done
-# when all six windows have finished:
-uv run python scripts/plot_figure3.py --runs angle3_{sim,real,random}_s{1,2}
-
-# D. Held-out tests (Member B): each arm's final design plus the ReAct baseline, 100 test games, real engine
-uv run python scripts/run_eval.py --angle heldout --split test --engines real --run-id heldout "${M[@]}" \
-    --designs configs/designs/angle1/d01.json runs/angle3_*_s1/final_design.json runs/angle3_*_s2/final_design.json
+# Phase C
+# C1. Held-out tests (Member B): d01 + both final designs, 50 test games, real engine
+uv run python scripts/run_eval.py --angle heldout --split test --limit-seeds 50 --engines real --run-id heldout \
+    "${M[@]}" --workers 48 \
+    --designs configs/designs/angle1/d01.json runs/angle3_real_s1/final_design.json runs/angle3_sim_s1/final_design.json
 uv run python scripts/analyze_heldout.py --run-id heldout --baseline d01
-
-# E. Angle 4 (Member D): simulator only, no agent calls
-uv run python scripts/run_angle4.py replay --runs angle1_search --top-gap 3 --gap-run angle1_search
-uv run python scripts/run_angle4.py behaviour --group hand=angle1_search --group search=angle3_sim_s1,angle3_sim_s2
-uv run python scripts/run_angle4.py targeted --run angle3_sim_s1 --real-run angle3_sim_s1_hidden
+# C2. Angle 4 (Member D), next to the held-out tests
+uv run python scripts/run_angle4.py behaviour --group hand=angle1_search --group search=angle3_sim_s1
+uv run python scripts/run_angle4.py targeted --run angle3_sim_s1 --real-run angle3_sim_s1_hidden --workers 8
 ```
 
 **Running things in parallel.** Different run ids write to different folders, so separate processes can
-share the GPU safely: vLLM batches their requests together. Running Angle 3's six searches side by side is the
-single biggest time saver.
+share the GPU safely, and `--workers` adds parallel games inside each process.
 
-**Interruptions.** Every runner resumes where it stopped: rerun the same command.
+**Interruptions.** Every runner resumes where it stopped: rerun the same command (with any `--workers`).
+On Ctrl-C or an error, every game in flight stops after its current step; their partial steps stay in
+`steps.jsonl` without an episode record (analysis drops them) and are replayed on resume.
 
 **Held-out note.** If two final designs are identical (e.g. two arms both end on `d03`), the runner evaluates the
 design once. Each arm's choice is still in its `final_design.json`.
@@ -245,3 +294,5 @@ terminate the instance**: idle GPUs still bill.
 | Simulator context-length errors late in games | `--max-model-len` too small | raise it (Word2World trained with 12,288 tokens) |
 | `refusing to resume ... frozen fields changed` | a model name, constant or seed file differs from the first run | restore the original setting, or start a new `--run-id` |
 | CUDA out of memory at server start | memory shares too large for the card | lower `--gpu-memory-utilization` / `--max-model-len` |
+| games/h stops rising when you add workers | too many games in flight: the KV cache is full and vLLM queues requests | keep the total near 48; check `GPU KV cache usage` in the vLLM log |
+| Connection errors only at high `--workers` | the server or the open-file limit is overwhelmed | `ulimit -n 65536` in every window; lower the workers |

@@ -9,6 +9,11 @@ from agent.base import STEP_INFO_DEFAULTS
 from env.common import is_rejected, normalize_action
 
 
+class EpisodeAborted(RuntimeError):
+    """The batch was stopped (Ctrl-C or an error in another game) while this game was being played.
+    Its steps stay in steps.jsonl without an episode record, so analysis drops them and a resume replays it."""
+
+
 def run_episode(
     env,
     agent,
@@ -18,12 +23,14 @@ def run_episode(
     seed: int,
     split: str,
     logger=None,
+    stop=None,
 ) -> dict:
     """Run one episode and return its episode record (also logged if `logger` is given).
 
     `env` follows env.base.Env, `agent` follows agent.base.Agent. Optional TWM cost
     stats are read from `env.last_step_stats` (dict with twm_calls / twm_tokens_in /
-    twm_tokens_out) if the environment provides it.
+    twm_tokens_out) if the environment provides it. `stop` (a threading.Event) is checked before
+    every step; once it is set the game is abandoned with EpisodeAborted.
     """
     attempt_id = uuid.uuid4().hex
     engine = env.engine
@@ -45,6 +52,8 @@ def run_episode(
         step += 1
         if step > hard_limit:
             raise RuntimeError(f"env did not terminate within its step budget (design={design_id}, seed={seed})")
+        if stop is not None and stop.is_set():
+            raise EpisodeAborted(f"stopped during design={design_id} seed={seed} {engine} at step {step}")
 
         t0 = time.perf_counter()
         action, info = agent.act(obs)

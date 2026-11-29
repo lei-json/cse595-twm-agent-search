@@ -4,7 +4,7 @@ so the same code talks to Ollama (localhost:11434/v1), vLLM (localhost:8000/v1),
 Three roles, each configured from CLI flags or environment variables:
   AGENT_*  agent backbone (Gemma 4 12B / gpt-oss-20b; never a Qwen model in real runs)
   TWM_*    the simulator, X1AOX1A/WorldModel-Textworld-Qwen2.5-7B served by vLLM
-  META_*   the Angle-3 meta-agent (gpt-oss-120b on Groq / Gemini Flash)
+  META_*   the Angle-3 meta-agent (gpt-oss-120b, free tier on OpenRouter; Groq / Gemini Flash also work)
 with suffixes _MODEL, _BASE_URL, _API_KEY, _EXTRA_BODY (JSON, e.g. '{"reasoning_effort": "low"}').
 """
 
@@ -13,13 +13,14 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 
 DEFAULTS = {
     "AGENT": {"model": "gemma4:12b", "base_url": "http://localhost:11434/v1"},
     "TWM": {"model": "X1AOX1A/WorldModel-Textworld-Qwen2.5-7B", "base_url": "http://localhost:8000/v1"},
-    "META": {"model": "openai/gpt-oss-120b", "base_url": "https://api.groq.com/openai/v1"},
+    "META": {"model": "openai/gpt-oss-120b:free", "base_url": "https://openrouter.ai/api/v1"},
 }
 _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 
@@ -48,7 +49,8 @@ class LLMConfig:
         role = role.upper()
         d = DEFAULTS.get(role, {})
         env = lambda k: os.environ.get(f"{role}_{k}")  # noqa: E731
-        api_key = env("API_KEY") or (os.environ.get("GROQ_API_KEY") if role == "META" else None) or "EMPTY"
+        meta_key = (os.environ.get("OPENROUTER_API_KEY") or os.environ.get("GROQ_API_KEY")) if role == "META" else None
+        api_key = env("API_KEY") or meta_key or "EMPTY"
         cfg = cls(
             model=env("MODEL") or d.get("model", ""),
             base_url=env("BASE_URL") or d.get("base_url", ""),
@@ -75,6 +77,7 @@ class LLM:
         self.client = OpenAI(base_url=config.base_url, api_key=config.api_key, timeout=config.timeout_s,
                              max_retries=0)
         self.stats = {"calls": 0, "tokens_in": 0, "tokens_out": 0}
+        self._stats_lock = threading.Lock()  # one client is shared by every worker thread (the OpenAI client is thread-safe)
 
     @property
     def model(self) -> str:
@@ -116,9 +119,10 @@ class LLM:
         usage = resp.usage
         res = ChatResult(text, getattr(usage, "prompt_tokens", 0) or 0, getattr(usage, "completion_tokens", 0) or 0,
                          latency)
-        self.stats["calls"] += 1
-        self.stats["tokens_in"] += res.tokens_in
-        self.stats["tokens_out"] += res.tokens_out
+        with self._stats_lock:
+            self.stats["calls"] += 1
+            self.stats["tokens_in"] += res.tokens_in
+            self.stats["tokens_out"] += res.tokens_out
         return res
 
 

@@ -11,6 +11,7 @@ contract below. Project history and status details: [docs/PROJECT_LOG.md](docs/P
 | `docs/CSE 595 Project Proposal — Explained from Scratch.pdf` | the math with worked examples: τ_b example (≈0.55), regret example (0.20), best-of-N inflation (+13 points at N=8, 30 games) | `stats/`; the examples are unit tests in `tests/test_stats.py` |
 | `docs/CSE 595 — Team Execution Plan, Models and Platforms.pdf` | **Step 0** frozen decisions; per-member task lists; "What to track" log format; model choices; platforms; risks | Step 0 → `env/base.py`, `configs/`, `agent/designs.py`, `llm/client.py`. Member A → `env/real_env.py`, `env/games.py`, `scripts/generate_games.py`, `run_angle1.py`, `plot_figure1.py`. Member B → `stats/`, `analyze_angle1/2.py`, `analyze_heldout.py`. Member C → `agent/llm_agent.py`, `pilot.py`, `search/`, `run_angle3.py`, `plot_figure3.py`. Member D → `env/twm_env.py`, `runner/logger.py`, `analysis/`, `run_angle4.py`, `twm_single_step_accuracy.py`. Log format → `runner/logger.py`, `runner/episode.py` |
 | `docs/claude-plan-member-a.md` | the approved implementation plan for Member A's part (first session) | `env/`, `runner/`, `scripts/run_angle1.py` |
+| **`docs/EXPERIMENT_CONFIG.md`** | **the numbers we actually run** (plan v2; archived v0/v1 are NOT to be followed): seeds, designs, games per experiment, `--workers` per run, schedule, fallbacks | the `--limit-seeds` / `--workers` / `--reuse-initial-from` flags in `docs/GPU_SETUP.md` step 7 |
 | `docs/GPU_SETUP.md` | runbook: rented GPU → all results | — |
 | `docs/PROJECT_LOG.md` | what was built, decisions, findings, bugs fixed, verification, how to reproduce it | — |
 | [Word2World repo](https://github.com/X1AOX1A/Word2World): `scripts/interact_with_world_model/run.py`, `scripts/single_step_accuracy/run.py` | TWM client protocol (`[SUCCESS]` marker, history, decoding) and the single-step accuracy metric | `env/twm_env.py`, `scripts/twm_single_step_accuracy.py` |
@@ -40,12 +41,13 @@ Gates, in order:
 2. **Pilot** (`scripts/pilot.py`): pick the backbone whose ReAct baseline wins 40–70% of dev games, then read
    5 paired games side by side.
 
-## Status (as of 2026-11-27)
-- **Implemented:** all code for Step 0, Members A–D, Angles 1–4, the pilot and the held-out tests. The legacy
-  first-commit files (`adas.py`, `optimizer_llm.py`, `agent_config.json`, `main.py`) were deleted, and their
-  meta-prompt ideas were moved into `search/meta.py`.
+## Status (as of 2026-11-29)
+- **Implemented:** all code for Step 0, Members A–D, Angles 1–4, the pilot and the held-out tests, and
+  `--workers N` parallel games on every runner (see "Parallel games" below). The legacy first-commit files
+  (`adas.py`, `optimizer_llm.py`, `agent_config.json`, `main.py`) were deleted, and their meta-prompt ideas
+  were moved into `search/meta.py`.
 - **Verified:**
-  - 98 tests pass (`uv run pytest`).
+  - 107 tests pass (`uv run pytest`).
   - The offline smoke test of every pipeline (pilot, Angles 1–4, held-out, all figures) passes (`bash scripts/smoke_test.sh`).
   - TWMEnv driven by the oracle reproduces RealEnv outcomes exactly.
   - Live LLM agent run in the real engine: 5 dev games, Qwen 3.5 9B via Ollama. Dev-only, since Qwen is not an
@@ -56,11 +58,17 @@ Gates, in order:
   - the pilot and the backbone choice;
   - every real experiment; **there are no real results.**
   Follow `docs/GPU_SETUP.md`.
-- **Still worth implementing:**
-  - `--workers N` to run episodes in parallel (≈5–10× faster on a GPU);
-  - a cost-comparison summary table (calls/tokens/wall-clock, sim vs real; the data is already logged).
+- **Still worth implementing:** a cost-comparison summary table (calls/tokens/wall-clock, sim vs real; the
+  data is already logged).
 - **Untested against the real external models:** vLLM-served TWM, Gemma under vLLM (its chat template's
-  system-role handling), the Groq meta-agent. Expect small fixes on the first GPU run.
+  system-role handling; it needs a vLLM nightly build), the OpenRouter free-tier meta-agent. Expect small fixes on
+  the first GPU run.
+- **Study size: plan v2 (decided 2026-11-29)**, ~1,410 games, under 3 h (~2.6–2.8 h) on one A100 80 GB. Every
+  number (seeds, games per experiment, `--workers` per run) is in **[docs/EXPERIMENT_CONFIG.md](docs/EXPERIMENT_CONFIG.md)**;
+  check it before any run and keep it in sync. Only its current section is in force: the archived v0/v1 plans
+  at its bottom are **not to be followed**. In short: 15 games per design (`--limit-seeds 15`); Angle 2 pool
+  d01–d12 (no extras); Angle 3 = search seed 1, real + sim arms, 3 generations; held-out = d01 + 2 finals × 50
+  test games (`--limit-seeds 50`). `configs/seeds.json` is unchanged. All deviations are listed there, to report.
 - **Open team decisions:**
   - the random arm's scorer (default: real);
   - whether to revise the Angle-2 extra designs after Angle 1;
@@ -84,7 +92,8 @@ Gates, in order:
 - **Seed splits** (`configs/seeds.json`, frozen, sha1 in every manifest): dev 1000–1019, search 2000–2029,
   fresh 3000–3029, test 4000–4099.
 - **Models**: TWM fixed. Agent backbone must **not** be Qwen-family (Gemma 4 12B default, gpt-oss-20b alt).
-  Meta-agent: gpt-oss-120b on Groq or Gemini Flash, the same one for every arm and seed.
+  Meta-agent: gpt-oss-120b on OpenRouter's free tier (`openai/gpt-oss-120b:free`; Groq or Gemini Flash also work),
+  the same one for every arm and seed.
 
 ## Word2World TWM protocol (`env/twm_env.py`). Copied from their repo and released data, do not "improve".
 - system = raw TextWorld opening text (banner, objective, room, `-= Room =-0/1` status bar) +
@@ -113,8 +122,10 @@ goal, starting observation, plan, notepad, lessons, last `history_window` steps,
 - Per-step cost goes in the `step_info` dict (`agent/base.py:STEP_INFO_DEFAULTS`).
 
 ## Search (`search/`, Member C)
-Archive starts with d01 + d03, d06, d09 (`--initial`), all scored by the arm's scorer. Then 5 generations × 4 new
-designs on the 30 search seeds.
+Archive starts with d01 + d03, d06, d09 (`--initial`), all scored by the arm's scorer. Then `--generations` (default
+5; **3 in plan v2**) × 4 new designs on the search seeds (the first 15 in plan v2). With `--reuse-initial-from angle1_search` the
+initial designs' episodes are copied from Angle 1 (same games and models; tagged `copied_from`; refused if the
+agent/TWM model, constants, seeds file, split or designs differ) instead of replayed, so Angle 1 must finish first.
 - **real arm**: meta-agent proposes, real engine scores.
 - **sim arm**: meta-agent proposes, TWM scores, and every design is also played in the real engine into
   `runs/<run>_hidden/`, which the search code never reads.
@@ -130,23 +141,41 @@ paired_disagreement, `paired_bootstrap` (resamples **seeds**), paired_difference
 `selection.py`: best-of-N with random tie-break; A (sim/search), B (sim/fresh), C (real/fresh); the gaps
 A−B (luck) and B−C (simulator error), with CIs.
 
+## Parallel games (`--workers N`, `runner/batch.py`)
+Every runner (`run_eval`/`run_angle1`, `run_angle3`, `pilot`, `run_angle4 replay|targeted`) takes `--workers N`
+(default 1) and plays N games at once in threads; vLLM batches the requests. The code's outcomes don't depend
+on N (tested). vLLM's temperature-0 decoding isn't batch-invariant, so a rare token can differ with server load;
+that already holds whenever processes share a server, and it affects both engines alike.
+- Each thread gets its own Env per engine; the LLM clients (and the smoke-test OracleTWM) are shared. Every
+  TextWorld call holds `env.common.TEXTWORLD_LOCK` (TextWorld's Python layer isn't thread-safe).
+- `episodes.jsonl` is written in completion order and steps of different games interleave in `steps.jsonl`;
+  group by `attempt_id`. Per-game `wall_clock_s` includes server queueing; throughput is the manifest's
+  `session_games_per_hour`. Progress lines end with `games/h` and `ETA`.
+- Ctrl-C or an error in any game stops all games after their current step (`EpisodeAborted`); a resume replays
+  them, with any `--workers`.
+- Angle 3 scores a generation's 4 designs × its seeds as one batch; the sim arm's hidden real games run alongside
+  (so it has up to 2N games in flight).
+- On an 80 GB GPU, aim for ~48 games in flight **in total** across all processes. The agreed value for every
+  run is in [docs/EXPERIMENT_CONFIG.md](docs/EXPERIMENT_CONFIG.md) (plan v2): Angle 1 32, Angle 2 16, Angle-3
+  real and sim arms 16 each, held-out 48, Angle-4 replays 8, pilot 20 / 10, live smoke test 4.
+
 ## Repo layout
 ```
 env/        base.py (Env protocol), common.py (termination rules, paths, seeds), real_env.py (A), twm_env.py (D),
             games.py (tw-make wrapper; walkthrough loader = privileged, tests only)
 agent/      base.py (Agent protocol), designs.py (schema), llm_agent.py (C), scripted.py (oracle smoke agents)
 llm/        client.py (single OpenAI-compatible client; AGENT_/TWM_/META_ env vars), fake.py, oracle_twm.py
-runner/     episode.py (agent<->env loop + per-step logging), batch.py (score designs), logger.py (RunLogger),
+runner/     episode.py (agent<->env loop + per-step logging), batch.py (score designs; --workers threads), logger.py (RunLogger),
             tables.py (derived CSVs), cli.py (shared --agent/--twm flags and manifests)
 search/     space.py (schema text, random arm), meta.py (meta-agent), loop.py (archive search + hidden scorer)
 stats/      metrics.py, selection.py
 analysis/   replay.py (teacher-forced + targeted replay), bins.py (error bins), behaviour.py
-docs/       project PDFs (source of truth), GPU_SETUP.md, PROJECT_LOG.md, claude-plan-member-a.md
+docs/       project PDFs (source of truth), EXPERIMENT_CONFIG.md (the numbers we run), GPU_SETUP.md, PROJECT_LOG.md, claude-plan-member-a.md
 scripts/    make_seeds, generate_games, pilot, run_eval, run_angle1, run_angle3, run_angle4, analyze_angle1/2,
             analyze_heldout, plot_figure1/3, twm_single_step_accuracy, smoke_test.sh (offline, oracles),
             live_smoke_test.sh + check_live_smoke.py (tiny run with real LLMs; PASS/FAIL + time projection)
 configs/    constants.json, seeds.json, strategies.json, designs/angle1/d01–d12, designs/angle2/e01–e12
-tests/      pytest suite (98 tests, ~12 s; TextWorld-dependent tests skip without tw-make)
+tests/      pytest suite (107 tests, ~25 s; TextWorld-dependent tests skip without tw-make)
 games/ data/ runs/zz_*   gitignored (regenerate / download / smoke outputs)
 runs/<id>/  manifest.json, steps.jsonl, episodes.jsonl (+ derived CSVs). Append-only, never hand-edited.
 ```
@@ -158,7 +187,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh          # install uv
 git clone <repo> && cd <repo> && git checkout feature/random
 uv sync                                                   # uv-managed Python 3.13 + deps (pyproject.toml / uv.lock)
 uv run python scripts/generate_games.py --split all --jobs 8   # games/ is gitignored; identical games from configs/seeds.json
-uv run pytest                                             # 98 tests, ~12 s
+uv run pytest                                             # 107 tests, ~25 s
 bash scripts/smoke_test.sh && bash scripts/smoke_test.sh clean # every pipeline offline, ~7 min, no LLMs
 ```
 - The `.venv` must use a **uv-managed** CPython. The pyenv 3.13.5 on the original Mac lacks `_blake2`, which
@@ -181,25 +210,26 @@ pilot, every angle in dependency order, and copying the results off.
 
 ## Running the study (summary; details and parallelism in docs/GPU_SETUP.md)
 Models come from flags or environment variables: `AGENT_MODEL`/`AGENT_BASE_URL`, `TWM_MODEL`/`TWM_BASE_URL`,
-`META_MODEL`/`META_BASE_URL`/`GROQ_API_KEY`, plus `*_EXTRA_BODY` JSON
+`META_MODEL`/`META_BASE_URL`/`META_API_KEY` (or `OPENROUTER_API_KEY`), plus `*_EXTRA_BODY` JSON
 (e.g. `AGENT_EXTRA_BODY='{"reasoning_effort":"low"}'` for gpt-oss).
 ```bash
 uv run python scripts/twm_single_step_accuracy.py                       # validate the TWM first
 bash scripts/live_smoke_test.sh                                         # REQUIRED: tiny run of all angles, real LLMs
-uv run python scripts/pilot.py backbones --models <candidate>           # once per served candidate
-uv run python scripts/pilot.py paired --agent-model <chosen>
+uv run python scripts/pilot.py backbones --models <candidate> --workers 20   # once per served candidate
+uv run python scripts/pilot.py paired --agent-model <chosen> --workers 10
+# every command below also takes --workers N; the agreed values are in docs/EXPERIMENT_CONFIG.md
 
-uv run python scripts/run_angle1.py                                     # Angle 1 -> runs/angle1_search
+# plan v2 (docs/EXPERIMENT_CONFIG.md); the full commands with --workers and the phase order: docs/GPU_SETUP.md step 7
+uv run python scripts/run_angle1.py --limit-seeds 15                    # Angle 1 -> runs/angle1_search
 uv run python scripts/analyze_angle1.py --run-id angle1_search && uv run python scripts/plot_figure1.py --run-id angle1_search
-uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle2 --split search --engines sim --run-id angle2_search_extra
-uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle1 configs/designs/angle2 --split fresh --engines real,sim --run-id angle2_fresh
-uv run python scripts/analyze_angle2.py --search-runs angle1_search angle2_search_extra --fresh-run angle2_fresh
-uv run python scripts/run_angle3.py --arm sim --search-seed 1           # also: --arm real / random; seeds 1, 2 (3)
-uv run python scripts/plot_figure3.py --runs angle3_{sim,real,random}_s{1,2}
-uv run python scripts/run_eval.py --angle heldout --designs configs/designs/angle1/d01.json runs/angle3_*_s1/final_design.json --split test --engines real --run-id heldout
+uv run python scripts/run_eval.py --angle 2 --designs configs/designs/angle1 --split fresh --engines real,sim --run-id angle2_fresh --limit-seeds 15
+uv run python scripts/analyze_angle2.py --search-runs angle1_search --fresh-run angle2_fresh --Ns 2 4 8
+uv run python scripts/run_angle3.py --arm sim --search-seed 1 --generations 3 --limit-seeds 15 --reuse-initial-from angle1_search   # and --arm real
+uv run python scripts/plot_figure3.py --runs angle3_sim_s1 angle3_real_s1
+uv run python scripts/run_eval.py --angle heldout --designs configs/designs/angle1/d01.json runs/angle3_real_s1/final_design.json runs/angle3_sim_s1/final_design.json --split test --limit-seeds 50 --engines real --run-id heldout
 uv run python scripts/analyze_heldout.py --run-id heldout
 uv run python scripts/run_angle4.py replay --runs angle1_search --top-gap 3 --gap-run angle1_search
-uv run python scripts/run_angle4.py behaviour --group hand=angle1_search --group search=angle3_sim_s1,angle3_sim_s2
+uv run python scripts/run_angle4.py behaviour --group hand=angle1_search --group search=angle3_sim_s1
 uv run python scripts/run_angle4.py targeted --run angle3_sim_s1 --real-run angle3_sim_s1_hidden
 ```
 All runners are resumable (logged (design, seed, engine) triples are skipped; Angle-3 archives and proposals

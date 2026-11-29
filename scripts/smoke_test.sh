@@ -9,14 +9,14 @@ cd "$(dirname "$0")/.."
 P=zz_smoke
 if [[ "${1:-}" == "clean" ]]; then rm -rf runs/${P}_*; echo "removed smoke outputs"; exit 0; fi
 FIG=runs/${P}_figures
-SMOKE=(--agent noisy-walkthrough --twm oracle)
+SMOKE=(--agent noisy-walkthrough --twm oracle --workers 4)   # threads exercise the parallel path too
 N=4  # seeds per split
 
 uv run python scripts/generate_games.py --split dev --jobs 6 > /dev/null
 
 echo "== Pilot"
-uv run python scripts/pilot.py backbones --models model --seeds $N --agent noisy-walkthrough --run-prefix ${P}_pilot_ | tail -3
-uv run python scripts/pilot.py paired --seeds 2 --agent noisy-walkthrough --twm oracle --run-id ${P}_pilot_paired | tail -1
+uv run python scripts/pilot.py backbones --models model --seeds $N --agent noisy-walkthrough --workers 4 --run-prefix ${P}_pilot_ | tail -3
+uv run python scripts/pilot.py paired --seeds 2 --agent noisy-walkthrough --twm oracle --workers 2 --run-id ${P}_pilot_paired | tail -1
 test -s runs/${P}_pilot_paired/side_by_side.md
 
 echo "== Angle 1"
@@ -35,7 +35,7 @@ uv run python scripts/analyze_angle2.py --search-runs ${P}_a1 ${P}_a2_search --f
 echo "== Angle 3 (random proposals stand in for the meta-agent)"
 for arm in real sim random; do
   uv run python scripts/run_angle3.py --arm $arm --search-seed 1 --split dev --limit-seeds 3 --generations 2 \
-    --meta random "${SMOKE[@]}" --run-id ${P}_a3_${arm} | tail -1
+    --meta random --reuse-initial-from ${P}_a1 "${SMOKE[@]}" --run-id ${P}_a3_${arm} | tail -1
 done
 uv run python scripts/plot_figure3.py --runs ${P}_a3_sim ${P}_a3_real ${P}_a3_random --out $FIG/figure3 | tail -2
 
@@ -47,9 +47,9 @@ uv run python scripts/analyze_heldout.py --run-id ${P}_heldout --B 200 | tail -5
 
 echo "== Angle 4"
 uv run python scripts/run_angle4.py replay --runs ${P}_a1 --designs d01 d03 --max-episodes-per-design 2 \
-  --twm oracle --out ${P}_a4_replay | tail -2
+  --twm oracle --workers 4 --out ${P}_a4_replay | tail -2
 uv run python scripts/run_angle4.py behaviour --group hand=${P}_a1 --group search=${P}_a3_sim --out $FIG/angle4_behaviour
 uv run python scripts/run_angle4.py targeted --run ${P}_a3_sim --real-run ${P}_a3_sim_hidden --twm oracle \
-  --out ${P}_a4_targeted | tail -1
+  --workers 4 --out ${P}_a4_targeted | tail -1
 
 echo "SMOKE TEST PASSED (outputs in runs/${P}_*; remove with: bash scripts/smoke_test.sh clean)"

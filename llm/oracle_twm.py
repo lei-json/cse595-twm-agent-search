@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from env.common import GAMES_DIR
+from env.common import GAMES_DIR, TEXTWORLD_LOCK
 from llm.client import ChatResult
 
 
@@ -39,18 +39,19 @@ class OracleTWM:
 
         from env.games import game_path
 
-        game_seed = self._seed_for(messages[0]["content"])
         actions = [m["content"] for m in messages[1:] if m["role"] == "user"]
-        eid = textworld.gym.register_game(str(game_path(self.games_dir, game_seed)),
-                                          request_infos=textworld.EnvInfos(won=True), max_episode_steps=10_000,
-                                          asynchronous=False)
-        env = textworld.gym.make(eid)
-        try:
-            env.reset()
-            for a in actions:
-                raw, _, _, info = env.step(a)
-        finally:
-            env.close()
+        with TEXTWORLD_LOCK:  # also guards the shared system-message -> seed cache
+            game_seed = self._seed_for(messages[0]["content"])
+            eid = textworld.gym.register_game(str(game_path(self.games_dir, game_seed)),
+                                              request_infos=textworld.EnvInfos(won=True), max_episode_steps=10_000,
+                                              asynchronous=False)
+            env = textworld.gym.make(eid)
+            try:
+                env.reset()
+                for a in actions:
+                    raw, _, _, info = env.step(a)
+            finally:
+                env.close()
+            self.stats["calls"] += 1
         text = raw + (" [SUCCESS]" if info.get("won") else "")
-        self.stats["calls"] += 1
         return ChatResult(text, 0, 0, 0.0)

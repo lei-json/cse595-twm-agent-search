@@ -23,7 +23,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from env.common import GAMES_DIR, QUIT_OBSERVATION, classify_end, is_quit_action, load_constants
+from env.common import GAMES_DIR, QUIT_OBSERVATION, TEXTWORLD_LOCK, classify_end, is_quit_action, load_constants
 from env.games import game_path
 from env.real_env import clean_initial_observation, clean_observation
 
@@ -51,11 +51,12 @@ def initial_context(games_dir: Path, seed: int) -> tuple[str, str, list[str]]:
     if not path.exists():
         raise FileNotFoundError(f"{path} not found; run scripts/generate_games.py --seeds {seed}")
     infos = textworld.EnvInfos(objective=True, admissible_commands=True)
-    env = textworld.gym.make(textworld.gym.register_game(str(path), request_infos=infos, asynchronous=False))
-    try:
-        raw, info = env.reset()
-    finally:
-        env.close()
+    with TEXTWORLD_LOCK:
+        env = textworld.gym.make(textworld.gym.register_game(str(path), request_infos=infos, asynchronous=False))
+        try:
+            raw, info = env.reset()
+        finally:
+            env.close()
     return raw, (info.get("objective") or "").strip(), list(info["admissible_commands"])
 
 

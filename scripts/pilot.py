@@ -38,7 +38,7 @@ def passthrough(args) -> list[str]:
         v = getattr(args, flag, None)
         if v:
             out += [f"--{flag.replace('_', '-')}", v]
-    return out
+    return out + ["--workers", str(args.workers)]
 
 
 def cmd_backbones(args) -> None:
@@ -48,9 +48,12 @@ def cmd_backbones(args) -> None:
         run_eval(["--angle", "pilot", "--designs", BASELINE, "--split", "dev", "--engines", "real",
                   "--limit-seeds", str(args.seeds), "--agent-model", model, "--run-id", run_id, *passthrough(args)])
         eps = pd.read_csv(RUNS_DIR / run_id / "outcomes.csv")
-        hours = eps["wall_clock_s"].sum() / 3600
+        manifest = json.loads((RUNS_DIR / run_id / "manifest.json").read_text())
         rows.append({"model": model, "n_games": len(eps), "success_rate": eps["won"].mean(),
-                     "games_per_hour": len(eps) / hours if hours else float("nan"),
+                     # throughput of this session at --workers (games/h); s_per_game is one game's latency
+                     "games_per_hour": manifest.get("session_games_per_hour") or float("nan"),
+                     "workers": args.workers,
+                     "s_per_game": eps["wall_clock_s"].mean(),
                      "mean_steps": eps["steps_used"].mean(),
                      "agent_calls_per_game": eps["agent_calls"].mean(),
                      "in_band": BAND[0] <= eps["won"].mean() <= BAND[1]})
@@ -103,6 +106,7 @@ def main() -> None:
         p.add_argument("--twm", default=None, help="twm | oracle (paired only)")
         p.add_argument("--twm-model", default=None)
         p.add_argument("--twm-base-url", default=None)
+        p.add_argument("--workers", type=int, default=1, help="games at the same time (games_per_hour scales with it)")
     b = sub.choices["backbones"]
     b.add_argument("--models", nargs="+", required=True)
     b.add_argument("--seeds", type=int, default=20)

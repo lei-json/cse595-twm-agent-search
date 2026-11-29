@@ -19,6 +19,7 @@ import argparse
 import json
 import random
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -80,15 +81,20 @@ def cmd_replay(args) -> None:
     logger = RunLogger(RUNS_DIR / args.out)
     logger.start({"run_id": args.out, "angle": 4, "analysis": "teacher_forced_replay", "source_runs": args.runs,
                   "designs": designs, "twm_model": getattr(llm, "model", args.twm), "drift_step": args.drift_step})
-    rows, entity_cache = [], {}
-    for i, t in enumerate(picked, 1):
-        if t["seed"] not in entity_cache:
-            entity_cache[t["seed"]] = entity_names(game_path(args.games_dir, t["seed"]))
-        for rec in teacher_forced(llm, args.games_dir, t["seed"], t["actions"]):
+    entity_cache = {seed: entity_names(game_path(args.games_dir, seed)) for seed in {t["seed"] for t in picked}}
+
+    def replay_one(t: dict) -> list[dict]:
+        recs = teacher_forced(llm, args.games_dir, t["seed"], t["actions"])
+        for rec in recs:
             rec.update(source_run=t["run"], design_id=t["design_id"], seed=t["seed"],
                        bins=label_step(rec, entity_cache[t["seed"]], args.drift_step))
-            rows.append(rec)
-        print(f"[{i}/{len(picked)}] {t['design_id']} seed={t['seed']}")
+        return recs
+
+    rows = []
+    with ThreadPoolExecutor(max(1, args.workers)) as ex:  # results come back in input order
+        for i, (t, recs) in enumerate(zip(picked, ex.map(replay_one, picked)), 1):
+            rows += recs
+            print(f"[{i}/{len(picked)}] {t['design_id']} seed={t['seed']}")
     path = logger.run_dir / "replay_steps.jsonl"
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
 
@@ -162,9 +168,10 @@ def cmd_targeted(args) -> None:
     out = RUNS_DIR / args.out
     out.mkdir(parents=True, exist_ok=True)
     confirmed = 0
-    with (out / "targeted_replay.jsonl").open("w") as f, (out / "confirmed_exploits.jsonl").open("w") as fc:
-        for t in cands:
-            res = targeted_replay(llm, args.games_dir, t["seed"], t["actions"], budget)
+    with (out / "targeted_replay.jsonl").open("w") as f, (out / "confirmed_exploits.jsonl").open("w") as fc, \
+            ThreadPoolExecutor(max(1, args.workers)) as ex:
+        results = ex.map(lambda t: targeted_replay(llm, args.games_dir, t["seed"], t["actions"], budget), cands)
+        for t, res in zip(cands, results):  # in input order
             rec = {"source_run": args.run, "design_id": t["design_id"], "seed": t["seed"], "actions": t["actions"], **res}
             f.write(json.dumps(rec) + "\n")
             if res["gap_reproduced"]:
@@ -184,6 +191,7 @@ def main() -> None:
         p.add_argument("--twm-model", default=None)
         p.add_argument("--twm-base-url", default=None)
         p.add_argument("--games-dir", type=Path, default=GAMES_DIR)
+        p.add_argument("--workers", type=int, default=1, help="trajectories replayed at the same time")
 
     p = sub.add_parser("replay")
     p.add_argument("--runs", nargs="+", required=True, help="runs holding REAL trajectories")
