@@ -510,6 +510,101 @@ machine's clock (UTC).
   and failed at argument parsing: nothing started, and the stray `~/angle3_.log` on the Mac was removed. The
   scripts are now copied over as files.
 
+### Angle 1 results (finished 09:02; `runs/angle1_search`, `figures/figure1.png`)
+12 designs × 15 search games (2000–2014) × both engines. Real success is 0.00–0.20 per design; simulated
+success is 0.20–0.80.
+
+| Metric | Value | 95% CI (paired bootstrap over seeds, B = 1000) |
+|---|---|---|
+| Kendall τ_b (sim vs real ranking) | **−0.41** | [−0.62, +0.18] |
+| Selection regret | +0.13 | [0.00, +0.37] |
+| Paired disagreement | **0.59** | [0.48, 0.71] |
+| Mean sim − real | **+0.45** | [+0.25, +0.64] |
+
+- The simulator over-estimates **every** design.
+- Real success is near the floor: d01 is 0.13 here vs 0.40 on the dev pilot. Real scores therefore barely
+  separate the designs, which makes τ_b noisy and keeps regret small. Mention this in the report.
+
+### For the project report: the reference paper, and how its model behaved for us
+**The proposal's two anchor papers:**
+- **Hu et al. 2025, ADAS (ICLR):** the problem, i.e. searching over agent designs, where each candidate must
+  be executed to be scored.
+- **Li et al. 2026, "From Word to World: Can Large Language Models be Implicit Text-based World Models?"
+  (ACL 2026, arXiv 2512.18832; code at github.com/X1AOX1A/Word2World):** the simulator we use, and the framing
+  that a world model's usefulness depends on behavioural coverage and environment complexity.
+- (The unrelated umair-nasir14/Word2World, arXiv 2405.06686, is a story-to-2D-level generator with no TextWorld
+  model.)
+
+**What Li et al. report for TextWorld:**
+- Table 1: next-state exact-match accuracy **70.60%** for the Qwen2.5-7B SFT model and 70.45% for
+  Llama-3.1-8B. For comparison, few-shot GPT-5 gets 44.27% and 3-shot Claude Sonnet 4.5 gets 49.12%.
+- Table 2: agents' success inside the world model is **~99.9%** on average, vs ~99.5% in the real engine.
+- Exact match is "a conservative lower bound" for TextWorld.
+- Training data: 2.5K training games, 200 test games, ~40K trajectories. The test data shows these are all
+  `tw-simple` games.
+
+**How the released checkpoints behaved in our tests:**
+
+| Test | Qwen2.5-7B (used) | Llama-3.1-8B |
+|---|---|---|
+| Their test data (`textworld_test_173`): exact-match accuracy | 62.3% (paper 70.6%) | **71.8%** (paper 70.45%) |
+| Their test data: win steps where `[SUCCESS]` is predicted (teacher-forced) | **32/171 = 19%** | 171/171 |
+| Our `tw-make custom` games: free-run wins | **0/44** | — |
+| Our `tw-make custom` games: teacher-forced wins | 11/20 | 0/38 |
+| `tw-simple`, oracle walkthrough: free-run wins | 10/10 | 10/10 |
+| `tw-simple`, oracle walkthrough: teacher-forced wins | **0/10** | 10/10 |
+| The study (Angle 1: `tw-simple`, brief goal, Gemma) | sim 0.20–0.80 vs real 0.00–0.20, mean gap **+0.45** | — |
+
+**These numbers measure different things. In particular, 19% is not a paper number.**
+- **70.6%** (paper): the share of individual steps whose predicted text exactly matches the real game's text.
+- **~99.9%** (paper): agents' win rate when playing entirely inside the simulator.
+- **19%** (our extra test; the paper doesn't report it): on the paper's own test data, of the steps where the
+  real game was won, how often the simulator said "win". It missed the other 81%.
+- **20–80%** (our study): per design, the share of games the simulator calls won. The real engine gives 0–20%.
+
+**Why the simulator both misses wins and invents them: teacher-forced vs free-running.**
+- **19% is teacher-forced.** The simulator sees the real game's text for every earlier step and predicts only
+  the next one. Fed real text, this Qwen checkpoint rarely emits the win marker (also 0/10 on `tw-simple`).
+- **The study is free-running.** The simulator sees only its own earlier answers, which is how the paper's
+  Table 2 and our TWMEnv use it. Here it declares wins readily: 10/10 on walkthroughs, and far above the real
+  rate for our agents. Its imagined game becomes easier than the real one.
+- **The paper's ~99.9% is consistent with this.** Their agents won almost always in both engines, so a
+  generous simulator showed no gap. Our agents win only 0–20% in the real engine, so the generosity shows up
+  as a large optimistic gap.
+- **Conclusion: the released Qwen checkpoint is miscalibrated in both directions.** It under-calls wins on
+  real history and over-calls them on its own history. Since the study uses it free-running, our simulated
+  scores are optimistic. The released Llama checkpoint reproduces the paper; the released Qwen one doesn't.
+- **Mismatch types (exact match).** Most mismatches are harmless rewordings of TextWorld's random flavour
+  text, e.g. "You find yourself in a living room" vs "Well I'll be, you are in the place we're calling the
+  living room". Some are real errors, e.g. "That's not a verb I recognise" for the winning move
+  "put milk on stove".
+
+### For the project report: which of the three error sources dominates (interim, after Angle 1)
+The proposal names three sources:
+- **(i) evaluation error:** wrong transitions or success labels;
+- **(ii) selection bias**, the optimizer's curse: the max of noisy scores is optimistic;
+- **(iii) adaptive distribution shift:** search moves to behaviour the simulator wasn't validated on.
+
+**Interim view: (i) evaluation error dominates.**
+- **Angle 1 has no selection and no search.** Its gaps are evaluation error plus zero-mean sampling noise.
+- **Yet the mean gap is +0.45** (CI [+0.25, +0.64]), and it is positive for all 12 designs. Only a biased
+  simulator can produce a gap that large and that one-sided.
+- **Selection bias can't explain it.** (ii) inflates only the selected maximum; it can't raise the average of
+  all designs or invert the ranking.
+- **τ_b and disagreement point the same way.** τ_b = −0.41 and 59% paired disagreement mean the simulator
+  misjudges individual games, which is not a selection effect.
+- **The two earlier failures were also evaluation error, caused by distribution shift in the environment**
+  rather than in agent behaviour:
+  - the simulator never reported a win on `custom` games;
+  - the brief goal is a milder prompt shift, since all training prompts carried the detailed goal.
+- **Still to confirm:**
+  - Angle 2 measures (ii) directly as A−B (luck) next to (i) as B−C (simulator error). Expectation: B−C ≫ A−B.
+  - Angle 3's Figure 3 shows whether the sim-vs-hidden-real gap *grows* over generations, which is (iii).
+  - Angle 4's error bins will show which kind of evaluation error dominates: false success labels or lenient
+    transitions (the simulator accepting actions the real engine rejects).
+- **Caveat:** real success near the floor (0–0.20) compresses the real scores. τ_b is then noisy, and regret
+  (0.13) may understate the cost of selecting by simulated score.
+
 ## Still to do
 See the Status section in `CLAUDE.md`. In short:
 - finish phases A–C on the GPU (running), copy `results_<date>.tgz` to the Mac, destroy the instance;
