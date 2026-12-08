@@ -1,0 +1,8 @@
+downloading https://huggingface.co/datasets/X1AOX1A/LLMasWorldModels/resolve/main/llama_factory/textworld_test_173.json
+{
+  "model": "X1AOX1A/WorldModel-Textworld-Qwen2.5-7B",
+  "n_predictions": 1993,
+  "average_accuracy": 0.6231811339688911
+}
+wrote /root/cse595/runs/twm_validation/single_step_metrics.json
+TWM_EXIT=0

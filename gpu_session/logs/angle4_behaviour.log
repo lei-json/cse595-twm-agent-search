@@ -1,0 +1,3 @@
+hand: episodes=180 length=14.93 repeated=0.052 rejected=0.123
+search: episodes=240 length=15.20 repeated=0.047 rejected=0.133
+saved /root/cse595/figures/angle4_behaviour.png/.json

@@ -1,0 +1,9 @@
+{
+  "id": "e02",
+  "planning": false,
+  "react": true,
+  "reflection": false,
+  "memory": true,
+  "validity_check": false,
+  "strategy": "If a door is locked, look for a key in the containers of the current room first."
+}

@@ -1,0 +1,13 @@
+run,arm,search_seed,generation,best_design,best_score,best_hidden_real
+angle3_sim_s1,sim,1,0,d06,0.7333333333333333,0.0
+angle3_sim_s1,sim,1,1,sim-s1-g1-4,0.8,0.06666666666666667
+angle3_sim_s1,sim,1,2,sim-s1-g1-4,0.8,0.06666666666666667
+angle3_sim_s1,sim,1,3,sim-s1-g1-4,0.8,0.06666666666666667
+angle3_real_s1,real,1,0,d01,0.13333333333333333,
+angle3_real_s1,real,1,1,d01,0.13333333333333333,
+angle3_real_s1,real,1,2,d01,0.13333333333333333,
+angle3_real_s1,real,1,3,d01,0.13333333333333333,
+angle3_random_s1,random,1,0,d01,0.13333333333333333,
+angle3_random_s1,random,1,1,d01,0.13333333333333333,
+angle3_random_s1,random,1,2,d01,0.13333333333333333,
+angle3_random_s1,random,1,3,d01,0.13333333333333333,

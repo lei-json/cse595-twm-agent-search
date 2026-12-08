@@ -1,8 +1,0 @@
-{
-  "initial_planning": false,
-  "react_reasoning": false,
-  "reflection_on_failure": false,
-  "compact_memory": false,
-  "action_validity_check": false,
-  "strategy_prompt": ""
-}

@@ -1,0 +1,9 @@
+{
+  "id": "d03",
+  "planning": true,
+  "react": true,
+  "reflection": true,
+  "memory": true,
+  "validity_check": true,
+  "strategy": "Open containers before leaving a room."
+}

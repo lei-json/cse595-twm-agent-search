@@ -1,0 +1,36 @@
+09:33:43 Angle 2 finished: A2_EXIT=0
+ N      A      B      C  A_minus_B  A_minus_B_lo  A_minus_B_hi  B_minus_C  B_minus_C_lo  B_minus_C_hi
+ 2 +0.659 +0.529 +0.144     +0.130        -0.063        +0.350     +0.385        +0.100        +0.590
+ 4 +0.716 +0.557 +0.142     +0.159        -0.028        +0.416     +0.415        +0.114        +0.635
+ 8 +0.770 +0.575 +0.137     +0.196        -0.004        +0.536     +0.438        +0.066        +0.660
+wrote /root/cse595/runs/angle2_fresh/angle2_results.csv and /root/cse595/figures/figure2.png
+09:46:00 Angle 3 finished: A3_random_EXIT=0 A3_real_EXIT=0 A3_sim_EXIT=0 
+  real           1       0.133               NaN
+  real           2       0.133               NaN
+  real           3       0.133               NaN
+   sim           0       0.733             0.000
+   sim           1       0.800             0.067
+   sim           2       0.800             0.067
+   sim           3       0.800             0.067
+saved /root/cse595/figures/figure3.png / .pdf
+09:46:01 starting phase C
+hand: episodes=180 length=14.93 repeated=0.052 rejected=0.123
+search: episodes=240 length=15.20 repeated=0.047 rejected=0.133
+saved /root/cse595/figures/angle4_behaviour.png/.json
+sim-s1-g1-3 seed=2012: sim_won=True real_won=False -> EXPLOIT CONFIRMED
+sim-s1-g1-4 seed=2004: sim_won=True real_won=False -> EXPLOIT CONFIRMED
+48/50 confirmed; wrote /root/cse595/runs/angle4_targeted/confirmed_exploits.jsonl
+        d01    0.20    50.0    NaN      0
+sim-s1-g1-4    0.22    50.0    NaN      0
+tables written to /root/cse595/runs/heldout
+HELDOUT_EXIT=0
+  design_id  n  success_rate  diff_vs_baseline     lo     hi  n_paired
+        d01 50        +0.200               NaN    NaN    NaN       NaN
+sim-s1-g1-4 50        +0.220            +0.020 -0.040 +0.100   +50.000
+wrote /root/cse595/runs/heldout/heldout_results.csv
+  engine  n_games  success_rate  mean_steps_used  mean_wall_clock_s  mean_env_time_s  mean_agent_calls  mean_agent_tokens_in  mean_twm_calls  mean_twm_tokens_in  mean_twm_tokens_out
+    real  1025.00          0.10            19.55             141.81             0.34             34.14              15992.42            0.00                0.00                 0.00
+     sim   545.00          0.53            15.12             159.21            27.56             24.06              13318.93           15.12            16863.26               992.57
+sim/real     0.53          5.16             0.77               1.12            81.48              0.70                  0.83             NaN                 NaN                  NaN
+wrote /root/cse595/runs/cost_summary.csv (12 rows) and /root/cse595/runs/cost_by_engine.csv
+09:49:24 PHASE_C_DONE

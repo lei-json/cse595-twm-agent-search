@@ -1,0 +1,15 @@
+{
+  "_comment": "Fixed strategy-prompt list: Angle-2 extra designs and the Angle-3 random arm sample from it.",
+  "strategies": [
+    "",
+    "Open containers before leaving a room.",
+    "Examine the room and re-read the goal before acting; never repeat a failed command.",
+    "Follow the goal's instructions in the exact order they are given.",
+    "Before moving, take every object the goal mentions that you can see.",
+    "If a door is locked, look for a key in the containers of the current room first.",
+    "Use the exact object names from the latest observation in every command.",
+    "When stuck, run 'look' and 'inventory', then try the next step of the goal.",
+    "Prefer short commands; one verb and one object per command.",
+    "Track which rooms you have visited and do not walk back without a reason."
+  ]
+}

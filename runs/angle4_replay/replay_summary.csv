@@ -1,0 +1,4 @@
+design_id,n_steps,step_accuracy,won_label_accuracy,wrong_success_label,object_inventory_error,invalid_action_handling,long_horizon_drift,other_text_mismatch
+d05,292,0.15753424657534246,0.9554794520547946,13,176,46,0,64
+d06,300,0.09333333333333334,0.9266666666666666,22,186,45,0,82
+d07,297,0.1717171717171717,0.9259259259259259,22,172,45,0,66

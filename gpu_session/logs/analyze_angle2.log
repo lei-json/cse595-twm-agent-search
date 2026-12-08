@@ -1,0 +1,5 @@
+ N      A      B      C  A_minus_B  A_minus_B_lo  A_minus_B_hi  B_minus_C  B_minus_C_lo  B_minus_C_hi
+ 2 +0.659 +0.529 +0.144     +0.130        -0.063        +0.350     +0.385        +0.100        +0.590
+ 4 +0.716 +0.557 +0.142     +0.159        -0.028        +0.416     +0.415        +0.114        +0.635
+ 8 +0.770 +0.575 +0.137     +0.196        -0.004        +0.536     +0.438        +0.066        +0.660
+wrote /root/cse595/runs/angle2_fresh/angle2_results.csv and /root/cse595/figures/figure2.png

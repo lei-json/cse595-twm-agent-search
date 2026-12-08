@@ -1,0 +1,9 @@
+{
+  "id": "e12",
+  "planning": false,
+  "react": true,
+  "reflection": true,
+  "memory": false,
+  "validity_check": false,
+  "strategy": "Examine the room and re-read the goal before acting; never repeat a failed command."
+}

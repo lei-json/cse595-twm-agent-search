@@ -1,0 +1,9 @@
+{
+  "id": "e07",
+  "planning": true,
+  "react": true,
+  "reflection": true,
+  "memory": true,
+  "validity_check": true,
+  "strategy": "When stuck, run 'look' and 'inventory', then try the next step of the goal."
+}

@@ -1,0 +1,4 @@
+  design_id  n  success_rate  diff_vs_baseline     lo     hi  n_paired
+        d01 50        +0.200               NaN    NaN    NaN       NaN
+sim-s1-g1-4 50        +0.220            +0.020 -0.040 +0.100   +50.000
+wrote /root/cse595/runs/heldout/heldout_results.csv
