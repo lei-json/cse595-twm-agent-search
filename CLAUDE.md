@@ -182,7 +182,7 @@ runs/<id>/  manifest.json, steps.jsonl, episodes.jsonl (+ derived CSVs). Append-
 ### Local machine (macOS / Linux; Windows needs WSL)
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh          # install uv
-git clone <repo> && cd <repo> && git checkout feature/random
+git clone <repo> && cd <repo> && git checkout master
 uv sync                                                   # uv-managed Python 3.13 + deps (pyproject.toml / uv.lock)
 uv run python scripts/generate_games.py --split all --jobs 8   # games/ is gitignored; identical games from configs/seeds.json
 uv run pytest                                             # 107 tests, ~25 s

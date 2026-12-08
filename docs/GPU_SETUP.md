@@ -75,7 +75,7 @@ Do everything inside `tmux` (`tmux new -s main`). The runs take hours, and an SS
 
 ```bash
 git clone https://github.com/srisatyavinay/my-nlp-version.git cse595 && cd cse595
-git checkout feature/random
+git checkout master
 uv sync                       # uv downloads its own Python 3.13 plus TextWorld, openai, scipy, ...
 uv run pytest -q              # ~100 tests should pass
 bash scripts/smoke_test.sh && bash scripts/smoke_test.sh clean   # every pipeline offline, ~7 min
