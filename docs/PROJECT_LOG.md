@@ -888,3 +888,28 @@ and its quantization.
 - Continue the pipeline when the user says so: Stage 3 (simulated 5-reviewer review) → revision → re-review
   → final integrity check → final PDF.
 - Make the origin repository public, or give the graders access.
+
+## 2026-12-10: Report Stage 3 (simulated peer review), Phase 0
+
+**Progress**
+- Started pipeline Stage 3 (`academic-paper-reviewer`, full mode) on `paper/main.tex`.
+- Phase 0 is done. I read the whole source, all four figures (rendered from their PDFs) and the compiled PDF's
+  page layout. The main text ends on page 10 of 13.
+
+**Implementation**
+- `paper/review/stage3_field_analysis.md` holds:
+  - the field analysis and the Coverage table (every part read);
+  - 4 reviewer configuration cards:
+    1. Journal-Fit: CSE 595 rubric;
+    2. statistics and resampling;
+    3. LLM agents and text world models;
+    4. simulation optimization and sim-to-real;
+  - Stakeholder Coverage: card #4, item 4.
+
+**Decisions**
+- Target = the CSE 595 final report (ACL format, ≤11 pages) with the instructor's 9 required sections as the
+  only stated criteria. There is no criteria binding manifest, so criteria binding is `criteria_binding_unavailable`.
+
+**Next steps**
+- Waiting for the user to accept the cards (the skill's rule). Then: Phase 1 (5 reviewers) → Phase 2
+  (editorial decision and revision roadmap) → the review-decision checkpoint.

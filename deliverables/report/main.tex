@@ -1,0 +1,467 @@
+% CSE 595 Final Project Report -- ACL final (camera-ready) format.
+% Build:  cd deliverables/report && pdflatex main && bibtex main && pdflatex main && pdflatex main
+% Every quantitative claim derives from deliverables/analysis/results.json, runs/, or gpu_session/.
+\documentclass[11pt,a4paper]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=*}
+
+\definecolor{realc}{HTML}{257DE0}
+\definecolor{simc}{HTML}{F47230}
+\definecolor{thirdc}{HTML}{00B894}
+\definecolor{inkc}{HTML}{191919}
+\newcommand{\REAL}{\textsc{real}}
+\newcommand{\SIM}{\textsc{sim}}
+\newcommand{\Ssim}{S_{\mathrm{sim}}}
+\newcommand{\Sreal}{S_{\mathrm{real}}}
+\newcommand{\gap}[1]{\textbf{#1}}
+\newcommand{\cmd}[1]{\texttt{\small #1}}
+\newcommand{\fpath}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\des}[1]{\texttt{\small #1}}
+
+\title{Can Text World Models Reliably Guide Automated Agent Design?\texorpdfstring{\\}{ }A Controlled Study in TextWorld}
+
+\author{Member A \qquad Member B \qquad Member C \qquad Member D \\
+  University of Michigan, Ann Arbor, MI, USA \\
+  CSE 595 Team \texttt{TEAM-ID} \\
+  \texttt{\{memberA,memberB,memberC,memberD\}@umich.edu}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Automated agent search must run every candidate to score it, so evaluation dominates search cost. Fine-tuned text world models (TWMs) predict next observations and episode wins, so they could score candidates in simulation instead. We test whether simulated scores stay trustworthy when search selects on them. Over 1,720 primary TextWorld episodes, we pair 12 typed \cmd{Gemma-4-12B} designs and three search arms across the real engine and two frozen Word2World simulators (\cmd{Qwen-7B} and \cmd{Llama-8B}). \cmd{Qwen-7B} overrates all 12 base designs by $+0.45$, inverts their 30-game ranking ($\tau_b=-0.55$), and reaches only 11.2\% win precision ($\phi=-0.06$). In best-of-$N$ selection, simulator error ($+0.38$ to $+0.44$) is two to three times larger than selection luck. Simulator-guided search climbs to 0.80 in simulation, wins 0.07 in the real engine, and adds $+0.02$ ($[-0.04, +0.10]$) over ReAct on 50 held-out games. Because TWMs never see hidden game state, they invent nearby food at step~1 and award wins on plausible final commands.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+Suppose you test two TextWorld agents on the same 15 quests. A frozen \cmd{Qwen-7B} text world model scores ReAct plus memory (\des{d06}) at 73\% and plain ReAct (\des{d01}) at 67\%. In the real engine, \des{d06} wins 0 of those 15 games while \des{d01} wins 2. Any optimizer that trusts the simulator keeps the weaker agent.
+
+\begin{figure*}[t]
+\centering
+\input{overview.tex}
+\caption{Study design. Every $(d,g)$ pair plays the same game in the real TextWorld engine and in the frozen TWM, separating evaluation error, selection bias, and search-induced shift across four angles.}
+\label{fig:overview}
+\end{figure*}
+
+Automated Design of Agentic Systems (ADAS) searches over prompts, reasoning steps, memory, and control loops \citep{hu2025adas,zhang2025aflow,shang2025agentsquare}. Every candidate must run in the environment to get a score, so rollouts slow down search whenever real execution is expensive or unsafe. Fine-tuned text world models (TWMs) predict the next screen and episode completion from interaction history \citep{li2026word2world}. An optimizer could search inside a TWM and run only top candidates in the real engine.
+
+High next-step accuracy on static logs does not ensure valid selection under search. Three error sources mix together:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Evaluation error.} The TWM predicts transitions or win labels wrongly.
+  \item \textbf{Selection bias.} Under the optimizer's curse \citep{smith2006optimizer}, the top score among noisy candidates is biased upward.
+  \item \textbf{Adaptive distribution shift.} Search moves into behaviors where the simulator fails \citep{gao2023scaling,manheim2018goodhart}.
+\end{enumerate}
+
+This study asks how reliable a TWM evaluator stays when search repeatedly selects and proposes designs (Figure~\ref{fig:overview}). Across 1,720 primary episodes, 30 pilot episodes, 45 teacher-forced replays, and 50 targeted exploit replays, we examine four questions:
+\begin{itemize}
+  \item \textbf{RQ1 (fixed-pool ranking).} Does a TWM preserve real rankings and episode outcomes across 12 fixed designs and two checkpoints?
+  \item \textbf{RQ2 (best-of-$N$).} How much optimism comes from finite-sample luck versus persistent simulator error?
+  \item \textbf{RQ3 (adaptive search).} Does simulator-guided archive search beat real-scored and random search on held-out games?
+  \item \textbf{RQ4 (failure causes and shift).} Which state or termination errors drive the gap, and does search shift agent behavior?
+\end{itemize}
+
+Evaluation error dominates from step~1 because observation-only TWMs miss hidden container contents and lock state. We release our paired evaluation code, logs, and diagnostic checks for TWM-guided search.
+
+%======================================================================
+\section{Related work}
+%======================================================================
+\paragraph{Automated agent design.}
+ADAS keeps an archive of coded agents refined by a meta-agent \citep{hu2025adas}. AFlow searches workflows with Monte Carlo tree search \citep{zhang2025aflow}. AgentSquare recombines planning, reasoning, tool-use, and memory modules \citep{shang2025agentsquare}. All three score candidates directly in real environments. We adapt AgentSquare's typed module space atop ReAct \citep{yao2023react} and Reflexion lessons \citep{shinn2023reflexion} inside an ADAS archive loop. We then replace real execution with a frozen TWM to measure ranking fidelity.
+
+\paragraph{LLMs as world simulators.}
+\citet{li2026word2world} fine-tune LLMs as implicit TWMs across five domains including TextWorld \citep{cote2018textworld}. They find that simulator utility depends on behavioral coverage and domain complexity. Earlier prompted models such as GPT-4 struggled to track deterministic text-game state \citep{wang2024simulators}. World models also support inference-time planning in RAP \citep{hao2023rap} and WebDreamer \citep{gu2025webdreamer}, where papers evaluate downstream win rates rather than architecture-ranking fidelity. In model-based RL, learned dynamics models \citep{ha2018worldmodels,hafner2020dreamer} invite policy exploitation, so practitioners add model ensembles and short rollouts \citep{kurutach2018metrpo,janner2019mbpo}.
+
+\paragraph{Proxy optimization and evaluator bias.}
+\citet{smith2006optimizer} formalize the optimizer's curse. They show that the best of several noisy estimates is systematically disappointing. Reward-model overoptimization \citep{gao2023scaling}, reward gaming \citep{skalse2022reward}, Goodhart's law \citep{manheim2018goodhart}, and LLM-as-a-judge biases \citep{zheng2023judging} document similar proxy divergence. Our paired setup extends this line from next-step accuracy and scalar rewards to architecture selection with ground-truth outcomes for every simulated rollout.
+
+%======================================================================
+\section{Approaches}
+%======================================================================
+\subsection{Environment and simulators}
+Let $d$ be an agent configuration and $g$ be a TextWorld seed. Running $d$ on $g$ in engine $e \in \{\REAL, \SIM\}$ gives binary outcome $W_e(d,g) \in \{0,1\}$, where only the engine's explicit win flag counts as success. A design's score on split $G$ is $S_e(d) = \frac{1}{|G|} \sum_{g \in G} W_e(d,g)$.
+
+All experiments use TextWorld 1.7.0 \citep{cote2018textworld} with a 20-step budget and four frozen seed splits: \cmd{dev} (1000--1019), \cmd{search} (2000--2029), \cmd{fresh} (3000--3029), and \cmd{test} (4000--4099).
+
+Pilot tests on random five-room \cmd{tw-make custom} quests gave 0 wins in 44 \cmd{Qwen-7B} simulations versus 47 of 58 wins in the real engine. Word2World's 173 released TextWorld test dialogues all belong to TextWorld's built-in \cmd{tw-simple} family. Every \cmd{tw-simple} game shares one five-room map where the player unlocks a bedroom door with a container key and puts a target food item on the kitchen stove. We switched our benchmark to \cmd{tw-make tw-simple {-}{-}rewards balanced {-}{-}goal brief}. Under \cmd{{-}{-}goal detailed}, which lists every step as in Word2World's training set, \des{d01} won 20/20 in both engines. Brief goals omit instructions and calibrated \des{d01} to 7/20 wins in the real engine and 13/20 in the simulator on \cmd{dev}.
+
+Our primary TWM is Word2World's \cmd{WorldModel-\allowbreak Textworld-\allowbreak Qwen2.5-7B} \citep{li2026word2world,qwen2025qwen25}, abbreviated \cmd{Qwen-7B}. We also test \cmd{WorldModel-\allowbreak Textworld-\allowbreak Llama3.1-8B} \citep{grattafiori2024llama3}, abbreviated \cmd{Llama-8B}, for robustness. Both run frozen in \cmd{bfloat16} via vLLM \citep{kwon2023vllm} under Word2World's exact protocol. The system prompt holds the raw opening TextWorld banner, goal, status bar, and sorted \cmd{AVAILABLE ACTIONS} from the real game file. Agents never see this list. Each turn passes the agent's action as the user message. The TWM decodes greedily at temperature 0, top-$p$ 1, and max 512 tokens, and appends \cmd{[SUCCESS]} on wins. The protocol has no loss marker. Full history is re-sent at every step with \cmd{[SUCCESS]} stripped from prior assistant turns, so the TWM runs free from step~1 on its own text. An oracle stand-in returning real-engine text in this format matched real outcomes on 48/48 paired episodes.
+
+\subsection{Modular agent space}
+Every design shares one backbone, \fpath{google/gemma-4-12B-it} (\cmd{Gemma-4-12B}), in \cmd{bfloat16} at temperature~0. We cap output at 512 tokens, keep an 8-step history window, and disable thinking mode. We chose Gemma to avoid Qwen overlap with \cmd{Qwen-7B}. On the 20 \cmd{dev} games, ReAct baseline \des{d01} won 0.40 in the real engine, inside our 40--70\% pilot band. On \cmd{custom} quests it had hit 0.90. Agents see only cleaned observations and the goal under one action grammar, never \fpath{admissible_commands}.
+
+Each configuration toggles five binary switches and a strategy prompt up to 300 characters:
+\begin{itemize}
+  \item \textbf{Planning.} Writes one 6-step plan before step~1.
+  \item \textbf{ReAct.} Adds a \cmd{Thought} before each \cmd{Action}.
+  \item \textbf{Reflection.} Writes a one-sentence lesson after any rejected or no-op step and keeps the last 3 lessons.
+  \item \textbf{Memory.} Updates a room and inventory notepad after each step.
+  \item \textbf{Validity check.} Checks commands against a grammar regex and allows up to one rewrite call.
+\end{itemize}
+Table~\ref{tab:designs} lists the 12 hand-written base designs (\des{d01}--\des{d12}).
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+id & Plan & ReAct & Refl & Mem & Valid & strategy \\
+\midrule
+d01 & & \checkmark & & & & -- (ReAct baseline) \\
+d02 & & & & & & -- (bare backbone) \\
+d03 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & containers$^a$ \\
+d04 & \checkmark & \checkmark & & & & -- \\
+d05 & & \checkmark & \checkmark & & & -- \\
+d06 & & \checkmark & & \checkmark & & -- \\
+d07 & & \checkmark & & & \checkmark & -- \\
+d08 & & \checkmark & & & & containers$^a$ \\
+d09 & & \checkmark & \checkmark & \checkmark & & -- \\
+d10 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- \\
+d11 & \checkmark & & & & & -- \\
+d12 & \checkmark & \checkmark & & \checkmark & \checkmark & re-read goal$^b$ \\
+\bottomrule
+\end{tabular}}
+\caption{The 12 base agent designs in Angles 1 and 2. $^a$``Open containers before leaving a room.'' $^b$``Examine the room and re-read the goal before acting; never repeat a failed command.''}
+\label{tab:designs}
+\end{table}
+
+\subsection{Four-angle protocol and implementation}
+\begin{itemize}
+  \item \textbf{Angle 1 (fixed-pool ranking, RQ1).} All 12 designs play the first 15 \cmd{search} seeds (2000--2014) in both engines (360 episodes), plus 180 \cmd{Llama-8B} simulated episodes. We report Kendall's $\tau_b$ \citep{kendall1945ties}, expected selection regret $R = \max_d \Sreal(d) - \mathbb{E}_{d^* \in \arg\max_d \Ssim(d)}[\Sreal(d^*)]$, paired disagreement, mean gap $\overline{\Ssim - \Sreal}$, win precision, recall, and Matthews correlation $\phi$.
+  \item \textbf{Angle 2 (best-of-$N$, RQ2).} All 12 designs play the first 15 \cmd{fresh} seeds (3000--3014) in both engines (360 episodes). Across 1,000 draws of size $N \in \{2,4,8\}$, we pick $\hat{d} = \arg\max_{d \in \text{subset}} A(d)$ by simulated \cmd{search} score $A$, then measure fresh simulated score $B(\hat{d})$ and fresh real score $C(\hat{d})$. Here $A-B$ is selection luck and $B-C$ is out-of-sample simulator error.
+  \item \textbf{Angle 3 (adaptive search, RQ3).} Starting from \des{d01}, \des{d03}, \des{d06}, and \des{d09}, three arms run 3 generations of 4 designs on the 15 \cmd{search} seeds. In \cmd{sim} and \cmd{real}, \fpath{openai/gpt-oss-120b} \citep{openai2025gptoss} (temperature 0.7, up to 5 validation retries) proposes 4 novel JSON designs per generation from the scored archive. The \cmd{sim} arm exposes only \cmd{Qwen-7B} scores while logging unseen real outcomes (720 new episodes across all arms and evaluators). The \cmd{random} arm samples modules uniformly and draws strategies from a fixed list. Each arm's best design then plays 50 unseen \cmd{test} seeds (4000--4049) against \des{d01}.
+  \item \textbf{Angle 4 (failure diagnostics, RQ4).} We locate step-1 trajectory divergence across all 360 paired episodes in Angles 1 and 2, count container reveals, and run teacher-forced replay on all 45 real episodes from high-gap designs \des{d05}, \des{d06}, and \des{d07} (889 steps). We combine rule-based error bins with a manual audit of all 40 rows in \fpath{handcheck_sample.csv}. We also replay action sequences from 50 of 122 simulated-win, real-loss episodes in \fpath{angle3_sim_s1} through both engines, and compare action distributions between the 12 base designs and 12 \cmd{sim}-arm proposals.
+\end{itemize}
+
+Unless noted, 95\% confidence intervals use a paired bootstrap over game seeds \citep{efron1993bootstrap} with $B=1{,}000$ replicates. Angle~2 uses $B=200$ replicates and resamples search and fresh seeds independently. All experiments ran in 72 minutes on one A100-80GB GPU with up to 48 parallel games, gated by offline oracle tests and a live smoke test on real models. To fit one GPU session, we reduced five settings from our proposal: 15 games per design instead of 30, a 12-design Angle-2 pool ($N \le 8$) instead of 24, 1 search seed and 3 generations instead of 2--3 seeds and 5 generations, 50 test games instead of 100, and \cmd{tw-simple} instead of \cmd{custom}.
+
+%======================================================================
+\section{Evaluation}
+%======================================================================
+\subsection{Comparison with published Word2World baselines}
+\label{sec:validation}
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Validation benchmark check & Qwen-7B & Llama-8B \\
+\midrule
+Next-step EM, Word2World split (paper) & 62.3\% (70.6) & 71.8\% (70.45) \\
+\cmd{[SUCCESS]} recall on win steps (TF) & 32/171 & 171/171$^\dagger$ \\
+\cmd{custom} games, free-run wins & 0/44 & -- \\
+\cmd{custom} games, win steps (TF) & 11/20 & 0/38 \\
+\cmd{tw-simple} walkthrough, free-run & 10/10 & 10/10 \\
+\cmd{tw-simple} walkthrough (TF) & 0/10 & 10/10 \\
+\bottomrule
+\end{tabular}}
+\caption{Comparison against \citet{li2026word2world} benchmarks (parentheses show published averages). TF feeds real history. On \cmd{custom}, real agents won 47/58. $^\dagger$\cmd{Llama-8B} also emitted 17 false wins across 1,822 non-winning steps.}
+\label{tab:validation}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_validation.pdf}
+\caption{\cmd{Qwen-7B} next-step exact match across steps 1--12 on Word2World's 173-conversation split (mean 62.3\% across 1,993 steps).}
+\label{fig:validation}
+\end{figure}
+
+Table~\ref{tab:validation} and Figure~\ref{fig:validation} test both checkpoints against \citet{li2026word2world} on their 173-conversation TextWorld split (1,993 predictions) and on oracle walkthroughs. \cmd{Llama-8B} reproduces its published exact match (71.8\% versus 70.45\%), while \cmd{Qwen-7B} reaches 62.3\% (versus 70.6\%). Inspecting 40 dialogues shows most \cmd{Qwen-7B} misses are randomized room flavor paraphrases, as expected since the paper calls EM a lower bound. Step accuracy is 97.1\% at step~1, 98.8\% at step~2, 64.2\% at step~3, and 90.8\% at step~4. It then drops to 39--53\% across steps 5--9 where descriptions branch.
+
+Termination labels miscalibrate in opposite ways across settings. Under teacher forcing on real history, \cmd{Qwen-7B} emits \cmd{[SUCCESS]} on 32/171 test wins and 0/10 \cmd{tw-simple} walkthroughs. Yet when running free on its own text, it predicts 10/10 wins on those same walkthroughs. \cmd{Llama-8B} catches 171/171 test wins under teacher forcing, while firing 17 false wins across 1,822 non-winning steps (0.93\% per step). Neither model transfers to out-of-family \cmd{custom} quests. \citet{li2026word2world} reported about 99.9\% simulated agent success alongside 99.5\% real success. Near a 100\% ceiling, generous win labels create no visible gap.
+
+\subsection{Fixed-pool ranking and agreement (RQ1)}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_ranking.pdf}
+\caption{Simulated versus real win rates across 12 designs on 15 \cmd{search} seeds, with 95\% Wilson intervals for \cmd{Qwen-7B}.}
+\label{fig:ranking}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Qwen (15) & Llama (15) & Qwen (30) \\
+\midrule
+Kendall $\tau_b$ & $-0.41$ {\scriptsize[$-.62$, $.17$]} & $-0.35$ {\scriptsize[$-.69$, $.36$]} & $-0.55$ {\scriptsize[$-.62$, $-.02$]}\\
+Regret $R$ & $0.13$ {\scriptsize[$.00$, $.37$]} & $0.09$ {\scriptsize[$.00$, $.33$]} & $0.13$ {\scriptsize[$.07$, $.27$]}\\
+Disagree. & $0.59$ {\scriptsize[$.48$, $.71$]} & $0.72$ {\scriptsize[$.62$, $.81$]} & $0.54$\\
+Mean gap & $\mathbf{+0.45}$ {\scriptsize[$.25$, $.64$]} & $\mathbf{+0.61}$ {\scriptsize[$.44$, $.76$]} & $\mathbf{+0.39}$ {\scriptsize[$.24$, $.54$]}\\
+Precision & $0.07$ & $0.08$ & $0.11$ {\scriptsize[$.02$, $.25$]}\\
+\bottomrule
+\end{tabular}}
+\caption{Angle-1 ranking and agreement metrics with 95\% paired-bootstrap CIs ($B=1{,}000$; 30 pools \cmd{search} and \cmd{fresh}).}
+\label{tab:angle1}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_confusion.pdf}
+\caption{Paired episode outcomes across 30 games per design (remaining bars to 30 are dual losses; $TN=146/360$).}
+\label{fig:confusion}
+\end{figure}
+
+Figure~\ref{fig:ranking} and Table~\ref{tab:angle1} show that the simulator does not preserve real design rankings. On the 15 \cmd{search} games, real win rates span 0.00 to 0.20 (mean 0.111), whereas \cmd{Qwen-7B} scores span 0.20 to 0.80 (mean 0.561). Every design is inflated, with a mean gap of $+0.45$ ($[+0.25, +0.64]$). Rank correlation is negative ($\tau_b=-0.41$). \cmd{Qwen-7B} favors validity-checked \des{d07} (0.80 sim, 0.07 real) over the top real designs \des{d04} and \des{d10} (0.20 real; 0.53 and 0.60 sim), with regret $R=0.13$. Pooling all 30 disjoint \cmd{search} and \cmd{fresh} games sharpens the inversion to $\tau_b=-0.55$ ($p=0.021$, CI $[-0.62, -0.02]$). Here \des{d06} ranks first in simulation (0.733) and last in the real engine (0.067). Meanwhile, bare \des{d02} ties \des{d04} for first in the real engine (0.200) despite ranking eleventh in simulation (0.300). \cmd{Llama-8B} worsens calibration. Its mean optimism jumps to $+0.61$ ($[+0.44, +0.76]$) and disagreement to 0.72 ($\tau_b=-0.35$).
+
+Episode-level agreement is near chance (Figure~\ref{fig:confusion}). Across 360 pooled pairs, \cmd{Qwen-7B} predicts 188 wins, and only 21 are real wins (precision 11.2\%, recall 44.7\%, $\phi=-0.059$). Raw agreement is 46.4\%, below independent chance (48.4\%) and an ``always lose'' rule (86.9\%). Variance decomposition explains this gap. In the real engine, game seed drives 61.5\% of outcome variance versus 1.4\% from design choice. Real split-half rankings barely repeat ($\tau=0.09, p=0.73$), and the 30-game design SD (0.041) sits below 0.062 binomial noise. In simulation, design choice explains 7.7\% of variance (SD 0.145) and repeats across splits ($\tau=0.54, p=0.023$). The TWM imposes a consistent preference of its own that the real engine does not share.
+
+\subsection{Best-of-\texorpdfstring{$N$}{N} selection (RQ2)}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_bestofn.pdf}
+\caption{Angle-2 best-of-$N$ selection across 1,000 draws per $N$, separating selection luck ($A-B$) from simulator error ($B-C$).}
+\label{fig:bestofn}
+\end{figure}
+
+Picking the best simulated design over $N \in \{2,4,8\}$ candidates on \cmd{search} games lifts the selected score $A$ from 0.659 to 0.716 and 0.770 (Figure~\ref{fig:bestofn}). Rescoring those winners on unseen \cmd{fresh} games drops the simulated score $B$ to 0.529, 0.557, and 0.575. Finite-sample luck $A-B$ is $+0.130$, $+0.159$, and $+0.196$. This matches order-statistic theory for 8 i.i.d.\ binomial draws at $p=0.56$ over 15 games ($+0.178$), though every $A-B$ 95\% CI crosses zero ($[-0.004, +0.536]$ at $N=8$). The real \cmd{fresh} score $C$ stays flat near 0.14 (0.145, 0.142, 0.137). Persistent simulator error $B-C$ is $+0.385$, $+0.415$, and $+0.438$ (all CIs exclude zero, such as $[+0.066, +0.660]$ at $N=8$), two to three times larger than selection luck.
+
+\subsection{Adaptive search and held-out results (RQ3)}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_search.pdf}
+\caption{Angle-3 archive search across 3 generations of 4 proposals on 15 \cmd{search} seeds. (a)~Archive peak per generation (\cmd{real} and \cmd{random} offset by $\pm 0.012$). (b)~Simulated versus hidden real scores for all 16 \cmd{sim}-arm designs ($\tau_b=+0.13, p=0.55$).}
+\label{fig:search}
+\end{figure*}
+
+Figure~\ref{fig:search} compares the three ADAS search arms. Under \cmd{sim}, the archive peak climbs from 0.733 (\des{d06}) to 0.800 in generation~1 with \des{sim-s1-g1-4} (ReAct plus memory, without planning or validity checks). That winning design gets 0.067 (1/15) in hidden real evaluation, and tied peak \des{sim-s1-g3-2} gets 0.133. Because \cmd{Qwen-7B} favored memory, the meta-agent kept \cmd{memory} in 10 of 12 proposals (83.3\% versus 41.7\% in Angle~1). Across all 16 \cmd{sim}-arm designs, simulated and hidden real scores are uncorrelated ($\tau_b=+0.13, p=0.55$, mean gap $+0.463$).
+
+Neither \cmd{real} nor \cmd{random} beat \des{d01} (0.133), so both returned \des{d01}. Across the 12 new candidates per arm, 15-seed real win rates stayed low: 0.083 for \cmd{sim} hidden real, 0.050 for \cmd{real}, and 0.028 for \cmd{random}. With \des{d03} and \des{d01} tied at 0.133 in generation~0, the \cmd{real} meta-agent turned on all 5 modules in 5 of 12 proposals (mean 4.08 modules versus 3.08 in \cmd{sim} and 2.67 in \cmd{random}). Those five designs averaged 0.053. On the 50 \cmd{test} seeds (Table~\ref{tab:heldout}), \des{sim-s1-g1-4} wins 11/50 (0.22) versus 10/50 (0.20) for \des{d01}. They agree on 47/50 seeds (exact McNemar $p=1.00$, $\Delta=+0.02$, CI $[-0.04, +0.10]$), while \des{sim-s1-g1-4} nearly doubles agent LLM calls (36.8 versus 19.0).
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Design (\cmd{test}, $n=50$) & Real & $\Delta$ vs \des{d01} [95\% CI] & Agent calls & Tokens in \\
+\midrule
+\des{d01} (ReAct baseline) & 0.20 & -- & 19.0 & 11.7k \\
+\des{sim-s1-g1-4} (\cmd{sim} final) & 0.22 & $+0.02$ $[-0.04, +0.10]$ & 36.8 & 13.5k \\
+\cmd{real} or \cmd{random} ($=$\des{d01}) & 0.20 & 0 & 19.0 & 11.7k \\
+\bottomrule
+\end{tabular}}
+\caption{Held-out evaluation across 50 unseen \cmd{test} seeds (4000--4049) in the real TextWorld engine.}
+\label{tab:heldout}
+\end{table}
+
+\subsection{Error analysis and failure mechanisms (RQ4)}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_mechanism.pdf}
+\caption{Failure mechanisms over 360 paired games. (a)~Step-1 divergence breakdown. (b)~Real versus simulated design wins per seed ($\rho=-0.29, p=0.12$). (c)~Unadjusted marginal module effects across Angles 1--2 (descriptive, non-factorial pool).}
+\label{fig:mechanism}
+\end{figure*}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\columnwidth}>{\raggedright\arraybackslash}p{0.51\columnwidth}@{}}
+\toprule
+\textcolor{realc}{\textbf{Real engine}} (lost, 20 steps) & \textcolor{simc}{\textbf{Simulator}} (won, 8 steps)\\
+\midrule
+1 \cmd{open antique trunk} $\to$ \emph{revealing an old key} & 1 \cmd{open antique trunk} $\to$ \emph{revealing a note}\\
+3 \cmd{go east} $\to$ \emph{You have to open the wooden door first.} & 2 \cmd{open chest drawer} $\to$ \emph{revealing a half of a bag of chips}\\
+4--6 unlock and open door & 5 \cmd{go east} $\to$ \emph{-= Kitchen =-} (door already open)\\
+8 \cmd{open refrigerator} $\to$ \emph{revealing a milk and a lettuce} & 7 \cmd{open stove} $\to$ \emph{revealing a bell pepper}\\
+13--19 \cmd{examine chest drawer} $\times$7 (stuck) & 8 \cmd{put half of a bag of chips on stove} $\to$ \emph{*** The End *** You scored 2 out of a possible 3, in 9 turns.} \textbf{[SUCCESS]}\\
+\bottomrule
+\end{tabular}
+\caption{Paired trajectory excerpt for \des{d01} on \cmd{dev} seed 1000. Simulation invents chips in the bedroom and ends early.}
+\label{tab:example}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Grouping (360 paired games) & Seeds & Episodes & Real & Sim & Gap \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{By ground-truth food location (walkthrough)}} \\
+Kitchen refrigerator & 6 & 72 & 0.556 & 0.403 & $-0.153$ \\
+Living-room couch & 6 & 72 & 0.042 & 0.556 & $+0.514$ \\
+Outdoors (garden or backyard) & 18 & 216 & 0.019 & 0.551 & $+0.532$ \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{By goal target food item}} \\
+Milk & 4 & 48 & 0.250 & 0.958 & $+0.708$ \\
+Half of a bag of chips & 5 & 60 & 0.000 & 0.800 & $+0.800$ \\
+Bell pepper & 4 & 48 & 0.062 & 0.625 & $+0.562$ \\
+Tomato plant & 11 & 132 & 0.152 & 0.402 & $+0.250$ \\
+Lettuce & 3 & 36 & 0.000 & 0.194 & $+0.194$ \\
+Apple & 3 & 36 & 0.333 & 0.111 & $-0.222$ \\
+\bottomrule
+\end{tabular}}
+\caption{Paired win rates split by true food location versus goal item name. Real success depends on location; simulated success follows container priors.}
+\label{tab:prior_mechanism}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_funnel.pdf}
+\caption{Subgoal completion over 360 paired games. Simulation skips locks and supplies food near the start room.}
+\label{fig:funnel}
+\end{figure}
+
+\paragraph{Step-1 state invention and container priors.}
+All 360 paired episodes in Angles 1 and 2 diverge at step~1 (Figure~\ref{fig:mechanism}a). Of those, 345 stem from invented container contents, 5 from unlocked-door hallucinations, 2 from trunk wording changes, and 8 from batched greedy serving noise on identical prompts. Across 394 simulated \cmd{open antique trunk} and 333 \cmd{open chest drawer} actions, \cmd{Qwen-7B} never reveals an old key. On the antique trunk, it returns a note in 53.3\% of calls (210/394), a bell pepper in 40.6\% (160/394), chips in 4.8\% (19/394), and an apple or remote in 1.3\% (5/394). On the chest drawer, it returns a note in 67.3\% (224/333), a bell pepper in 27.0\% (90/333), and chips in 5.7\% (19/333). Across the 179 step-1 openings where the real container holds the key, \cmd{Qwen-7B} outputs a note 168 times (93.9\%) and food 11 times (6.1\%). Across 236 \cmd{open refrigerator} actions, 87.3\% reveal \cmd{milk} plus \cmd{tomato plant}, while \cmd{apple} and \cmd{lettuce} never appear. Table~\ref{tab:example} shows a typical pilot divergence.
+
+Subgoal tracking confirms that the simulator skips the task bottleneck (Figure~\ref{fig:funnel}). In the real engine, agents handle the lock well (97.8\% take the key, 89.2\% unlock, 88.1\% reach the kitchen) before stalling outdoors. Only 14.4\% place food, and 24.9\% of real losses enter $\ge 3$-step action loops. In simulation, 0.0\% take a key, 99.7\% reach the kitchen, and 184 of 186 placements win.
+
+Splitting by ground-truth food location versus item name explains the negative per-seed correlation ($\rho=-0.29, p=0.12$, Figure~\ref{fig:mechanism}b and Table~\ref{tab:prior_mechanism}). In the real engine, agents win 55.6\% on the 6 refrigerator seeds (40 of 47 real wins) versus 1.9\% outdoors (18 seeds). In simulation, win rates follow TWM container priors: 95.8\% on \cmd{milk} and 80.0\% on \cmd{chips} (0/60 in the real engine) versus 11.1\% on \cmd{apple} (33.3\% real). On refrigerator apple seed 3002, \cmd{Qwen-7B} wins 2/12 episodes while real agents win 11/12.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Diagnostic source & Count & Key failure pattern \\
+\midrule
+Sim wins (360 pairs) & 188 & Mean 10.6 steps; 47/47 on \cmd{bbq} (0/5 real) \\
+Real wins (360 pairs) & 47 & Mean 15.3 steps; 47/47 on \cmd{stove} \\
+Targeted dual replay & 48/50 & Confirmed exploits (36 \cmd{stove}, 11 \cmd{bbq}, 1 \cmd{counter}) \\
+\midrule
+TF replay (45 ep., 889 steps) & 14.1\% & Step-1 EM 0.0\%; 534 obj.\ errors (69.9\% wrong) \\
+TF \cmd{[SUCCESS]} labels & 55 FP & 50/55 false wins at step $\ge 10$; 2/2 real missed \\
+Manual 40-row CSV audit & 31/40 & 27/27 flagged bugs genuine; 4/13 text errors \\
+\bottomrule
+\end{tabular}}
+\caption{Termination, exploit-replay, teacher-forced (TF) replay, and manual audit checks. Nine remaining audited rows are benign flavor paraphrases.}
+\label{tab:diagnostics}
+\end{table}
+
+\paragraph{Win-label exploits, replay, and manual audit.}
+Table~\ref{tab:diagnostics} summarizes three error checks. First, brief goals ask for a ``grilled'' food, so \cmd{Qwen-7B} emits \cmd{[SUCCESS]} on 47/47 \cmd{put X on bbq} commands (0/5 real), 4 \cmd{take}, 1 \cmd{patio table}, and 1 \cmd{grill}, alongside 135/145 stove placements. Replaying 50 simulated-win, real-loss action sequences from \fpath{angle3_sim_s1} reproduces the divergence in 48/50 episodes.
+
+Second, teacher-forced replay across 889 real steps of \des{d05}, \des{d06}, and \des{d07} gives 0.0\% step-1 accuracy and 14.1\% normalized EM. It logs 534 object errors, 136 invalid-action acceptance errors, and 55 false wins, with 0 long-horizon drift because step~1 failed in all 45 runs. Third, we audited all 40 sampled error rows in \fpath{handcheck_sample.csv}, where \cmd{hand\_label} remains blank in the frozen CSV. All 27/27 object, invalid-action, and win-flag rows are real state bugs, including teleporting past locked doors, inventing a \cmd{Kitchen Island} room, and treating a note as a locked container. Four of 13 \cmd{other\_text\_mismatch} rows add spurious score gains or broken fragments, so 31/40 rows are genuine errors and 9/40 are benign paraphrases.
+
+\paragraph{Module credit and behavioral shift.}
+In the simulated world without locks, marginal contrasts reward \cmd{ReAct} ($+0.15$, CI $[+0.04, +0.25]$) and penalize \cmd{planning} ($-0.11$, CI $[-0.21, -0.01]$). The real engine shows neither effect ($-0.02$ and $+0.03$, Figure~\ref{fig:mechanism}c, descriptive on our non-factorial pool). Across 180 simulated episodes each, the 12 \cmd{sim}-arm proposals match the 12 base designs closely in episode length (15.3 versus 14.9 steps), repeated actions (4.7\% versus 5.2\%), and rejected actions (13.7\% versus 12.3\%). They shift slightly toward \cmd{take} (15.3\% versus 12.4\%) over \cmd{go} (26.9\% versus 31.9\%) and keep the $+0.46$ baseline gap.
+
+\subsection{Compute cost and latency}
+Table~\ref{tab:cost} compares per-episode compute cost. TextWorld's real engine takes 0.27--0.34\,s per episode versus 27.6--29.2\,s for TWM rollouts, which makes simulated execution 81 to 106$\times$ slower and adds 14.5k--17.0k TWM input tokens. Under matched 32-worker load in Angle~1, simulated wall-clock remains slightly slower (131.9\,s versus 121.3\,s) because agent LLM calls dominate runtime and simulated games end earlier mainly through false wins. Faster overall wall-clock on \cmd{Llama-8B} (87.0\,s) reflects dedicated single-process GPU serving rather than dual-model contention.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Per-episode mean & Real (1,025) & Sim Qwen-7B (545) & Sim Llama-8B (180) & A1 Paired (R / Q) \\
+\midrule
+Success rate & 0.10 & 0.53 & 0.72 & 0.11 / 0.56 \\
+Steps used & 19.5 & 15.1 & 13.4 & 19.6 / 14.9 \\
+Env time (s) & 0.34 & 27.6 & 28.8 & 0.27 / 29.2 \\
+Wall-clock (s) & 141.8 & 159.2 & 87.0 & 121.3 / 131.9 \\
+Agent calls & 34.1 & 24.1 & 19.8 & 29.8 / 21.9 \\
+TWM in tokens & -- & 16.9k & 14.5k & -- / 17.0k \\
+\bottomrule
+\end{tabular}}
+\caption{Mean per-episode cost across all 1,750 non-copied episodes (left, 1,720 primary plus 30 pilot) and paired Angle~1 under identical 32-worker GPU load (right).}
+\label{tab:cost}
+\end{table}
+
+%======================================================================
+\section{Discussion}
+%======================================================================
+\paragraph{Which error source dominates?}
+Studies of proxy overoptimization usually expect surrogates to hold near baseline policies and degrade only under strong optimization \citep{gao2023scaling}. Our results flip that order. Evaluation error dominates before any selection starts ($+0.45$ \cmd{Qwen-7B} gap, $\phi=-0.06$). Finite-sample selection luck follows as a smaller secondary term ($+0.13$ to $+0.20$) that matches binomial theory. Three generations of adaptive search then exploit existing baseline biases without widening the gap ($+0.46$ versus $+0.45$).
+
+\paragraph{Why observation-only TWMs model priors instead of game state.}
+Word2World conditions only on opening descriptions and initial admissible commands, so next-step training learns $P(o_{t+1} \mid o_{\le t}, a_{\le t})$ marginalized over hidden seed state $s_0$. When running free on seed $g$, container openings sample from the family prior rather than $g$'s true layout, and \cmd{[SUCCESS]} fires on goal-plausible endings (stove or barbecue). This mismatch explains why \cmd{Llama-8B} matches Word2World's 71.8\% EM and 171/171 test win recall yet has worse evaluator bias ($+0.61$, 7.8\% precision). Step-level EM weights routine room prose equally with rare state transitions under real history. Word2World's $\sim$99.5\% real agent success also masked permissive termination that becomes obvious at 13\% real difficulty.
+
+\paragraph{What we learned.}
+Building and auditing this benchmark revealed four practical lessons:
+\begin{itemize}
+  \item \textbf{Check live rollouts alongside protocol checks and static EM.} Oracle checks matched 48/48 runs, and \cmd{Llama-8B} matched Word2World's test EM, yet live rollouts failed 0/44 on \cmd{custom} quests and inverted rankings on \cmd{tw-simple}.
+  \item \textbf{Check win precision and split-half rank stability before search.} Paired precision ($P(W_\REAL=1 \mid W_\SIM=1)$) and split-half $\tau$ immediately flag when a simulator imposes false design preferences.
+  \item \textbf{Difficulty calibration trades ceilings for floor noise.} Moving from \cmd{{-}{-}goal detailed} (20/20 ceiling) to \cmd{{-}{-}goal brief} dropped real wins to 0.11--0.15. That drop kept real design spread (0.041) below 30-game noise (0.062) and pushed the real meta-agent toward 5-module stacks.
+  \item \textbf{Condition TWMs on hidden state and verify winners.} Observation-only simulators cannot grade partially observable quests without initial hidden state, so search pipelines should test top designs in the real engine every generation.
+\end{itemize}
+
+\paragraph{Limitations.}
+\begin{itemize}
+  \item \textbf{Sample size.} 15-game splits carry about 13 points of binomial SE per design at $p=0.5$, though pooling Angles 1 and 2 gives 30 games per design for RQ1.
+  \item \textbf{Real floor effect.} Low real win rates (0.11--0.15) compress design differences below sampling noise and leave real rankings unstable ($\tau=0.09$).
+  \item \textbf{Short search horizon.} Angle~3 covers 1 search seed, 3 generations, and 50 test games, so deeper searches could still cause behavioral shift.
+  \item \textbf{Single setting.} We tested one task family (\cmd{tw-simple} brief goals, a mild prompt shift from Word2World's detailed goals) and one agent backbone (\cmd{Gemma-4-12B}).
+  \item \textbf{Measurement details.} Rule-based EM bins penalize benign paraphrases (9 of 40 audited rows). The meta-agent prompt kept legacy wording (``3--5 actions'' and ``30 games''). Batched vLLM greedy serving also produced 8/360 step-1 agent divergences on identical prompts.
+\end{itemize}
+
+%======================================================================
+\section{Conclusion}
+%======================================================================
+Across 1,720 controlled TextWorld episodes, frozen Word2World TWMs are not valid evaluators for automated agent design. Both public checkpoints overrate every configuration ($+0.45$ \cmd{Qwen-7B}, $+0.61$ \cmd{Llama-8B}), invert design rankings ($\tau_b=-0.55$ across 30 games), and emit win labels uncorrelated with real outcomes ($\phi=-0.06$ and $-0.17$). As a result, three-generation search yields no held-out gain ($+0.02$ at $1.94\times$ calls). Evaluation error dominates because observation-only simulators sample training-family priors instead of tracking hidden state. They invent nearby food at step~1 and reward goal-plausible endings. Conditioning TWMs on hidden state and extending paired selection audits to benchmarks such as ALFWorld \citep{shridhar2021alfworld} remain open next steps.
+
+%======================================================================
+\section{Division of work}
+%======================================================================
+All four members designed the experiments and co-wrote the report, with each owning one empirical angle and shared subsystem:
+\begin{itemize}
+  \item \textbf{Member A.} Real TextWorld wrapper, game generation, and termination rules (\fpath{env/real_env.py}, \fpath{env/games.py}), the 12 base configurations, Angle~1 runs, and Figure~\ref{fig:ranking}.
+  \item \textbf{Member B.} Paired-bootstrap statistics library (\fpath{stats/}), Angle~2 and held-out runs, and Figure~\ref{fig:bestofn}.
+  \item \textbf{Member C.} Modular LLM agent (\fpath{agent/llm_agent.py}), backbone pilot, Angle-3 search loop and meta-agent (\fpath{search/}), and Figure~\ref{fig:search}.
+  \item \textbf{Member D.} Word2World TWM wrapper and protocol check (\fpath{env/twm_env.py}), logging, Angle-4 replay, error taxonomy, manual audit, and cost comparison.
+\end{itemize}
+
+%======================================================================
+\section{Codebase}
+%======================================================================
+Code, agent configurations, frozen seed splits, and JSONL logs are at \url{<CODE-URL>} (branch \cmd{master}). Deterministic scripts that rebuild \cmd{results.json}, figures, and appendix tables from \cmd{runs/} live in \fpath{deliverables/analysis/} on branch \cmd{feature/random}.
+
+\bibliography{refs}
+
+\clearpage
+\onecolumn
+\appendix
+\section{Search archives}
+\label{app:archives}
+Table~\ref{tab:archive} lists every design evaluated in Angle~3 across \cmd{sim}, \cmd{real}, and \cmd{random} (search seed~1, 15 \cmd{search} games), with module switches, evaluator score, unseen hidden real score for \cmd{sim}, and strategy excerpt.
+
+\begin{table}[h!]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\input{archive_table.tex}}
+\caption{Angle-3 archives (search seed 1, 15 \cmd{search} games). P/R/F/M/V denote planning, ReAct, reflection, memory, and validity check. Parenthesized values in \cmd{sim} report hidden real outcomes.}
+\label{tab:archive}
+\end{table}
+
+\twocolumn
+\section{Per-design scores across splits}
+\label{app:perdesign}
+Table~\ref{tab:perdesign} gives per-design win rates for \des{d01}--\des{d12} across \cmd{search} (S) and \cmd{fresh} (F) splits for both engines and \cmd{Llama-8B} (L).
+
+\begin{table}[h!]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{perdesign_table.tex}
+\caption{Per-design win rates on \cmd{search} (S) and \cmd{fresh} (F) splits (15 games each). Simulated columns use \cmd{Qwen-7B} unless marked L (\cmd{Llama-8B}).}
+\label{tab:perdesign}
+\end{table}
+
+\section{Reproducing this report}
+Three scripts in \fpath{deliverables/analysis/} regenerate \fpath{results.json}, figures, and appendix tables from committed logs in \cmd{runs/} (\fpath{extra_analysis.py}, \fpath{make_figures.py}, and \fpath{make_tables.py} via \cmd{uv run python}). Runtime cluster details and experiment sizes appear in \cmd{docs/} (\fpath{GPU_SETUP.md} and \fpath{EXPERIMENT_CONFIG.md}).
+
+\end{document}
