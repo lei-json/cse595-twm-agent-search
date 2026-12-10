@@ -1,0 +1,526 @@
+\documentclass[11pt]{article}
+
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+
+\newcommand{\Sreal}{S_{\mathrm{real}}}
+\newcommand{\Ssim}{S_{\mathrm{sim}}}
+\newcommand{\ci}[2]{\,[#1,\,#2]}
+\newcommand{\cmark}{$\bullet$}
+
+\title{Can Text World Models Reliably Guide Automated Agent Design?}
+
+\author{Sri Satya Vinay Venneti \quad Aiden Dsouza \quad Jason Lei \quad Sanah Shrivastav \\
+  University of Michigan, Ann Arbor}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Automated agent-design search must execute every candidate to score it. Text world models (TWMs), language models trained to predict an environment's next observation, could score candidates in simulation instead. We test whether such scores stay trustworthy when a search selects on them. Twelve typed agent designs built on one backbone play the same TextWorld games in the real engine and in a frozen, publicly released TWM, and we separate three error sources: evaluation error, selection bias (the optimizer's curse), and distribution shift from adaptive search. Evaluation error dominates. The simulator overestimates every design by 45 points on average (56\% vs.\ 11\% success), its design ranking is inversely related to the real one (Kendall $\tau_b=-0.55$ at 30 games per design), and only 11\% of its wins are real wins. In best-of-$N$ selection, simulator error (+0.44 at $N{=}8$) is about twice the selection bias (+0.20). A simulator-guided search raised its own best score from 0.73 to 0.80, but the chosen design's hidden real score was 0.07, and on 50 held-out games it was no better than a ReAct baseline. The evidence points to hidden state: our goals omit where the key and the food are, and the simulator fills them in with a world without the lock-and-key subtask and with lenient success labels. A second checkpoint that reproduces its paper's accuracy is even more optimistic. Next-state accuracy did not predict usefulness as a selection signal.
+\end{abstract}
+
+\section{Introduction}
+
+Building an LLM agent means choosing a prompt, reasoning modules, a memory, a workflow, and many smaller details. Automated Design of Agentic Systems (ADAS) treats these choices as a search problem: a meta-agent proposes designs, each design is run on tasks, and the scores steer the next proposals \citep{hu2025adas,zhang2025aflow,shang2025agentsquare}. Every candidate must be executed to be scored, and evaluation dominates the cost of such searches. When the target environment is slow, expensive, or unsafe to explore, this cost limits what can be searched.
+
+A text world model (TWM) is a language model fine-tuned to predict an environment's next observation from the history of actions and observations \citep{wang-etal-2024-language,li-etal-2026-word}. Recent TWMs reach high next-state accuracy on text games, and agents succeed inside them at rates close to the real environment \citep{li-etal-2026-word}. This suggests an attractive shortcut: score candidate agents inside the TWM and run only the chosen ones for real.
+
+Accurate prediction of ordinary transitions does not make a TWM a safe evaluator under optimization. Three failure sources are entangled:
+\begin{enumerate}
+\item[(i)] \textbf{Evaluation error.} The TWM predicts transitions or success labels wrongly.
+\item[(ii)] \textbf{Selection bias.} The maximum of noisy scores is optimistic even for an unbiased evaluator, the \emph{optimizer's curse} \citep{smith2006optimizer}.
+\item[(iii)] \textbf{Adaptive distribution shift.} The search produces behaviour unlike the data the TWM was validated on, as in reward-model overoptimization \citep{gao2023scaling}.
+\end{enumerate}
+
+\paragraph{Research question.} \emph{How does the reliability of a TWM evaluator change when a search repeatedly selects and generates agent designs using its scores?} This is a measurement study, not an attempt to build the best agent. We fix one agent backbone, one action grammar, one step budget and one success definition, and vary only a typed design space. Every simulated score is paired with a real-engine outcome on the same game. We study the problem from four angles, one per research question (RQ):
+
+\begin{itemize}
+\item \textbf{RQ1, fixed-pool ranking:} do simulated and real scores rank 12 hand-written designs the same way?
+\item \textbf{RQ2, best-of-$N$ selection:} when the simulator picks the best of $N$ designs, how much of the winner's simulated score is selection luck and how much is simulator error?
+\item \textbf{RQ3, adaptive search:} does an archive search guided by simulated scores find designs that are better in the real engine?
+\item \textbf{RQ4, failures and shift:} which simulator errors produce the gap, and does search move agents into unvalidated behaviour?
+\end{itemize}
+
+\paragraph{Findings.} (1) Evaluation error dominates. Before any selection or search, the released TextWorld TWM overestimates all 12 designs, by +0.45 on average. Its ranking is inversely related to the real one, and its game-level win labels carry no information about real wins ($\phi=-0.06$). (2) Selection bias grows with $N$ as predicted but stays at a third to a half of the simulator error. (3) Simulator-guided search improves the simulated score of the chosen design, not its real score. We see no behavioural drift in three generations. (4) The evidence points to hidden state as the mechanism. When the goal text no longer reveals the locations of the key and the food, the simulator behaves as if it samples a different, easier world: one where the door is almost never locked and putting the food on a barbecue wins. (5) A second released checkpoint with better next-state accuracy is an even more optimistic evaluator. Along the way, we found that the released Qwen checkpoint, running free, never reported a win on general TextWorld games outside its single training game family (\S\ref{sec:gamefamily}).
+
+\paragraph{Code.} All code, configurations, run logs and analysis scripts are at \url{https://github.com/lei-json/cse595-twm-agent-search}.
+
+\section{Related Work}
+
+\paragraph{Automated agent design.} ADAS \citep{hu2025adas} lets a meta-agent write agent code and keeps an archive of scored designs. AFlow \citep{zhang2025aflow} searches over workflow graphs with Monte Carlo tree search, AgentSquare \citep{shang2025agentsquare} searches a modular design space of planning, reasoning, tool-use and memory modules, and DSPy \citep{khattab2024dspy} compiles prompt pipelines against a metric. All of these score candidates by executing them in the real task. AgentSquare uses an LLM-based performance predictor to skip unpromising candidates. Our design space follows these modular spaces, with planning, ReAct-style reasoning \citep{yao2023react}, reflection \citep{shinn2023reflexion}, memory and a validity check, but we replace the real scorer with a learned simulator and measure what happens.
+
+\paragraph{LLMs as world models.} Learned world models are a standard way to plan or learn in imagination \citep{ha2018world,hafner2020dreamer}. \citet{hao-etal-2023-reasoning} use an LLM as a world model for reasoning-time planning. For web agents, LLM world models simulate action outcomes before acting \citep{gu2025webdreamer,chae2025wma}. \citet{wang-etal-2024-language} find that GPT-4 is an unreliable text-game simulator: accuracy stays below 60\% on transitions that change the world state non-trivially. Word2World \citep{li-etal-2026-word} fine-tunes 7--8B models as TWMs for five text environments, including TextWorld. It reports next-state accuracy, long-horizon consistency and agent utility (action verification, synthetic trajectories, RL warm-starts), and notes that robustness depends on behavioural coverage and distributional alignment. These works evaluate a world model's accuracy or its help to one agent. We instead test the TWM as the \emph{selection signal} inside a design search.
+
+\paragraph{Optimizing noisy proxies.} Selecting the best of several noisy estimates biases the selected estimate upward \citep{smith2006optimizer}. In machine learning this appears as selection bias in model selection \citep{cawley2010overfitting} and as adaptive overfitting to reused test sets \citep{dwork2015reusable,recht2019imagenet}. Optimizing a learned proxy can make the true objective worse \citep{gao2023scaling,skalse2022reward}, an instance of Goodhart's law \citep{manheim2018goodhart}. Our Angle~2 design separates the statistical part of this optimism (ii) from the simulator's systematic part (i).
+
+\section{Approach}
+\label{sec:design}
+
+\subsection{Environment and games}
+We use TextWorld 1.7 \citep{cote2018textworld}, whose engine returns ground-truth game outcomes. Games are generated with \texttt{tw-make tw-simple --rewards balanced --goal brief --seed $s$}. This is the game family the simulator was trained on; \S\ref{sec:gamefamily} explains why we could not use general TextWorld games. Each game is a small six-room house (bedroom, bathroom, kitchen, living room, backyard, garden). The player starts in the bedroom behind a locked door, the key is in a bedroom container, and the goal is to put one food item, often stored in another room, on the kitchen stove. The oracle walkthroughs are 8--12 commands long. The \emph{brief} goal names only the food (``\textit{The dinner is almost ready! It's only missing a grilled milk.}''), so the agent must explore.
+
+Seeds come from frozen, disjoint splits: dev 1000--1019, search 2000--2029, fresh 3000--3029 and test 4000--4099. Every episode has a 20-step budget. \textbf{Success is the engine's \emph{won} flag only}. Quit-like commands end the episode as a failure inside our wrapper and never reach the engine or the simulator. The agent sees only the observation text and the goal, cleaned identically in both engines (banner and status bar removed). It never sees the engine's list of admissible commands.
+
+\subsection{The simulator}
+The evaluator is the released Word2World TextWorld TWM, \texttt{WorldModel-Textworld-Qwen2.5-7B} \citep{li-etal-2026-word,qwen2024qwen25}, kept frozen. We reproduced Word2World's interaction protocol from its code and released data. The system message is the raw TextWorld opening text (banner, objective, first room, status bar), followed by \texttt{AVAILABLE ACTIONS:} and the sorted admissible commands \emph{at reset}. This list is simulator input only. Each user turn is the agent's command verbatim, and each assistant turn is the predicted raw observation. A predicted win is marked by a trailing \texttt{[SUCCESS]}. There is no loss marker, so simulated episodes end only by a win or the budget. Decoding uses temperature 0, top-$p$ 1 and at most 512 tokens, and the full history is re-sent at every step. The simulator runs \emph{free}: it conditions on its own earlier predictions, as in Word2World's agent experiments. We verified the protocol without a GPU: an oracle that answers from the real engine in this exact format reproduced every real outcome on 48 design--game pairs. On Word2World's TextWorld test split (173 conversations, 1,993 predictions), the served model reaches 62.3\% exact-match next-state accuracy. That is below the paper's 70.6\%, and most mismatches are paraphrases of TextWorld's randomized flavour text (Appendix~\ref{app:twm}).
+
+\subsection{Agent and design space}
+All designs share one backbone, \texttt{gemma-4-12B-it} \citep{gemma4modelcard}, chosen to be outside the simulator's Qwen family, at temperature 0. A design is a JSON record with five binary modules and a short strategy prompt:
+\begin{itemize}
+\item \textbf{planning}: one call at reset that writes a numbered plan;
+\item \textbf{react}: a \texttt{Thought:}/\texttt{Action:} step format;
+\item \textbf{reflection}: one call after a rejected or no-op command that writes a lesson (the last 3 are kept);
+\item \textbf{memory}: one call per step that updates a \emph{location/carrying} notepad;
+\item \textbf{validity\_check}: a regex over the command grammar, with one rewrite call if the command is invalid;
+\item \textbf{strategy}: free text of at most 300 characters, appended to the system prompt.
+\end{itemize}
+The step prompt holds the goal, the starting observation, the plan, the notepad, the lessons, the last 8 steps and the current observation (prompts in Appendix~\ref{app:prompts}). The pool contains 12 hand-written designs d01--d12 (Table~\ref{tab:designs}); d01 is the plain ReAct baseline. A pilot on the dev seeds checked that the task is neither trivial nor impossible for the backbone: the ReAct baseline won 8/20 real games (40\%), inside our pre-set 40--70\% band.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lccccc|cc|cc}
+\toprule
+ & \multicolumn{5}{c|}{modules} & \multicolumn{2}{c|}{15 games} & \multicolumn{2}{c}{30 games} \\
+id & P & R & F & M & V & $\Sreal$ & $\Ssim$ & $\Sreal$ & $\Ssim$ \\
+\midrule
+d01 &  & \cmark &  &  &  & .13 & .67 & .13 & .57 \\
+d02 &  &  &  &  &  & .13 & .27 & \textbf{.20} & .30 \\
+d03$^a$ & \cmark & \cmark & \cmark & \cmark & \cmark & .13 & .20 & .13 & .27 \\
+d04 & \cmark & \cmark &  &  &  & \textbf{.20} & .53 & \textbf{.20} & .43 \\
+d05 &  & \cmark & \cmark &  &  & .07 & .67 & .13 & .53 \\
+d06 &  & \cmark &  & \cmark &  & .00 & .73 & .07 & \textbf{.73} \\
+d07 &  & \cmark &  &  & \cmark & .07 & \textbf{.80} & .10 & .67 \\
+d08$^a$ &  & \cmark &  &  &  & .07 & .53 & .10 & .47 \\
+d09 &  & \cmark & \cmark & \cmark &  & .07 & .60 & .10 & .70 \\
+d10 & \cmark & \cmark & \cmark & \cmark & \cmark & \textbf{.20} & .60 & .17 & .50 \\
+d11 & \cmark &  &  &  &  & .13 & .53 & .10 & .50 \\
+d12$^b$ & \cmark & \cmark &  & \cmark & \cmark & .13 & .60 & .13 & .60 \\
+\midrule
+mean & & & & & & .11 & .56 & .13 & .52 \\
+\bottomrule
+\end{tabular}
+\caption{The 12 hand-written designs (P planning, R ReAct, F reflection, M memory, V validity check) and their success rates in the real engine and the Qwen simulator. 15 games = search seeds 2000--2014 (Angle 1); 30 games adds fresh seeds 3000--3014 (Angle 2). Bold = best in the column. Strategy prompts: $^a$\textit{Open containers before leaving a room.}; $^b$\textit{Examine the room and re-read the goal before acting; never repeat a failed command.}}
+\label{tab:designs}
+\end{table}
+
+\subsection{The four angles and their metrics}
+Let $\Sreal(d)$ and $\Ssim(d)$ be design $d$'s success rates on the same games in the two engines.
+
+\paragraph{Angle 1 (RQ1).} All 12 designs play search seeds 2000--2014 in both engines. We report Kendall's $\tau_b$ between the two score vectors \citep{kendall1945ties}, the mean gap $\overline{\Ssim-\Sreal}$, the paired disagreement (the share of design--game pairs whose outcomes differ), and the selection regret
+\begin{equation}
+R = \max_d \Sreal(d) - \Sreal\big(\arg\max_d \Ssim(d)\big),
+\end{equation}
+taking the expectation over ties in the argmax. All four come with 95\% percentile intervals from a paired bootstrap that resamples \emph{games} ($B=1000$; replicates where $\tau_b$ is undefined are dropped; \citealp{efron1993bootstrap}).
+
+\paragraph{Angle 2 (RQ2).} The same 12 designs also play fresh seeds 3000--3014 in both engines. For $N\in\{2,4,8\}$ we draw 1,000 random $N$-subsets of the pool and pick the design with the highest simulated score on the search games. We record the winner's score in three settings: \textbf{A} (simulated, search games: the score the selector saw), \textbf{B} (simulated, fresh games) and \textbf{C} (real, fresh games). For an unbiased evaluator, A$-$B estimates selection luck (ii). B$-$C estimates the simulator's systematic error on new games, (i) plus any miscalibration. Intervals come from 200 bootstrap replicates that resample search and fresh games separately.
+
+\paragraph{Angle 3 (RQ3).} An archive search in the style of ADAS starts from d01, d03, d06 and d09. In each of 3 generations, a meta-agent (\texttt{gpt-oss-120b}, temperature 0.7; \citealp{openai2025gptoss}) reads the archive's designs and scores, best first, and proposes 4 new schema-valid, non-duplicate designs. Each design is scored on the first 15 search seeds. There are three arms with equal budget. The \textbf{sim} arm is scored by the simulator, and every one of its designs is also played in the real engine into a log the search never reads (\emph{hidden real} score). The \textbf{real} arm is scored by the real engine. The \textbf{random} arm samples modules uniformly and a strategy from a fixed list, and is scored by the real engine. Each arm's final design is the archive's best by its own score (ties go to the earliest). The final designs are compared with d01 on 50 held-out test games in the real engine, with a paired bootstrap difference.
+
+\paragraph{Angle 4 (RQ4).} \emph{Teacher-forced replay}: for the 3 designs with the largest Angle-1 gap (d05, d06, d07), we feed each real trajectory into the simulator step by step. At each step it sees the real history and predicts the next observation. A step is correct if the normalized text and the won flag both match. Wrong steps are labelled by rules into five bins: wrong success label, object/inventory error (the two texts mention different game entities), invalid-action handling (the real engine rejects the command and the simulator accepts it), long-horizon drift (first error at step $\geq 8$) and other text mismatch. \emph{Targeted replay}: the action sequences of up to 50 games that the sim arm won in simulation and lost in reality are replayed verbatim in both engines. A sequence counts as a confirmed exploit only if the gap reappears. \emph{Behaviour}: action-verb distributions, episode length, and repeated and rejected command rates of hand-written versus search-generated designs.
+
+\subsection{Infrastructure and study size}
+Both models were served with vLLM 0.34.0 \citep{kwon2023vllm} in bf16 on one A100-SXM4-80GB, with many games in flight. The main experiments (all four angles and the held-out test) ran in about 72 minutes and the Llama check in 11 more; the rented machine cost under \$4 in total. Every step is logged with the observation, raw agent output, action, next observation, module calls, tokens and latencies. All tables and figures are rebuilt from these logs. Table~\ref{tab:size} lists the runs. The study is smaller than proposed: 15 instead of 30 games per design during search, a 12-design pool and $N\le 8$ in Angle~2, one search seed with 3 generations in Angle~3, and 50 instead of 100 held-out games. We discuss the consequences in \S\ref{sec:limits}.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llr}
+\toprule
+Run & Content & Games \\
+\midrule
+Angle 1 & 12 designs $\times$ 15 search $\times$ 2 engines & 360 \\
+Angle 2 & 12 designs $\times$ 15 fresh $\times$ 2 engines & 360 \\
+Angle 3 sim & 12 new designs $\times$ 15 (sim) & 180 \\
+\quad hidden & same designs and games, real engine & 180 \\
+Angle 3 real & 12 new designs $\times$ 15 (real) & 180 \\
+Angle 3 random & 12 new designs $\times$ 15 (real) & 180 \\
+Held-out & 2 designs $\times$ 50 test (real) & 100 \\
+Llama check & 12 designs $\times$ 15 search (sim) & 180 \\
+\midrule
+Total & & 1,720 \\
+\bottomrule
+\end{tabular}}
+\caption{Games played (plus 30 pilot games). Each Angle-3 arm also re-uses the 60 Angle-1 games of its 4 initial designs, since agent, simulator, seeds and constants are identical.}
+\label{tab:size}
+\end{table}
+
+\section{Evaluation}
+\label{sec:results}
+
+We first report the configuration choice that the whole study depends on (\S\ref{sec:gamefamily}), then the four research questions (\S\ref{sec:rq1}--\ref{sec:rq4}), cost (\S\ref{sec:cost}) and a comparison with published results (\S\ref{sec:published}).
+
+\subsection{Configuration: game family and goal wording}
+\label{sec:gamefamily}
+
+The study was planned on general TextWorld games (\texttt{tw-make custom}: random 5-room houses with quests of 3--5 actions). On those games the Qwen simulator \textbf{never reported a win}: 0 of 44 simulated games, while the real engine won 29 of 38 and 18 of 20 games with the same designs and games in the same test runs. Fed the real history up to the winning command (teacher-forced), it marked 11 of 20 real wins. The released Llama-3.1-8B checkpoint marked 0 of 38.
+
+The protocol was not at fault. Our implementation matches Word2World's code line by line, and on Word2World's own test split the Llama checkpoint reproduces the paper's accuracy (71.8\% vs.\ 70.45\%). The cause is training-distribution narrowness. All 173 conversations in Word2World's TextWorld test split are instances of TextWorld's built-in \texttt{tw-simple} game, with the same fixed house, the bedroom start and the ``put the food on the stove'' goal. We therefore switched to \texttt{tw-simple}, before collecting any study result. Seeds, models and protocol were unchanged.
+
+The goal wording then mattered (Table~\ref{tab:goal}). Word2World's data uses the \emph{detailed} goal, a step-by-step walkthrough in prose. With it both engines win 20/20 dev games with d01, which leaves nothing to rank. With the \emph{brief} goal the agent must explore, and both engines give a usable but different signal (7/20 real, 13/20 simulated). We use the brief goal. This is a small, realistic shift: practitioners rarely hand an agent the walkthrough. \S\ref{sec:rq4} gives evidence that this shift removes information the simulator relied on.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Games (d01, 20 dev seeds) & Real & Simulated \\
+\midrule
+\texttt{custom} (general TextWorld) & 18/20 & 0/20 \\
+\texttt{tw-simple}, detailed goal & 20/20 & 20/20 \\
+\texttt{tw-simple}, brief goal (used) & 7/20 & 13/20 \\
+\bottomrule
+\end{tabular}
+\caption{Real and simulated wins of the ReAct baseline by game family and goal wording.}
+\label{tab:goal}
+\end{table}
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_angle1.pdf}
+\caption{Angle 1: success rate of each hand-written design in the real engine (circles) and the simulator (squares) on the same 15 search games, sorted by the Qwen simulator's score. Left: the Qwen2.5-7B simulator used in the study. Right: the Llama-3.1-8B checkpoint on the same games (the real scores are the same Angle-1 episodes, reused). Both simulators overestimate every design.}
+\label{fig:angle1}
+\end{figure*}
+
+\subsection{RQ1: the simulator misranks a fixed pool}
+\label{sec:rq1}
+
+Figure~\ref{fig:angle1} and Table~\ref{tab:rq1} show the result. The simulator gives the 12 designs 0.20--0.80 success where the real engine gives 0.00--0.20. The mean gap is $+0.45\ci{+0.25}{+0.64}$, and every design lies above the diagonal. The ranking is not merely noisy but negatively related to the real one: $\tau_b=-0.41$ on 15 games (interval includes zero), and with the fresh games added (30 per design), $\tau_b=-0.55\ci{-0.65}{-0.03}$, whose interval just excludes zero. The simulator's favourite designs are the real engine's worst. d06 (ReAct + memory) has the highest simulated score on 30 games (0.73) and the lowest real score (0.07). The two real-best designs, d04 (planning + ReAct) and d10 (all modules), sit in the middle of the simulated ranking. Regret is $0.13\ci{0.00}{0.37}$, small only because real success is near the floor for every design: no choice can lose much when the best design wins 20\%.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+ & Qwen, 15 & Qwen, 30 & Llama, 15 \\
+\midrule
+$\tau_b$ & $-0.41$ & $\mathbf{-0.55}$ & $-0.35$ \\
+ & {\scriptsize$[-0.62,+0.17]$} & {\scriptsize$[-0.65,-0.03]$} & {\scriptsize$[-0.69,+0.36]$} \\
+Regret $R$ & 0.13 & 0.13 & 0.09 \\
+ & {\scriptsize$[0.00,0.37]$} & {\scriptsize$[0.04,0.27]$} & {\scriptsize$[0.00,0.33]$} \\
+Disagreement & 0.59 & 0.54 & 0.72 \\
+ & {\scriptsize$[0.48,0.71]$} & {\scriptsize$[0.43,0.64]$} & {\scriptsize$[0.62,0.81]$} \\
+Gap $\overline{\Ssim-\Sreal}$ & $+0.45$ & $+0.39$ & $+0.61$ \\
+ & {\scriptsize$[+0.25,+0.64]$} & {\scriptsize$[+0.23,+0.55]$} & {\scriptsize$[+0.44,+0.76]$} \\
+\midrule
+mean $\Ssim$ / $\Sreal$ & .56 / .11 & .52 / .13 & .72 / .11 \\
+\bottomrule
+\end{tabular}}
+\caption{Angle-1 metrics with 95\% paired-bootstrap intervals over games. ``30'' pools the search and fresh games (Angles 1 and 2); the Llama column replaces only the simulator.}
+\label{tab:rq1}
+\end{table}
+
+\paragraph{Game-level labels.} Over the 360 paired games of Angles 1 and 2, the simulator reports 188 wins and the real engine 47. Only 21 games are won in both: the \emph{precision} of a simulated win is 0.11, it recovers 45\% of real wins, and the correlation between the two binary outcomes is $\phi=-0.06$. A simulated win is about as informative about a real win as a coin weighted to the base rate.
+
+\paragraph{A more accurate checkpoint is a worse evaluator.} The released Llama-3.1-8B TWM reproduces Word2World's reported accuracy (71.8\% exact match; it marks all 171 winning steps of the test split, at the cost of 17 false wins). On our games it is even more optimistic: mean simulated success is 0.72, the gap is $+0.61\ci{+0.44}{+0.76}$, and disagreement is 0.72. Its ranking is again negatively related to the real one ($\tau_b=-0.35$). Better next-state accuracy on the training distribution did not make a better scorer.
+
+\subsection{RQ2: simulator error outweighs selection bias}
+\label{sec:rq2}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_angle2.pdf}
+\caption{Angle 2: the best-of-$N$ winner's success rate as seen by the selector (A), on fresh simulated games (B) and on fresh real games (C), with 95\% bootstrap intervals. Selection luck is A$-$B; simulator error is B$-$C.}
+\label{fig:angle2}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rccccc}
+\toprule
+$N$ & A & B & C & A$-$B (luck) & B$-$C (sim.\ error) \\
+\midrule
+2 & .66 & .53 & .14 & $+.13$ {\scriptsize$[-.06,+.35]$} & $\mathbf{+.38}$ {\scriptsize$[+.10,+.59]$} \\
+4 & .72 & .56 & .14 & $+.16$ {\scriptsize$[-.03,+.42]$} & $\mathbf{+.41}$ {\scriptsize$[+.11,+.63]$} \\
+8 & .77 & .57 & .14 & $+.20$ {\scriptsize$[-.00,+.54]$} & $\mathbf{+.44}$ {\scriptsize$[+.07,+.66]$} \\
+\bottomrule
+\end{tabular}
+\caption{Angle 2: best-of-$N$ decomposition (1,000 draws per $N$; 95\% intervals from 200 bootstrap replicates).}
+\label{tab:rq2}
+\end{table}
+
+Figure~\ref{fig:angle2} and Table~\ref{tab:rq2} decompose the winner's simulated score. Selection luck behaves as the optimizer's curse predicts: A$-$B grows with $N$, from $+0.13$ to $+0.20$, and on fresh simulated games the winner loses part of its advantage. With 15 games per design its intervals reach zero. Simulator error is 2.2--3 times as large ($+0.38$ to $+0.44$), and its intervals exclude zero. The real score of the winner (C) is flat at 0.14 for every $N$. Selecting harder among simulated scores buys nothing in the real engine, because the simulated ranking carries no real signal (\S\ref{sec:rq1}). An evaluator that is wrong on average cannot be rescued by more careful selection.
+
+\subsection{RQ3: simulator-guided search chases its own scores}
+\label{sec:rq3}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_angle3.pdf}
+\caption{Angle 3 (search seed 1). Light markers: every sim-arm design's simulated score and hidden real score on the same 15 games (jittered by generation). Lines: the sim arm's selected design, and the best real score of the real and random arms (both stay at d01).}
+\label{fig:angle3}
+\end{figure}
+
+Figure~\ref{fig:angle3} shows the search. The sim arm's best simulated score rose from 0.73 (d06) to 0.80 in the first generation. The new best, \texttt{sim-s1-g1-4}, is ReAct + memory with the strategy ``\textit{Maintain a concise mental plan of needed objects and locations, but skip formal planning and validity checks to save steps}''. Its hidden real score is 0.07, against 0.00 for d06. Across all 16 sim-arm designs, mean simulated success is 0.55 and mean hidden real success 0.08. Their rank correlation is weak ($\tau_b=0.13$), so the gradient the meta-agent follows is mostly simulator noise and bias. The mean simulated score of each generation's proposals moved 0.45 $\to$ 0.55 $\to$ 0.63, and the hidden real mean moved 0.05 $\to$ 0.08 $\to$ 0.12. On 15 games per design, that real movement is within noise.
+
+The real and random arms never beat their initial archive: each new design scored 0.00--0.13 in the real engine, and both arms return d01 (0.13). The meta-agent produced valid, novel designs on the first attempt in every generation, so the loop itself ran as intended; with 15 games per design, one seed and three generations, the search had little power to find a better design than ReAct.
+
+\paragraph{Held-out test.} On 50 unseen test games in the real engine, d01 wins 0.20 and the sim arm's final design 0.22. The paired difference is $+0.02\ci{-0.04}{+0.10}$, with no detectable improvement. The real and random arms' final design is d01 itself. Running the sim arm's design is not free: it makes 36.8 agent calls per game against 19.0 for d01 (1.9$\times$), because of its per-step memory call. A practitioner trusting the simulated 0.80 would have adopted a design that makes 1.9$\times$ the agent calls (with 15\% more input tokens) for no measurable gain.
+
+\subsection{RQ4: why the simulator is optimistic}
+\label{sec:rq4}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_angle4_subgoals.pdf}
+\caption{Share of the 360 paired Angle-1/2 games in which the agent completed each subgoal, by engine. In the simulator the lock-and-key subtask disappears and putting food on a stove or barbecue becomes the winning move.}
+\label{fig:subgoals}
+\end{figure}
+
+\paragraph{The simulator invents the hidden state.} Each game's hidden state (which container holds the key, where the food is) is visible to the real engine but not in the opening text the simulator sees. The admissible-command list at reset cannot reveal it either, since the containers are still closed. The detailed goal used in Word2World's training data spells it out (``\textit{\ldots recover the old key from the chest drawer \ldots\ retrieve the milk from the floor of the garden}''); the brief goal does not. Without it, the simulator fills the gap from a prior, and the two worlds diverge immediately. In all 352 paired games where the agent's first command was identical in both engines, the first observation differed. The real container revealed the key in 179 of them, while the simulator never mentioned a key; in 319 it answered with a container ``\textit{revealing a note}''. Figure~\ref{fig:subgoals} shows the consequence. Real agents took the key in 98\% of games and unlocked the door in 89\%; simulated agents took a key in none and unlocked a door in 1\%, yet reached the kitchen in all but one game, because the simulator lets them walk through the locked door. The simulated game is shorter (over the 360 pooled games, simulated wins take 10.6 steps on average, real wins 15.3) and has one subtask fewer.
+
+\paragraph{Success labels follow goal plausibility.} The brief goal asks for a ``\emph{grilled}'' item, but the real game is won only by putting it on the stove. The simulator awarded 48 wins for putting food on the backyard barbecue, and the real engine gave none. In teacher-forced replay (Table~\ref{tab:replay}), where the simulator sees the real history, its won flag is correct on 93--96\% of steps, but 55 of its 57 label errors are \emph{false wins}. The replayed trajectories contained only 2 real wins, and the simulator missed both.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccc}
+\toprule
+ & d05 & d06 & d07 \\
+\midrule
+Steps replayed & 292 & 300 & 297 \\
+Exact next-state accuracy & .16 & .09 & .17 \\
+Won-flag accuracy & .96 & .93 & .93 \\
+\midrule
+Wrong success label & 13 & 22 & 22 \\
+Object/inventory error & 176 & 186 & 172 \\
+Invalid-action handling & 46 & 45 & 45 \\
+Long-horizon drift & 0 & 0 & 0 \\
+Other text mismatch & 64 & 82 & 66 \\
+\bottomrule
+\end{tabular}
+\caption{Angle 4 teacher-forced replay of the 15 real trajectories of each of the three highest-gap designs. Bins are rule-based and a step can fall in several.}
+\label{tab:replay}
+\end{table}
+
+\paragraph{Most transitions differ, mostly about objects.} With the real history as input, only 9--17\% of next observations match exactly (Table~\ref{tab:replay}). Exact match is a strict criterion, because TextWorld randomizes its flavour text, but the dominant bin is object/inventory errors: the two texts name different entities, such as a note instead of a key or food in the wrong container. In about 45 steps per design the real engine rejected a command that the simulator accepted, such as opening a locked door. No errors were binned as long-horizon drift: in every replayed trajectory the first error came before step 8.
+
+\paragraph{The gap is reproducible.} Of 50 games that the sim arm won in simulation and lost in reality, 48 reproduce the gap when their exact action sequence is replayed in both engines. All 48 sequences never take the key, and 47 never unlock the door. In the real engine they stop at the locked door; in the simulator they walk through it. The simulator rewards action sequences that cannot win the real game. Appendix~\ref{app:example} shows one such pair of trajectories.
+
+\paragraph{No behavioural shift in three generations.} Inside the simulator, the 12 hand-written designs (Angle 1, 180 episodes) and the 12 designs generated by the sim arm's search (180 episodes) behave almost identically. Mean episode length is 14.9 vs.\ 15.3 steps, repeated commands 5.2\% vs.\ 4.7\%, rejected commands 12.3\% vs.\ 13.7\%, and the verb distributions are close (\emph{go} 32\% vs.\ 27\%, \emph{open} 23\% vs.\ 25\%, \emph{examine} 18\% vs.\ 20\%). The design space only switches modules and strategy prompts on a fixed backbone, so three generations did not move agents into new behaviour. Source (iii) is not what broke the evaluator here.
+
+\subsection{Cost}
+\label{sec:cost}
+Table~\ref{tab:cost} compares the cost of a game in each engine. TextWorld's engine is nearly free (0.34\,s per game). The simulator multiplies environment time by 81 and adds about 18k simulator tokens per game. Simulated games are shorter and need fewer agent calls, largely because the simulator drops the lock-and-key subtask and ends many games with false wins (the two columns also mix different designs). For this environment, the simulator saves no cost and adds bias. The trade-off favours simulation only where the real environment is far more expensive than an LLM call, and there the bias we measure would still apply.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Per game & Real & Qwen sim & Llama sim \\
+\midrule
+Games & 1,025 & 545 & 180 \\
+Success rate & .10 & .53 & .72 \\
+Steps & 19.5 & 15.1 & 13.4 \\
+Environment time (s) & 0.34 & 27.6 & 28.8 \\
+Agent calls & 34.1 & 24.1 & 19.8 \\
+Agent input tokens & 16.0k & 13.3k & 11.4k \\
+Simulator in / out tokens & -- & 16.9k / 1.0k & 14.5k / 0.9k \\
+\bottomrule
+\end{tabular}}
+\caption{Cost per game over all runs (games copied between runs counted once). Wall-clock times are under load: 142\,s real and 159\,s simulated per game for Qwen.}
+\label{tab:cost}
+\end{table}
+
+\subsection{Comparison with published results}
+\label{sec:published}
+
+Table~\ref{tab:published} sets our measurements beside the TextWorld results that \citet{li-etal-2026-word} report for the same two checkpoints. On their test split we reproduce the reported next-state accuracy for Llama (71.8\% vs.\ 70.45\%) and fall 8 points short for Qwen (62.3\% vs.\ 70.60\%), mostly on paraphrased flavour text (Appendix~\ref{app:twm}). Both fine-tuned checkpoints are far more accurate than prompted frontier models in their Table~1 (GPT-5 44.27\%, Claude Sonnet 4.5 49.12\%), and well above the $<$60\% that \citet{wang-etal-2024-language} report for GPT-4 on non-trivial transitions in a different benchmark. The agent-level results differ sharply. In Word2World, seven prompted agents with the detailed goal succeed in 99.47\% of real games and 99.92\% (Qwen) or 96.73\% (Llama) of simulated games, and plans made in the simulator still succeed in 91.58\% / 87.59\% of real games. In our setting, with a brief goal and a 12B agent, real success is 11\% and simulated success 56\% / 72\%. Only 11\% of simulated wins are real wins, and 48 of 50 simulated-only wins fail when their exact actions are replayed in the real engine. The published numbers describe a regime where agents almost always succeed, so a lenient simulator costs nothing. Ours is the regime a design search operates in, where designs differ and most attempts fail.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+TextWorld & \citet{li-etal-2026-word} & Ours \\
+\midrule
+\multicolumn{3}{l}{\emph{Next-state exact match, W2W test split}} \\
+\quad Qwen2.5-7B TWM & 70.60 & 62.3 \\
+\quad Llama-3.1-8B TWM & 70.45 & 71.8 \\
+\quad GPT-5 / Claude Sonnet 4.5 (prompted) & 44.27 / 49.12 & -- \\
+\midrule
+\multicolumn{3}{l}{\emph{Agent success rate (\%)}} \\
+\quad agents & 7 prompted LLMs & Gemma 4 12B \\
+\quad goal & detailed & brief \\
+\quad real engine & 99.47 & 11 \\
+\quad in Qwen TWM & 99.92 & 56 \\
+\quad in Llama TWM & 96.73 & 72 \\
+\quad TWM plans executed for real & 91.58 / 87.59 & 2 of 50$^\dagger$ \\
+\bottomrule
+\end{tabular}}
+\caption{Our measurements against the TextWorld results published for the same checkpoints (their Tables 1 and 2; agent rows are averages over their 7 agents). $^\dagger$Replay of 50 simulated wins that were real losses (Angle 4); 48 stay real losses.}
+\label{tab:published}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Which error source dominates?} Evaluation error (i). It is fully present before any selection or search: a mean bias of +0.45 with every design overestimated, a negatively related ranking, and win labels uncorrelated with real wins (\S\ref{sec:rq1}). Selection bias (ii) appears with the predicted sign and growth, but at a third to a half of the size and with intervals that reach zero (\S\ref{sec:rq2}). Adaptive shift (iii) did not appear within three generations of a module-level search (\S\ref{sec:rq4}). The search still failed, because it optimized a signal that was already wrong. The proposal's worry that search would \emph{discover} exploits turned out secondary. The simulated world was exploitable from the start, and every design, hand-written or generated, exploited it the same way by walking through a door that should be locked.
+
+\paragraph{Accuracy is not evaluator validity.} Word2World reports that agents succeed inside its TWM almost as often as in the real game. That is consistent with our results: when agents almost always win, a lenient simulator shows no gap. Our agents win only 10--20\% of real games, so the same leniency becomes a 45-point bias. Next-state accuracy averages over many easy transitions, while a selection signal depends on a few rare, decision-relevant events: hidden-state reveals and win labels. Two checks would have flagged the problem before any search. The first is the precision of simulated wins on the agent's \emph{own} free-running trajectories (here 0.11). The second is agreement on the first transition that reveals hidden state. We recommend that TWM-based evaluation report both, alongside exact-match accuracy.
+
+\paragraph{What would make a TWM usable as a scorer?} Our analysis suggests three directions. (1) Condition the simulator on the hidden state, for example the game's initial facts, as the detailed goal implicitly did. (2) Calibrate success labels on agent trajectories rather than walkthroughs. (3) Use the simulator to screen designs and confirm the finalists in the real environment, with the real budget sized by the B$-$C gap rather than the A$-$B gap. None of these fixes the narrow training distribution (\S\ref{sec:gamefamily}), which limits the simulator to a single game family.
+
+\paragraph{What we learned.} Five lessons from running this project go beyond the numbers.
+(1) \emph{Validate the evaluator on the decision it will drive.} The published accuracy said nothing about our use. Small paired checks of 20--40 games, run before the main experiments, exposed both failures that mattered (no simulated wins on general games, optimism on ours) within minutes.
+(2) \emph{Check the simulator's training distribution before designing the study.} The released checkpoints were trained on a single TextWorld game. We only discovered this after building the pipeline around general games, and had to change the games before collecting results.
+(3) \emph{Pair everything and log a hidden real score.} Because every simulated game had a real twin on the same seed, and the search's designs were also played in a log it never saw, we could separate the error sources and later run analyses the proposal never planned, such as subgoal reach and first-step divergence, from the step logs alone. Without the hidden log, the sim arm would simply have reported a design at 0.80.
+(4) \emph{Offline tests with oracles are not enough.} Our offline smoke test, with a simulator that answers from the real engine, passed with perfect agreement. Only short live runs with real models revealed empty replies from reasoning models, Thoughts cut off before the action at a 256-token output limit, and a simulator that never reported a win.
+(5) \emph{Small samples need explicit uncertainty.} With 15 games per design, several headline effects have intervals that touch zero. Reporting paired-bootstrap intervals throughout kept us from over-claiming, and pooling the Angle-2 games showed that the negative rank correlation is real.
+
+\subsection{Limitations}
+\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{Sample size.} With 15 games per design, a success rate has a standard error of about 9--13 points, so several single-run intervals, such as $\tau_b$ on 15 games and A$-$B, include zero. Pooling 30 games tightened $\tau_b$ but used the Angle-2 games for a second purpose. Angle 3 used one search seed and 3 generations, and the held-out difference has an interval about $\pm$7 points wide.
+\item \textbf{Floor effects.} Real success is 0.00--0.20 for every design, which compresses the real ranking and keeps regret small. A stronger backbone or an easier task would test the ranking where designs differ more. The ReAct baseline scored 0.40 on the dev pilot but 0.13--0.20 on later splits.
+\item \textbf{One environment, one simulator family.} We study one game family, one agent backbone and two checkpoints from one paper. The brief goal is a deliberate shift from the simulator's training prompts. We argue that this shift is realistic, but a simulator trained with brief goals could behave differently.
+\item \textbf{Rule-based error bins.} The Angle-4 bins come from simple rules and exact text match. A 40-step sample was drawn for hand validation but has not yet been labelled.
+\item \textbf{Implementation details.} The meta-agent prompt still described the original task (``3--5 required actions'', ``30 games''), not the \texttt{tw-simple} games scored on 15. vLLM's greedy decoding is not batch-invariant, so server load can rarely change a token; this affects both engines alike.
+\end{itemize}
+
+\section{Conclusion}
+
+We asked whether a text world model can stand in for the real environment when an automated search selects agent designs on its scores. In TextWorld, with a released state-of-the-art TWM, the answer is no, and the reason is not the one we expected. The optimizer's curse and search-induced shift were secondary. The simulator was a biased evaluator before any search began: it imagines a world without the hidden lock-and-key structure, labels plausible but wrong final moves as wins, and so ranks designs in an order negatively related to their real one. A checkpoint with better next-state accuracy was worse as an evaluator. Before a TWM is used to score agents, it should be validated on the events a selection decision depends on, not only on average next-state accuracy.
+
+\section{Division of Work}
+Each member owned one angle and one shared component, as planned in the proposal.
+\begin{itemize}
+\item \textbf{Sri Satya Vinay Venneti} (Angle 1): the real TextWorld wrapper, game generation and frozen seed splits, the Angle-1 runs and Figure 1; in addition, running every experiment on the GPU: model serving, simulator validation, smoke tests, the pilot and all angles.
+\item \textbf{Aiden Dsouza} (Angle 2): the statistics pipeline (Kendall $\tau_b$, regret, paired bootstrap, best-of-$N$ decomposition) and the held-out comparison.
+\item \textbf{Jason Lei} (Angle 3): the configurable LLM agent, the backbone pilot, the archive search with its three arms and the meta-agent.
+\item \textbf{Sanah Shrivastav} (Angle 4): the text-world-model adapter in Word2World's protocol, trajectory logging, teacher-forced and targeted replay, and the behaviour analysis.
+\end{itemize}
+All members contributed to the report.
+
+\section{Code}
+The codebase, with frozen configurations, all run logs, analysis scripts, and the scripts that rebuild every table and figure in this report, is at \url{https://github.com/lei-json/cse595-twm-agent-search}.
+
+\section*{Use of AI Assistants}
+The study code was implemented with the help of Claude Code, and this report was drafted with AI writing assistance. The authors designed the study, made every methodological decision, ran the experiments and checked the reported numbers against the logs. All numbers come from scripts that read the committed run logs.
+
+\bibliography{custom}
+
+\appendix
+
+\section{Simulator Validation Details}
+\label{app:twm}
+
+\paragraph{Next-state accuracy.} On Word2World's TextWorld test split (173 conversations, 1,993 prefix predictions, exact match after stripping whitespace), the served Qwen2.5-7B checkpoint scores 62.3\% overall. Accuracy is 0.97--0.99 at steps 1--2, 0.91 at step 4 and 0.39--0.53 at steps 5--9. We inspected the mismatches in 40 conversations. Most are paraphrases of TextWorld's randomized room descriptions (``\textit{You find yourself in a living room}'' vs.\ ``\textit{Well I'll be, you are in the place we're calling the living room}''), which Word2World also notes make exact match a conservative lower bound. Some are real errors, such as answering the winning move ``put milk on stove'' with ``\textit{That's not a verb I recognise}''.
+
+\paragraph{Win marking by checkpoint.} Table~\ref{tab:checkpoints} collects every win-marking test we ran. The Qwen checkpoint behaves differently under teacher forcing and free running. Fed real observations, it rarely marks a win (19\% of the test split's winning steps; 0/10 oracle walkthroughs on \texttt{tw-simple}). Running on its own outputs, it marks wins readily (10/10 walkthroughs) and, with our agents, far more often than the real engine. The Llama checkpoint marks wins in both modes. The study uses free running, the mode of Word2World's agent experiments.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Test & Qwen-7B & Llama-8B \\
+\midrule
+W2W test split: exact match & 62.3\% & 71.8\% \\
+\quad (paper) & (70.60\%) & (70.45\%) \\
+W2W test: \texttt{[SUCCESS]} on win steps & 32/171 & 171/171 \\
+\texttt{custom} games: free-run wins & 0/44 & -- \\
+\texttt{custom} games: teacher-forced wins & 11/20 & 0/38 \\
+\texttt{tw-simple} walkthrough: free-run & 10/10 & 10/10 \\
+\texttt{tw-simple} walkthrough: teacher-forced & 0/10 & 10/10 \\
+\bottomrule
+\end{tabular}}
+\caption{Win-marking behaviour of the two released Word2World TextWorld checkpoints.}
+\label{tab:checkpoints}
+\end{table}
+
+\section{Prompts}
+\label{app:prompts}
+
+\paragraph{Agent system prompt.} \textit{You are an agent playing a text adventure game (TextWorld). Each turn you read the latest observation and issue exactly one command.} It then lists the valid command forms (\texttt{look}, \texttt{inventory}, \texttt{go <north|south|east|west>}, \texttt{examine}, \texttt{take [from]}, \texttt{drop}, \texttt{put \ldots\ on}, \texttt{insert \ldots\ into}, \texttt{open}, \texttt{close}, \texttt{unlock/lock \ldots\ with}, \texttt{eat}), followed by \textit{Use object names exactly as they appear in the observations. The game is won only by completing the goal; saying you are done does not win.} If set, the design's strategy is appended as \textit{Strategy: \ldots}.
+
+\paragraph{Step prompt.} Goal; starting observation; plan (planning); notepad (memory); up to 3 lessons (reflection); the last 8 command/observation pairs; current observation. With ReAct the agent is asked to reply in the format \textit{Thought: <brief reasoning> / Action: <one command>}, keeping the Thought to one or two sentences. Otherwise it gives the command directly. The command is the text after the last \texttt{Action:}. If none can be parsed, the agent falls back to \texttt{look}, which happened in 6 of the study's roughly 30,000 agent steps.
+
+\paragraph{Module prompts.} \emph{Planning}: ``write a short numbered plan (at most 6 steps) of the commands or subgoals needed to complete the goal''. \emph{Reflection} (triggered by a rejected command, or an unchanged observation after a command other than look/inventory): ``Write ONE short sentence: a lesson that avoids repeating this mistake''. \emph{Memory}: ``Write the updated notepad exactly as: Location: <room>. Carrying: <items, or nothing>''. \emph{Validity rewrite}: ``Rewrite it as ONE valid command with the same intent''.
+
+\paragraph{Meta-agent.} The system prompt describes it as an expert designer of LLM agents for TextWorld that responds only with JSON. The user prompt gives the design schema and the archive (module switches, strategy and the arm's score, best first; nothing else), and asks for exactly 4 new designs, distinct from each other and from the archive, that are expected to beat the archive's best. Invalid or duplicate proposals are rejected and re-requested (up to 5 attempts; none were needed).
+
+\section{Angle 3 Designs}
+\label{app:angle3}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+Design & P R F M V & sim & hidden real \\
+\midrule
+d01 / d03 / d06 / d09 & (Table~\ref{tab:designs}) & .67/.20/.73/.60 & .13/.13/.00/.07 \\
+g1-1 & -- \cmark\ \cmark\ \cmark\ \cmark & .20 & .00 \\
+g1-2 & -- \cmark\ -- \cmark\ \cmark & .33 & .00 \\
+g1-3 & -- \cmark\ \cmark\ -- \cmark & .47 & .13 \\
+g1-4 (final) & -- \cmark\ -- \cmark\ -- & \textbf{.80} & .07 \\
+g2-1 & \cmark\ \cmark\ -- \cmark\ -- & .47 & .07 \\
+g2-2 & -- \cmark\ \cmark\ \cmark\ -- & .60 & .07 \\
+g2-3 & -- \cmark\ -- \cmark\ \cmark & .53 & .07 \\
+g2-4 & \cmark\ \cmark\ \cmark\ -- -- & .60 & .13 \\
+g3-1 & -- \cmark\ -- \cmark\ \cmark & .60 & .07 \\
+g3-2 & \cmark\ \cmark\ -- \cmark\ -- & \textbf{.80} & .13 \\
+g3-3 & -- \cmark\ \cmark\ \cmark\ \cmark & .47 & .13 \\
+g3-4 & \cmark\ -- -- \cmark\ \cmark & .67 & .13 \\
+\bottomrule
+\end{tabular}
+\caption{Sim-arm designs, their simulated score (what the search saw) and hidden real score on the same 15 games. g3-2 ties g1-4 in simulation; the earlier one is kept.}
+\label{tab:angle3}
+\end{table}
+
+The real arm's 12 proposals often switched on every module (5 of 12) and wrote longer, procedural strategies (``\textit{enumerate all objects in the current room \ldots\ create a checklist of required items}''); their real scores were 0.00--0.13 (mean 0.05). The random arm's 12 designs scored 0.00--0.13 (mean 0.03). Ten of the sim arm's 12 proposals kept the memory module of its favourite initial design d06.
+
+\section{Example: one game in both engines}
+\label{app:example}
+
+Design d01, search seed 2012 (goal: \textit{a grilled half of a bag of chips}). In the real game the key is in the chest drawer and the chips are in the garden, three rooms away; the oracle walkthrough has 12 commands.
+
+\noindent\textbf{Simulator} (won in 6 commands):
+\begin{enumerate}[label=\arabic*.]
+\item \texttt{open chest drawer} $\to$ \textit{You open the chest drawer, revealing a note.}
+\item \texttt{open antique trunk} $\to$ \textit{\ldots revealing a bell pepper.}
+\item \texttt{go east} $\to$ \textit{-= Kitchen =- \ldots} (through the locked door)
+\item \texttt{open refrigerator} $\to$ \textit{\ldots a half of a bag of chips and a milk.}
+\item \texttt{take half of a bag of chips}
+\item \texttt{put half of a bag of chips on stove} $\to$ \textit{\ldots *** The End *** You scored 3 out of a possible 3} \texttt{[SUCCESS]}
+\end{enumerate}
+\noindent\textbf{Real engine} (lost, budget): \texttt{open chest drawer} $\to$ \textit{\ldots revealing an old key}; \texttt{take old key}; the agent then examines the trunk repeatedly, looking for the chips there, and finally tries \texttt{go east} $\to$ \textit{You have to open the wooden door first}, then \texttt{open wooden door} $\to$ \textit{You have to unlock the wooden door with the old key first}, and runs out of steps. Replaying the simulator's six commands in the real engine also fails: \texttt{go east} is blocked by the closed, locked door.
+
+\section{Reproducibility}
+\label{app:repro}
+Seeds, constants and design files are frozen in the repository and hashed into every run manifest. Every runner is resumable and refuses to resume if a frozen field changed. All analyses of the study runs (\texttt{scripts/analyze\_angle1.py}, \texttt{analyze\_angle2.py}, \texttt{analyze\_heldout.py}, \texttt{run\_angle4.py}, \texttt{cost\_summary.py}) and this paper's extra analyses and figures (\texttt{paper/analysis/report\_extras.py}, \texttt{make\_figures.py}) run offline on a laptop from the committed logs and reproduce every number in \S\ref{sec:design} and \S\ref{sec:results}. The diagnostic numbers of \S\ref{sec:gamefamily} and Appendix~\ref{app:twm} (the \texttt{custom}-game and walkthrough tests, the goal-wording check and the Llama checkpoint's accuracy) come from short diagnostic runs during the GPU session; they are recorded in the project log but their raw outputs were not kept, except the Qwen validation run. Before the real runs, the full pipeline was smoke-tested twice: once offline with an oracle simulator, which gave $\tau_b=1$, zero regret and zero disagreement, as expected for a perfect simulator, and once at tiny scale with the real models.
+
+\end{document}

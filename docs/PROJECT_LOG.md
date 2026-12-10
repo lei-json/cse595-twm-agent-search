@@ -759,3 +759,132 @@ bash scripts/smoke_test.sh clean; rm -rf runs/zz_oracle runs/zz_live_agent*
 ```
 The offline checks are deterministic: same games, same oracle behaviour. Live LLM results depend on the model
 and its quantization.
+
+## 2026-12-10: Final report, started (ACL format, academic-pipeline skill)
+
+**Progress**
+- The final report is being written from scratch in `paper/` (ACL final-version format, 4 authors, so a cap of
+  7 + 4 = 11 pages excluding references and appendix). The old `deliverables/` report and git history were
+  deliberately not consulted (user instruction). The presented slides (`Claude outputs/32-slides.pdf`) were
+  read for consistency only.
+- Pipeline: ARS academic-pipeline, entered at Stage 2 (WRITE); non-mandatory checkpoints auto-continue
+  (user decision).
+
+**Implementation**
+- `paper/analysis/report_extras.py` → `paper/analysis/report_extras.json`: extra analyses recomputed from
+  `runs/` only (run: `uv run python paper/analysis/report_extras.py`). It pools the 360 paired games of
+  `angle1_search` + `angle2_fresh` (12 designs × 30 seeds).
+
+**Analysis** (new numbers, all from the script above)
+- 30 games per design: τ_b = −0.55 [−0.65, −0.03], so the CI now excludes 0. Regret is 0.13 [0.04, 0.27],
+  disagreement 0.54 [0.43, 0.64], and the mean sim − real gap +0.39 [+0.23, +0.55].
+- Game-level wins (360 pairs): 188 simulated wins, of which only 21 are real wins, so precision is 0.11 and
+  recall of real wins 0.45. φ = −0.06.
+- Subgoal reach (real vs sim): took the key 0.98 vs 0.00; unlocked the door 0.89 vs 0.01; reached the kitchen
+  0.88 vs 1.00; put food on the stove or bbq 0.14 vs 0.51; won 0.13 vs 0.52.
+- Step 1: in all 352 pairs where the agent's first action was identical in both engines, the first
+  observation differed. The real one mentions the key in 184 of them; the simulator's never does (it reveals
+  "a note").
+- Winning final action "… on bbq": 48 simulated wins, 0 real wins. The real goal needs the stove.
+- Confirmed exploits (48/50): all 48 never took the key, and 47 never unlocked the door.
+- Mechanism: the **detailed** goal (Word2World's training format) spells out the hidden state (key location,
+  food location); the brief goal doesn't. Checked with `tw-make tw-simple --goal detailed --seed 2000`.
+- Angle 3 sim arm: τ_b(sim, hidden real) over the 16 designs = 0.13. Mean sim 0.55 vs hidden real 0.08.
+- Held-out cost: the sim arm's final design makes 36.8 agent calls per game vs d01's 19.0 (1.9×).
+
+**Decisions**
+- The user chose the recomputed numbers over the slide numbers wherever they differ (step-1 divergence
+  352/352, not 345/360; bbq wins 48, not 47).
+- The report must be fully detailed; the slides were a 4-minute summary (user).
+
+## 2026-12-10: Final report, first draft (Stage 2) and integrity check (Stage 2.5)
+
+**Progress**
+- First full draft: `paper/main.tex` (ACL `final` option, authors in the order the user gave). Built with
+  `cd paper && tectonic -X compile main.tex`. Main text ≈ 8.3 pages (cap 11); 12 pages including
+  references and appendices A–E.
+- Figures redrawn for print: `paper/analysis/make_figures.py` → `paper/figures/fig_angle{1,2,3}.pdf` and
+  `fig_angle4_subgoals.pdf`. Palette validated with the dataviz checker.
+- ACL style files (`acl.sty`, `acl_natbib.bst`) copied from github.com/acl-org/acl-style-files (master).
+
+**Analysis** (added to `paper/analysis/report_extras.py`)
+- Real step 1 reveals the key in 179/352 pairs (the earlier 184 also counted "unlock … with the old key first");
+  the simulator reveals "a note" in 319/352 and never mentions a key.
+- Mean length of won games over the 360 pooled games: real 15.3, sim 10.6.
+- Behaviour inside the simulator with **search-generated designs only** (the 60 copied initial-archive games
+  removed; they overlapped with the hand-written group): length 15.3, repeated 4.7%, rejected 13.7%.
+- Seed 2012's chips are in the garden, not the kitchen; real games have 6 rooms (bathroom included).
+- Teacher-forced replay: 55 of the 57 success-label errors are false wins. Study runs: 6 parse failures in
+  30,177 agent steps.
+
+**Implementation: integrity check (Stage 2.5)**
+- An independent subagent checked ~360 claims against `runs/` (read-only; no `deliverables/`, no git history).
+  It found 0 critical, 6 major and 12 minor issues, and all 18 were fixed:
+  - "inverted" ranking → "negatively related", since the CI at 15 games includes 0;
+  - causal "the cause is hidden state" → "the evidence points to";
+  - behaviour groups overlapped;
+  - "twice the inference cost" → 1.9× agent calls;
+  - "never report a win" → Qwen free-running only;
+  - the reproducibility claim now separates the GPU-session diagnostics, whose raw outputs are not in `runs/`;
+  - plus rounding and wording.
+- References: 24/29 verified on the Semantic Scholar API, the other 5 by web search. Fixed:
+  - Reflexion was missing the author Edward Berman;
+  - Skalse et al.'s NeurIPS title is "Reward *Gaming*";
+  - Hao et al.'s author names and DOI now follow the ACL Anthology.
+
+**Open questions**
+- [ ] Which member owned which angle (A–D), for an author-contributions statement?
+- [ ] The hand-check sample `runs/angle4_replay/handcheck_sample.csv` is still unlabelled (Member D). The
+      paper states the bins are not hand-validated.
+
+## 2026-12-10: Final report, paused at the Stage 2.5 checkpoint
+
+**Decisions**
+- The user paused the pipeline after the integrity check to read `paper/main.pdf` before the simulated peer
+  review (Stage 3).
+- The user wants an author-contributions statement, but the member-to-angle mapping hasn't been given yet.
+
+**Next steps**
+- Get the A–D mapping, add the contributions statement, then run Stage 3 (5-reviewer review) → revision →
+  re-review → final integrity check → final PDF. The four overfull tables (Tables 2, 4 and 7, and appendix
+  Table 8) get fixed during revision.
+
+## 2026-12-10: Final report restructured to the instructor's required sections
+
+**Progress**
+- The course requires 9 sections. The draft lacked Division of Work and a codebase URL, had no explicit
+  comparison with published results, and had no "what we learned" part. Changes in `paper/main.tex`:
+  - "Study Design" → **Approach**; "Results" → **Evaluation**;
+  - the game-family section moved into Evaluation as §4.1 "Configuration: game family and goal wording";
+  - new §4.7 **Comparison with published results** (Table 8), against Word2World's Tables 1–2;
+  - Discussion gained a **What we learned** paragraph (5 lessons); Limitations is now §5.1;
+  - new §7 **Division of Work** and §8 **Code** (the URL is also in the introduction);
+  - the four overfull tables are fixed with `\resizebox`.
+- Main text ≈ 9.6 pages (cap 11); 13 pages with references and appendices.
+
+**Analysis**
+- Word2World's published TextWorld numbers, verified from arXiv 2512.18832v2 (HTML):
+  - Table 1 exact match: Qwen 70.60, Llama 70.45, GPT-5 44.27, Claude Sonnet 4.5 49.12.
+  - Table 2, average over 7 prompted agents with the detailed goal: Real 99.47; in the world model 99.92 (Qwen)
+    and 96.73 (Llama); world-model plans executed for real 91.58 and 87.59.
+
+**Decisions**
+- Code link = origin, `https://github.com/lei-json/cse595-twm-agent-search` (user).
+- Member A = Sri Satya Vinay Venneti, inferred from Session 1; A also ran the evals on the GPU (user).
+
+**Open questions**
+- [x] Names for Members B, C and D (red placeholders in §7). Answered 2026-12-10: B = Aiden Dsouza, C = Jason Lei, D = Sanah Shrivastav.
+- [ ] The origin repo returns HTTP 404 to anonymous visitors (private). It must be made public, or the graders
+      added, before submission.
+
+## 2026-12-10: Division of Work names filled in
+
+**Decisions**
+- Member names from the user: A = Sri Satya Vinay Venneti (who also ran the GPU evals), B = Aiden Dsouza,
+  C = Jason Lei, D = Sanah Shrivastav. §7 of `paper/main.tex` is updated; no placeholders remain.
+- §7's per-member duties follow the proposal's plan, and the user hasn't objected to them.
+
+**Next steps**
+- Continue the pipeline when the user says so: Stage 3 (simulated 5-reviewer review) → revision → re-review
+  → final integrity check → final PDF.
+- Make the origin repository public, or give the graders access.
