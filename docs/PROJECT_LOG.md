@@ -1217,3 +1217,18 @@ and its quantization.
 
 **Next steps**
 - Upload the changed `paper/main.tex` to Overleaf (the line in the Reproducibility appendix).
+
+## 2026-12-16: Two planning PDFs removed from submission
+
+**Progress**
+- `submission` no longer has `docs/CSE 595 Project Proposal — Explained from Scratch.pdf` or
+  `docs/CSE 595 — Team Execution Plan, Models and Platforms.pdf` (user's request). `full-study` keeps them.
+- `README.md` (submission) now links only the project proposal PDF.
+- The deletion was amended into the single root commit: `submission` is now `1fd3803` locally, while origin still
+  has `44e39c0` (with the PDFs).
+
+**Open questions**
+- [ ] Force-push `submission` to origin (replaces `44e39c0`, pushed earlier today), or add the deletion as a
+  second commit on top instead?
+- Code comments that cite the removed PDFs (`tests/test_stats.py` lines 13 and 47, `llm/client.py` line 131) were
+  left as they are.
