@@ -1,0 +1,14 @@
+   arm  generation  best_score  best_hidden_real
+random           0       0.133               NaN
+random           1       0.133               NaN
+random           2       0.133               NaN
+random           3       0.133               NaN
+  real           0       0.133               NaN
+  real           1       0.133               NaN
+  real           2       0.133               NaN
+  real           3       0.133               NaN
+   sim           0       0.733             0.000
+   sim           1       0.800             0.067
+   sim           2       0.800             0.067
+   sim           3       0.800             0.067
+saved /root/cse595/figures/figure3.png / .pdf

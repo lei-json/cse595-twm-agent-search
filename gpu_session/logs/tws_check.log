@@ -1,0 +1,45 @@
+zz_twsimple_check: 1 designs x 20 seeds x ['real', 'sim'] -> 40 episodes to play (0 already logged), 20 at a time
+[1/40] d01 seed=1001 real: won=True end=won steps=8 (14.7s) | 237 games/h, ETA 9m52s
+[2/40] d01 seed=1008 real: won=True end=won steps=8 (16.5s) | 425 games/h, ETA 5m21s
+[3/40] d01 seed=1006 real: won=True end=won steps=9 (18.7s) | 563 games/h, ETA 3m56s
+[4/40] d01 seed=1005 real: won=True end=won steps=12 (26.6s) | 532 games/h, ETA 4m03s
+[5/40] d01 seed=1007 real: won=True end=won steps=10 (26.7s) | 661 games/h, ETA 3m10s
+[6/40] d01 seed=1002 real: won=True end=won steps=12 (27.6s) | 769 games/h, ETA 2m39s
+[7/40] d01 seed=1001 sim: won=True end=won steps=8 (28.8s) | 876 games/h, ETA 2m15s
+[8/40] d01 seed=1009 real: won=True end=won steps=12 (28.3s) | 999 games/h, ETA 1m55s
+[9/40] d01 seed=1004 real: won=True end=won steps=13 (29.1s) | 1095 games/h, ETA 1m41s
+[10/40] d01 seed=1008 sim: won=True end=won steps=8 (30.1s) | 1194 games/h, ETA 1m30s
+[11/40] d01 seed=1003 real: won=True end=won steps=13 (29.9s) | 1303 games/h, ETA 1m20s
+[12/40] d01 seed=1000 real: won=True end=won steps=13 (30.5s) | 1396 games/h, ETA 1m12s
+[13/40] d01 seed=1006 sim: won=True end=won steps=9 (34.3s) | 1364 games/h, ETA 1m11s
+[14/40] d01 seed=1007 sim: won=True end=won steps=10 (38.8s) | 1299 games/h, ETA 1m12s
+[15/40] d01 seed=1010 real: won=True end=won steps=9 (24.8s) | 1350 games/h, ETA 1m06s
+[16/40] d01 seed=1000 sim: won=True end=won steps=11 (46.5s) | 1240 games/h, ETA 1m09s
+[17/40] d01 seed=1011 real: won=True end=won steps=12 (28.4s) | 1286 games/h, ETA 1m04s
+[18/40] d01 seed=1012 real: won=True end=won steps=8 (20.8s) | 1350 games/h, ETA 0m58s
+[19/40] d01 seed=1014 real: won=True end=won steps=8 (20.5s) | 1365 games/h, ETA 0m55s
+[20/40] d01 seed=1003 sim: won=True end=won steps=12 (50.4s) | 1429 games/h, ETA 0m50s
+[21/40] d01 seed=1002 sim: won=True end=won steps=12 (50.9s) | 1484 games/h, ETA 0m46s
+[22/40] d01 seed=1009 sim: won=True end=won steps=12 (51.0s) | 1552 games/h, ETA 0m41s
+[23/40] d01 seed=1005 sim: won=True end=won steps=12 (51.1s) | 1619 games/h, ETA 0m37s
+[24/40] d01 seed=1004 sim: won=True end=won steps=13 (51.4s) | 1682 games/h, ETA 0m34s
+[25/40] d01 seed=1016 real: won=True end=won steps=9 (20.5s) | 1643 games/h, ETA 0m32s
+[26/40] d01 seed=1013 real: won=True end=won steps=12 (26.8s) | 1683 games/h, ETA 0m29s
+[27/40] d01 seed=1012 sim: won=True end=won steps=8 (29.3s) | 1694 games/h, ETA 0m27s
+[28/40] d01 seed=1017 real: won=True end=won steps=8 (18.2s) | 1732 games/h, ETA 0m24s
+[29/40] d01 seed=1010 sim: won=True end=won steps=9 (42.0s) | 1772 games/h, ETA 0m22s
+[30/40] d01 seed=1014 sim: won=True end=won steps=8 (28.8s) | 1832 games/h, ETA 0m19s
+[31/40] d01 seed=1015 real: won=True end=won steps=13 (28.9s) | 1884 games/h, ETA 0m17s
+[32/40] d01 seed=1018 real: won=True end=won steps=9 (18.4s) | 1745 games/h, ETA 0m16s
+[33/40] d01 seed=1017 sim: won=True end=won steps=8 (24.7s) | 1670 games/h, ETA 0m15s
+[34/40] d01 seed=1011 sim: won=True end=won steps=12 (47.0s) | 1653 games/h, ETA 0m13s
+[35/40] d01 seed=1016 sim: won=True end=won steps=9 (35.3s) | 1699 games/h, ETA 0m10s
+[36/40] d01 seed=1013 sim: won=True end=won steps=12 (46.0s) | 1733 games/h, ETA 0m08s
+[37/40] d01 seed=1018 sim: won=True end=won steps=9 (28.2s) | 1748 games/h, ETA 0m06s
+[38/40] d01 seed=1019 real: won=True end=won steps=13 (26.3s) | 1791 games/h, ETA 0m04s
+[39/40] d01 seed=1015 sim: won=True end=won steps=13 (49.3s) | 1749 games/h, ETA 0m02s
+[40/40] d01 seed=1019 sim: won=True end=won steps=12 (35.0s) | 1688 games/h, ETA 0m00s
+design_id  S_real  n_real  S_sim  n_sim
+      d01     1.0    20.0    1.0   20.0
+tables written to /root/cse595/runs/zz_twsimple_check
+TWS_EXIT=0

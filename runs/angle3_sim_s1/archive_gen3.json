@@ -1,0 +1,210 @@
+[
+  {
+    "design": {
+      "id": "d01",
+      "planning": false,
+      "react": true,
+      "reflection": false,
+      "memory": false,
+      "validity_check": false,
+      "strategy": ""
+    },
+    "score": 0.6666666666666666,
+    "generation": 0
+  },
+  {
+    "design": {
+      "id": "d03",
+      "planning": true,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Open containers before leaving a room."
+    },
+    "score": 0.2,
+    "generation": 0
+  },
+  {
+    "design": {
+      "id": "d06",
+      "planning": false,
+      "react": true,
+      "reflection": false,
+      "memory": true,
+      "validity_check": false,
+      "strategy": ""
+    },
+    "score": 0.7333333333333333,
+    "generation": 0
+  },
+  {
+    "design": {
+      "id": "d09",
+      "planning": false,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": false,
+      "strategy": ""
+    },
+    "score": 0.6,
+    "generation": 0
+  },
+  {
+    "design": {
+      "id": "sim-s1-g1-1",
+      "planning": false,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Always examine the current room before taking any action and keep a running list of objects seen."
+    },
+    "score": 0.2,
+    "generation": 1
+  },
+  {
+    "design": {
+      "id": "sim-s1-g1-2",
+      "planning": false,
+      "react": true,
+      "reflection": false,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Pick up any visible items immediately, then focus on moving toward the goal."
+    },
+    "score": 0.3333333333333333,
+    "generation": 1
+  },
+  {
+    "design": {
+      "id": "sim-s1-g1-3",
+      "planning": false,
+      "react": true,
+      "reflection": true,
+      "memory": false,
+      "validity_check": true,
+      "strategy": "After a failed step, write a brief lesson and adjust the next action; rely on on\u2011the\u2011fly observations instead of a persistent notepad."
+    },
+    "score": 0.4666666666666667,
+    "generation": 1
+  },
+  {
+    "design": {
+      "id": "sim-s1-g1-4",
+      "planning": false,
+      "react": true,
+      "reflection": false,
+      "memory": true,
+      "validity_check": false,
+      "strategy": "Maintain a concise mental plan of needed objects and locations, but skip formal planning and validity checks to save steps."
+    },
+    "score": 0.8,
+    "generation": 1
+  },
+  {
+    "design": {
+      "id": "sim-s1-g2-1",
+      "planning": true,
+      "react": true,
+      "reflection": false,
+      "memory": true,
+      "validity_check": false,
+      "strategy": "Generate a brief 2\u2011step plan at start, then after each action update the plan locally; keep a simple notepad of location and items, and always prepend Thought before Action."
+    },
+    "score": 0.4666666666666667,
+    "generation": 2
+  },
+  {
+    "design": {
+      "id": "sim-s1-g2-2",
+      "planning": false,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": false,
+      "strategy": "After any failed action write a one\u2011sentence lesson and immediately adjust the next move; maintain a live inventory/location log to avoid redundant picks."
+    },
+    "score": 0.6,
+    "generation": 2
+  },
+  {
+    "design": {
+      "id": "sim-s1-g2-3",
+      "planning": false,
+      "react": true,
+      "reflection": false,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Validate every command against the grammar, rewrite if needed, while keeping a minimal notepad of key objects; skip upfront planning to conserve steps."
+    },
+    "score": 0.5333333333333333,
+    "generation": 2
+  },
+  {
+    "design": {
+      "id": "sim-s1-g2-4",
+      "planning": true,
+      "react": true,
+      "reflection": true,
+      "memory": false,
+      "validity_check": false,
+      "strategy": "Create an initial high\u2011level plan, reflect after any mistake with a concise lesson, but rely on on\u2011the\u2011fly observations instead of a persistent notepad."
+    },
+    "score": 0.6,
+    "generation": 2
+  },
+  {
+    "design": {
+      "id": "sim-s1-g3-1",
+      "planning": false,
+      "react": true,
+      "reflection": false,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Skip upfront planning, but after each observation update a persistent location/inventory log and run a grammar check on every generated command to avoid invalid moves."
+    },
+    "score": 0.6,
+    "generation": 3
+  },
+  {
+    "design": {
+      "id": "sim-s1-g3-2",
+      "planning": true,
+      "react": true,
+      "reflection": false,
+      "memory": true,
+      "validity_check": false,
+      "strategy": "Create a brief 2\u2011step high\u2011level plan before acting, keep a live notepad of where you are and what you hold, and always prepend Thought for transparent reasoning."
+    },
+    "score": 0.8,
+    "generation": 3
+  },
+  {
+    "design": {
+      "id": "sim-s1-g3-3",
+      "planning": false,
+      "react": true,
+      "reflection": true,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "When an action fails, write a one\u2011sentence lesson, rewrite the command using validity checks, and rely on a constantly updated inventory/location log to guide the next move."
+    },
+    "score": 0.4666666666666667,
+    "generation": 3
+  },
+  {
+    "design": {
+      "id": "sim-s1-g3-4",
+      "planning": true,
+      "react": false,
+      "reflection": false,
+      "memory": true,
+      "validity_check": true,
+      "strategy": "Generate a concise 3\u2011step plan at the start, maintain a notepad of current room and items, and enforce grammar validation on every command; omit Thought\u2011Action wrappers to save steps."
+    },
+    "score": 0.6666666666666666,
+    "generation": 3
+  }
+]

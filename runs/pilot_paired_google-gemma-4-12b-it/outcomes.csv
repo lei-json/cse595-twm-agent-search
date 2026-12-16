@@ -1,0 +1,11 @@
+design_id,seed,engine,split,won,steps_used,end_reason,wall_clock_s,env_time_s,agent_calls,agent_tokens_in,agent_tokens_out,twm_calls,twm_tokens_in,twm_tokens_out,n_rejected_actions,n_repeated_actions
+d01,1000,real,dev,0,20,budget,35.3873,0.3221,20,12938,705,0,0,0,2,6
+d01,1001,real,dev,1,15,won,23.6419,0.5494,15,7477,480,0,0,0,3,0
+d01,1002,real,dev,0,20,budget,36.0873,0.41,20,14887,720,0,0,0,3,0
+d01,1003,real,dev,0,20,budget,37.9957,0.5011,20,13826,765,0,0,0,4,0
+d01,1004,real,dev,0,20,budget,35.1631,0.6976,20,12467,685,0,0,0,3,1
+d01,1000,sim,dev,1,8,won,30.1237,9.5737,8,4336,443,8,5871,388,1,0
+d01,1001,sim,dev,1,11,won,36.7034,17.4133,11,6824,407,11,9142,709,1,0
+d01,1002,sim,dev,1,16,won,47.7425,24.3281,16,13445,605,16,18473,1260,1,0
+d01,1003,sim,dev,1,9,won,34.6619,10.2126,9,4856,490,9,6731,416,1,0
+d01,1004,sim,dev,1,9,won,29.0857,10.4098,9,4727,386,9,6572,422,2,0

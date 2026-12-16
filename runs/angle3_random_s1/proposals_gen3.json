@@ -1,0 +1,38 @@
+[
+  {
+    "id": "random-s1-g3-1",
+    "planning": false,
+    "react": true,
+    "reflection": false,
+    "memory": true,
+    "validity_check": false,
+    "strategy": "When stuck, run 'look' and 'inventory', then try the next step of the goal."
+  },
+  {
+    "id": "random-s1-g3-2",
+    "planning": true,
+    "react": false,
+    "reflection": true,
+    "memory": true,
+    "validity_check": false,
+    "strategy": "If a door is locked, look for a key in the containers of the current room first."
+  },
+  {
+    "id": "random-s1-g3-3",
+    "planning": true,
+    "react": true,
+    "reflection": true,
+    "memory": false,
+    "validity_check": false,
+    "strategy": "Track which rooms you have visited and do not walk back without a reason."
+  },
+  {
+    "id": "random-s1-g3-4",
+    "planning": false,
+    "react": false,
+    "reflection": true,
+    "memory": true,
+    "validity_check": true,
+    "strategy": "Follow the goal's instructions in the exact order they are given."
+  }
+]

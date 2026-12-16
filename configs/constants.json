@@ -1,0 +1,11 @@
+{
+  "_comment": "Frozen Step-0 constants. Changing any value invalidates every score collected before the change. 2026-11-29 (team decision, before any real result): games switched from tw-make custom (world_size 5, nb_objects 10, quest length 3-5, theme house) to tw-make tw-simple, the game family the Word2World simulator was trained on.",
+  "step_budget": 20,
+  "temperature": 0,
+  "history_window": 8,
+  "tw_make": {
+    "challenge": "tw-simple",
+    "rewards": "balanced",
+    "goal": "brief"
+  }
+}

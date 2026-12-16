@@ -1,0 +1,9 @@
+{
+  "id": "e01",
+  "planning": false,
+  "react": true,
+  "reflection": false,
+  "memory": true,
+  "validity_check": false,
+  "strategy": "Follow the goal's instructions in the exact order they are given."
+}

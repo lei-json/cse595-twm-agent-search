@@ -1,0 +1,5 @@
+  engine  n_games  success_rate  mean_steps_used  mean_wall_clock_s  mean_env_time_s  mean_agent_calls  mean_agent_tokens_in  mean_twm_calls  mean_twm_tokens_in  mean_twm_tokens_out
+    real  1025.00          0.10            19.55             141.81             0.34             34.14              15992.42            0.00                0.00                 0.00
+     sim   545.00          0.53            15.12             159.21            27.56             24.06              13318.93           15.12            16863.26               992.57
+sim/real     0.53          5.16             0.77               1.12            81.48              0.70                  0.83             NaN                 NaN                  NaN
+wrote /root/cse595/runs/cost_summary.csv (12 rows) and /root/cse595/runs/cost_by_engine.csv

@@ -1,0 +1,25 @@
+zz_twmcheck_qwen: 1 designs x 20 seeds x ['sim'] -> 20 episodes to play (0 already logged), 20 at a time
+[1/20] d01 seed=1010 sim: won=False end=budget steps=20 (60.4s) | 60 games/h, ETA 19m07s
+[2/20] d01 seed=1018 sim: won=False end=budget steps=20 (69.6s) | 103 games/h, ETA 10m26s
+[3/20] d01 seed=1008 sim: won=False end=budget steps=20 (80.4s) | 134 games/h, ETA 7m35s
+[4/20] d01 seed=1011 sim: won=False end=budget steps=20 (86.3s) | 167 games/h, ETA 5m45s
+[5/20] d01 seed=1003 sim: won=False end=budget steps=20 (89.9s) | 200 games/h, ETA 4m29s
+[6/20] d01 seed=1004 sim: won=False end=budget steps=20 (92.4s) | 234 games/h, ETA 3m35s
+[7/20] d01 seed=1015 sim: won=False end=budget steps=20 (94.1s) | 268 games/h, ETA 2m54s
+[8/20] d01 seed=1007 sim: won=False end=budget steps=20 (95.9s) | 300 games/h, ETA 2m23s
+[9/20] d01 seed=1017 sim: won=False end=budget steps=20 (98.3s) | 330 games/h, ETA 2m00s
+[10/20] d01 seed=1016 sim: won=False end=budget steps=20 (98.5s) | 366 games/h, ETA 1m38s
+[11/20] d01 seed=1000 sim: won=False end=budget steps=20 (105.0s) | 377 games/h, ETA 1m25s
+[12/20] d01 seed=1009 sim: won=False end=budget steps=20 (109.7s) | 394 games/h, ETA 1m13s
+[13/20] d01 seed=1019 sim: won=False end=budget steps=20 (114.0s) | 411 games/h, ETA 1m01s
+[14/20] d01 seed=1014 sim: won=False end=budget steps=20 (114.1s) | 442 games/h, ETA 0m48s
+[15/20] d01 seed=1002 sim: won=False end=budget steps=20 (114.5s) | 472 games/h, ETA 0m38s
+[16/20] d01 seed=1012 sim: won=False end=budget steps=20 (115.2s) | 500 games/h, ETA 0m28s
+[17/20] d01 seed=1001 sim: won=False end=budget steps=20 (115.8s) | 529 games/h, ETA 0m20s
+[18/20] d01 seed=1013 sim: won=False end=budget steps=20 (119.2s) | 543 games/h, ETA 0m13s
+[19/20] d01 seed=1006 sim: won=False end=budget steps=20 (120.1s) | 569 games/h, ETA 0m06s
+[20/20] d01 seed=1005 sim: won=False end=budget steps=20 (120.8s) | 596 games/h, ETA 0m00s
+design_id  S_real  n_real  S_sim  n_sim
+      d01     NaN       0    0.0   20.0
+tables written to /root/cse595/runs/zz_twmcheck_qwen
+QWEN_SIM_EXIT=0

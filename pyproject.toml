@@ -1,0 +1,27 @@
+[project]
+name = "cse595-twm-agent-search"
+version = "0.1.0"
+description = "Can text world models reliably guide automated agent design? A TextWorld measurement study."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "openai>=3.60.0",
+    "pandas>=3.1.1",
+    "scipy>=1.18.1",
+    "textworld>=1.7.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore:Game .* is not fully supported:UserWarning"]
+markers = [
+    "integration: needs TextWorld (tw-make) installed; generates a real game",
+]

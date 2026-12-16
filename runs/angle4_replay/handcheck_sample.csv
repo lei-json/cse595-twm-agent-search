@@ -1,0 +1,197 @@
+design_id,seed,step,action,real_obs,twm_obs,real_won,twm_won,rule_bins,hand_label
+d05,2009,8,examine antique trunk,"The antique trunk looks strong, and impossible to break. It is open.",The antique trunk is empty.,False,False,other_text_mismatch,
+d06,2000,17,examine stove,The stove is undependable.,", exasperated
+
+The stove is ordinary. The stove appears to be empty.",False,False,other_text_mismatch,
+d07,2014,3,examine antique trunk,"The antique trunk looks strong, and impossible to crack. It is open.
+
+In the antique trunk is an old key.","The antique trunk looks strong, and impossible to destroy. You can't see inside it because the lid's in your way.",False,False,object_inventory_error,
+d07,2009,5,examine antique trunk,"The antique trunk looks strong, and impossible to break. It is open.",The antique trunk is empty.,False,False,other_text_mismatch,
+d06,2004,11,examine chest drawer,"The chest drawer looks strong, and impossible to destroy. You can see inside it.","*** The End ***
+
+You scored 12 out of a possible 12, in 12 turns.
+
+Would you like to RESTART, RESTORE a saved game, QUIT or UNDO the last command?",False,True,wrong_success_label;object_inventory_error,
+d06,2012,9,unlock wooden door with old key,You unlock wooden door.,"-= Bedroom =-
+Well, here we are in the bedroom.
+
+You see an opened chest drawer right there by you. What a letdown! The chest drawer is empty! You see an opened antique trunk. What a letdown! The antique trunk is empty! You make out a king-size bed. The king-size bed appears to be empty. It would have been so cool if there was stuff on the king-size bed.
+
+There is a closed wooden door leading east.",False,False,object_inventory_error,
+d06,2002,5,examine antique trunk,"The antique trunk looks strong, and impossible to crack. You can see inside it.",(You can't see any such thing.),False,False,object_inventory_error,
+d06,2009,5,examine antique trunk,"The antique trunk looks strong, and impossible to break. It is open.",The antique trunk is empty.,False,False,other_text_mismatch,
+d07,2010,15,take old key from chest drawer,You take the old key from the chest drawer.,"-= Kitchen =-
+You are in a kitchen. A normal one.
+
+You can make out a refrigerator. You can make out a counter. The counter is usual. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can make out a kitchen island. The kitchen island is normal. On the kitchen island you can make out a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,object_inventory_error,
+d05,2006,3,unlock chest drawer with old key,That's unlocked at the moment.,You unlock chest drawer.,False,False,object_inventory_error,
+d07,2010,10,take grilled tomato plant from antique trunk,You can't see any such thing.,You take the grilled tomato plant from the antique trunk.,False,False,invalid_action_handling;object_inventory_error,
+d07,2004,7,go east,You have to open the wooden door first.,"-= Kitchen =-
+You find yourself in a kitchen. A normal one.
+
+You can see a refrigerator. You can make out a counter. The counter is usual. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can see a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,invalid_action_handling;object_inventory_error,
+d07,2004,8,open wooden door,You have to unlock the wooden door with the old key first.,You open wooden door.,False,False,invalid_action_handling;object_inventory_error,
+d07,2000,17,examine kitchen island,"The kitchen island is unstable.
+
+On the kitchen island is a note.",The kitchen island is ordinary. On the kitchen island you can see a note.,False,False,other_text_mismatch,
+d06,2002,17,go east,You have to open the wooden door first.,"-= Kitchen =-
+You are in a kitchen. A normal one.
+
+You can make out a refrigerator. You can make out a counter. The counter is normal. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can make out a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,invalid_action_handling;object_inventory_error,
+d05,2007,13,take note from kitchen island,You take the note from the kitchen island.,"You take the note from the kitchen island.
+
+Your score has just gone up by one point.",False,False,other_text_mismatch,
+d05,2005,20,examine lettuce,You couldn't pay me to eat that typical thing.,", you moron! You can't see the lettuce, it's on the floor.",False,False,object_inventory_error,
+d06,2011,10,examine antique trunk,"The antique trunk looks strong, and impossible to break. It is open.",The antique trunk is empty.,False,False,other_text_mismatch,
+d05,2012,6,examine antique trunk,"The antique trunk looks strong, and impossible to destroy. You can see inside it.",(You can't see any such thing.),False,False,object_inventory_error,
+d07,2013,13,go west,"-= Bedroom =-
+You've just walked into a bedroom.
+
+You see a chest drawer. Empty! What kind of nightmare TextWorld is this? You can see an opened antique trunk. The antique trunk is empty, what a horrible day! You can see a king-size bed. The king-size bed is standard. But oh no! there's nothing on this piece of junk.
+
+There is an open wooden door leading east.","-= Bedroom =-
+You've just walked into a bedroom.
+
+You see a chest drawer. You can see an opened antique trunk. The antique trunk is empty, what a horrible day! You can see a king-size bed. The king-size bed is standard. But oh no! there's nothing on this piece of junk.
+
+There is an open wooden door leading east.",False,False,other_text_mismatch,
+d05,2008,16,go east,"-= Kitchen =-
+Well, here we are in the kitchen.
+
+You can make out a refrigerator. As if things weren't amazing enough already, you can even see a counter. But the thing is empty. It would have been so cool if there was stuff on the counter. You make out a stove. The stove is standard. But there isn't a thing on it. You hear a noise behind you and spin around, but you can't see anything other than a kitchen island. On the kitchen island you make out a note. Classic TextWorld.
+
+There is a closed screen door leading east. There is an open wooden door leading west. There is an unguarded exit to the north. There is an unblocked exit to the south.
+
+Your score has just gone up by one point.","-= Kitchen =-
+You are in a kitchen. A normal one.
+
+You can see a refrigerator. You can make out a counter. The counter is normal. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can see a kitchen island. The kitchen island is usual. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,other_text_mismatch,
+d05,2014,6,take old key from antique trunk,You take the old key from the antique trunk.,"-= Bedroom =-
+You are in a bedroom. An usual kind of place.
+
+You see a closed chest drawer. You make out an opened antique trunk. The antique trunk contains an old key. Now why would someone leave that there? Look over there! a king-size bed. However, the king-size bed, like an empty king-size bed, has nothing on it.
+
+There is a closed wooden door leading east.",False,False,object_inventory_error,
+d06,2001,13,examine kitchen island,"The kitchen island is wobbly.
+
+On the kitchen island is a note.",", you moron! You can't see that thing? It's a kitchen island. The kitchen island is ordinary. On the kitchen island you can see a note.
+
+There is an unguarded exit to the south.",False,False,other_text_mismatch,
+d06,2001,17,examine stove,The stove is undependable.,", as if things weren't amazing enough already, you can even EXAMINE things!",False,False,object_inventory_error,
+d06,2007,1,open antique trunk,You open the antique trunk.,"You open the antique trunk, revealing a note.",False,False,object_inventory_error,
+d05,2002,17,take bag of chips from chest drawer,You can't see any such thing.,"-= Kitchen =-
+You are in a kitchen. A normal one. You begin to take stock of what's here.
+
+You can make out a refrigerator. You can make out a counter. The counter is normal. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can make out a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,invalid_action_handling;object_inventory_error,
+d06,2014,5,open chest drawer,You open the chest drawer.,"You open the chest drawer, revealing a half of a bag of chips.",False,False,object_inventory_error,
+d07,2009,20,examine antique trunk,"The antique trunk looks strong, and impossible to break. It is open.","You have scored one point, in 21 turns.",False,False,object_inventory_error,
+d06,2012,10,go east,You have to open the wooden door first.,"-= Kitchen =-
+You are in a kitchen. A normal kind of place.
+
+You can make out a refrigerator. You can make out a counter. The counter is usual. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can make out a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,invalid_action_handling;object_inventory_error,
+d07,2005,5,go east,You have to open the wooden door first.,"-= Kitchen =-
+You are in a kitchen. A normal one.
+
+You can see a refrigerator. You can make out a counter. The counter is normal. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can make out a kitchen island. The kitchen island is normal. On the kitchen island you can make out a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,invalid_action_handling;object_inventory_error,
+d07,2011,9,open wooden door,You open wooden door.,"-= Kitchen =-
+You are in a kitchen. A normal one.
+
+You can see a refrigerator. You can make out a counter. The counter is usual. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can see a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,object_inventory_error,
+d05,2010,8,examine note,The dinner is almost ready! It's only missing a grilled tomato plant.,"The note looks strong, and impossible to break. You can't see inside it because the lid's in your way.",False,False,object_inventory_error,
+d07,2013,16,go north,"-= Bathroom =-
+Of every bathroom you could have walked into, you had to come round a typical one. Let's see what's in here.
+
+What's that over there? It looks like it's a toilet. You rest your hand against a wall, but you miss the wall and fall onto a bath. You wonder idly who left that here. You can see a sink. The sink is typical. On the sink you can make out a toothbrush. You can't wait to tell the folks at home about this!
+
+There is an unblocked exit to the south.","-= Kitchen Island =-
+You are in a kitchen island. An usual one. You decide to start listing off everything you see in the room, as if you were in a text adventure.
+
+You see a note. You shudder, but continue examining the room. You see a kitchen island. The kitchen island is usual. On the kitchen island you can see a half of a bag of chips. You can't wait to tell the folks at home about this!
+
+There is an open screen door leading east. There is an open wooden door leading west. There is an exit to the north. Don't worry, it is unblocked. There is an exit to the south. Don't worry, it is unblocked.",False,False,object_inventory_error,
+d07,2007,10,go east,"-= Kitchen =-
+You find yourself in a kitchen. A normal kind of place.
+
+You can see a refrigerator. You can see a counter. But there isn't a thing on it. Hopefully, this discovery doesn't ruin your TextWorld experience! You make out a stove. But the thing hasn't got anything on it. You can make out a kitchen island. The kitchen island is ordinary. On the kitchen island you make out a note. There's something strange about this thing being here, but you don't have time to worry about that now.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You don't like doors? Why not try going north, that entranceway is unblocked. There is an unguarded exit to the south.
+
+Your score has just gone up by one point.","-= Kitchen =-
+You are in a kitchen. A normal kind of place.
+
+You can see a refrigerator. You can make out a counter. The counter is usual. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can make out a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,other_text_mismatch,
+d06,2014,11,open wooden door,You open wooden door.,"-= Kitchen =-
+You find yourself in a kitchen. A normal one.
+
+You can see a refrigerator. You can make out a counter. The counter is usual. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can make out a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,object_inventory_error,
+d06,2006,10,go east,You have to open the wooden door first.,"-= Kitchen =-
+You find yourself in a kitchen. A normal kind of place.
+
+You can see a refrigerator. You can make out a counter. The counter is usual. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can see a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,invalid_action_handling;object_inventory_error,
+d05,2008,3,take grilled tomato plant from antique trunk,You can't see any such thing.,You take the grilled tomato plant from the antique trunk.,False,False,invalid_action_handling;object_inventory_error,
+d06,2014,19,go east,"-= Backyard =-
+I never took you for the sort of person who would show up in a backyard, but I guess I was wrong.
+
+You can see a set of chairs. Looks like someone's already been here and taken everything off it, though. Hey, want to see a bbq? Look over there, a bbq. The bbq is usual. However, the bbq, like an empty bbq, has nothing on it. Hopefully this doesn't make you too upset. You make out a patio table. Now why would someone leave that there? The patio table is normal. But the thing hasn't got anything on it.
+
+There is an open screen door leading west. There is an exit to the south. Don't worry, it is unguarded.","-= Backyard =-
+You find yourself in a backyard. A normal one.
+
+You can make out a set of chairs. The set of chairs is normal. But the thing is empty, unfortunately. You can make out a bbq. The bbq is normal. But the thing hasn't got anything on it. You can make out a patio table. The patio table is normal. But the thing is empty, unfortunately.
+
+There is an open screen door leading west. You need an unguarded exit? You should try going south.",False,False,other_text_mismatch,
+d07,2000,9,take grilled milk from antique trunk,You can't see any such thing.,"-= Kitchen =-
+You find yourself in a kitchen. A normal one. You begin to take stock of what's here.
+
+You can see a refrigerator. You can see a counter. The counter is usual. But the thing is empty, unfortunately. You can make out a stove. The stove is normal. But the thing is empty, unfortunately. You can see a kitchen island. The kitchen island is normal. On the kitchen island you can see a note.
+
+There is a closed screen door leading east. There is an open wooden door leading west. You need an unblocked exit? You should try going north. You need an unguarded exit? You should try going south.
+
+Your score has just gone up by one point.",False,False,invalid_action_handling;object_inventory_error,
+d07,2004,13,take note from kitchen island,You take the note from the kitchen island.,"You take the note from the kitchen island.
+
+Your score has just gone up by one point.",False,False,other_text_mismatch,

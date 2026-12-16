@@ -1,0 +1,3 @@
+design_id,n,success_rate,diff_vs_baseline,lo,hi,n_paired
+d01,50,0.2,,,,
+sim-s1-g1-4,50,0.22,0.02,-0.04,0.1,50.0

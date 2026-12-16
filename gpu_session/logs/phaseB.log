@@ -1,0 +1,27 @@
+09:02:56 Angle 1 done; starting phase B
+design_id  S_real  S_sim   gap  disagreement
+      d04   0.200  0.533 0.333         0.600
+      d10   0.200  0.600 0.400         0.533
+      d02   0.133  0.267 0.133         0.400
+      d01   0.133  0.667 0.533         0.667
+      d03   0.133  0.200 0.067         0.200
+      d11   0.133  0.533 0.400         0.667
+      d12   0.133  0.600 0.467         0.733
+      d05   0.067  0.667 0.600         0.600
+      d07   0.067  0.800 0.733         0.733
+      d08   0.067  0.533 0.467         0.600
+      d09   0.067  0.600 0.533         0.667
+      d06   0.000  0.733 0.733         0.733
+         kendall_tau_b: -0.409  95% CI [-0.616, +0.175]
+      selection_regret: +0.133  95% CI [+0.000, +0.367]
+   paired_disagreement: +0.594  95% CI [+0.478, +0.711]
+   mean_sim_minus_real: +0.450  95% CI [+0.250, +0.644]
+wrote /root/cse595/runs/angle1_search/angle1_metrics.json
+saved /root/cse595/figures/figure1.png / .pdf (12 designs)
+design_id                                                                                                                                                           
+d05            292       0.157534            0.955479                   13                     176                       46                   0                   64
+d06            300       0.093333            0.926667                   22                     186                       45                   0                   82
+d07            297       0.171717            0.925926                   22                     172                       45                   0                   66
+wrote /root/cse595/runs/angle4_replay/replay_steps.jsonl, replay_summary.csv, handcheck_sample.csv
+A4_REPLAY_EXIT=0
+09:07:00 phase B launched; Angle 1 analysis and Angle 4 replay done

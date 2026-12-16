@@ -1,0 +1,9 @@
+{
+  "id": "e06",
+  "planning": true,
+  "react": true,
+  "reflection": true,
+  "memory": true,
+  "validity_check": true,
+  "strategy": "Before moving, take every object the goal mentions that you can see."
+}

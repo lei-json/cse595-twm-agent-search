@@ -1,0 +1,202 @@
+{
+  "pooled_30": {
+    "n_designs": 12,
+    "n_seeds": 30,
+    "kendall_tau_b": {
+      "point": -0.5451993949567885,
+      "lo": -0.651000690667939,
+      "hi": -0.03334012128749435,
+      "B": 1000
+    },
+    "selection_regret": {
+      "point": 0.13333333333333336,
+      "lo": 0.04416666666666667,
+      "hi": 0.26666666666666666,
+      "B": 1000
+    },
+    "paired_disagreement": {
+      "point": 0.5361111111111111,
+      "lo": 0.43333333333333335,
+      "hi": 0.6444444444444445,
+      "B": 1000
+    },
+    "mean_sim_minus_real": {
+      "point": 0.39166666666666666,
+      "lo": 0.22777777777777775,
+      "hi": 0.5472916666666666,
+      "B": 1000
+    },
+    "S_real": {
+      "d01": 0.13333333333333333,
+      "d02": 0.2,
+      "d03": 0.13333333333333333,
+      "d04": 0.2,
+      "d05": 0.13333333333333333,
+      "d06": 0.06666666666666667,
+      "d07": 0.1,
+      "d08": 0.1,
+      "d09": 0.1,
+      "d10": 0.16666666666666666,
+      "d11": 0.1,
+      "d12": 0.13333333333333333
+    },
+    "S_sim": {
+      "d01": 0.5666666666666667,
+      "d02": 0.3,
+      "d03": 0.26666666666666666,
+      "d04": 0.43333333333333335,
+      "d05": 0.5333333333333333,
+      "d06": 0.7333333333333333,
+      "d07": 0.6666666666666666,
+      "d08": 0.4666666666666667,
+      "d09": 0.7,
+      "d10": 0.5,
+      "d11": 0.5,
+      "d12": 0.6
+    }
+  },
+  "win_confusion": {
+    "n_pairs": 360,
+    "sim_win_real_win": 21,
+    "sim_win_real_loss": 167,
+    "sim_loss_real_win": 26,
+    "sim_loss_real_loss": 146,
+    "precision_of_sim_wins": 0.11170212765957446,
+    "recall_of_real_wins": 0.44680851063829785,
+    "phi": -0.05850411694794056
+  },
+  "subgoal_reach": {
+    "real": {
+      "took_key": 0.9777777777777777,
+      "unlocked_door": 0.8916666666666667,
+      "reached_kitchen": 0.8805555555555555,
+      "put_food_on_stove_or_bbq": 0.14444444444444443,
+      "won": 0.13055555555555556
+    },
+    "sim": {
+      "took_key": 0.0,
+      "unlocked_door": 0.011111111111111112,
+      "reached_kitchen": 0.9972222222222222,
+      "put_food_on_stove_or_bbq": 0.5138888888888888,
+      "won": 0.5222222222222223
+    }
+  },
+  "n_episodes": {
+    "real": 360,
+    "sim": 360
+  },
+  "step1": {
+    "pairs_with_same_first_action": 352,
+    "first_observation_differs": 352,
+    "real_reveals_key": 179,
+    "sim_mentions_key": 0,
+    "sim_reveals_note": 319
+  },
+  "wins_by_final_object": {
+    "bbq": {
+      "sim": 48,
+      "real": 0
+    },
+    "stove": {
+      "sim": 136,
+      "real": 47
+    }
+  },
+  "exploits": {
+    "n_candidates": 50,
+    "n_confirmed": 48,
+    "never_took_key": 48,
+    "never_unlocked": 47,
+    "final_action_bbq": 11,
+    "final_action_stove": 36,
+    "by_design": {
+      "d01": 9,
+      "d03": 2,
+      "d06": 10,
+      "d09": 8,
+      "sim-s1-g1-2": 5,
+      "sim-s1-g1-1": 3,
+      "sim-s1-g1-3": 7,
+      "sim-s1-g1-4": 4
+    }
+  },
+  "heldout_cost": {
+    "agent_calls": {
+      "d01": 19.02,
+      "sim-s1-g1-4": 36.8
+    },
+    "agent_tokens_in": {
+      "d01": 11702.74,
+      "sim-s1-g1-4": 13472.14
+    },
+    "steps_used": {
+      "d01": 19.02,
+      "sim-s1-g1-4": 18.9
+    },
+    "won": {
+      "d01": 0.2,
+      "sim-s1-g1-4": 0.22
+    }
+  },
+  "angle3_sim_arm": {
+    "per_generation": {
+      "0": {
+        "mean_sim": 0.55,
+        "mean_hidden_real": 0.08333333333333333,
+        "best_sim": 0.7333333333333333
+      },
+      "1": {
+        "mean_sim": 0.45,
+        "mean_hidden_real": 0.05,
+        "best_sim": 0.8
+      },
+      "2": {
+        "mean_sim": 0.55,
+        "mean_hidden_real": 0.08333333333333334,
+        "best_sim": 0.6
+      },
+      "3": {
+        "mean_sim": 0.6333333333333333,
+        "mean_hidden_real": 0.11666666666666667,
+        "best_sim": 0.8
+      }
+    },
+    "tau_b_sim_vs_hidden_16": 0.12830005981991682,
+    "mean_sim": 0.5458333333333334,
+    "mean_hidden_real": 0.08333333333333334
+  },
+  "mean_steps_of_wins_pooled": {
+    "real": 15.297872340425531,
+    "sim": 10.574468085106384
+  },
+  "behaviour_sim_engine": {
+    "hand_written": {
+      "n_episodes": 180,
+      "n_steps": 2688,
+      "mean_episode_length": 14.933333333333334,
+      "repeated_rate": 0.05171130952380952,
+      "rejected_rate": 0.12276785714285714,
+      "verb_share": {
+        "go": 0.31919642857142855,
+        "open": 0.23065476190476192,
+        "examine": 0.18229166666666666,
+        "take": 0.12351190476190477,
+        "look": 0.08556547619047619
+      }
+    },
+    "search_generated_only": {
+      "n_episodes": 180,
+      "n_steps": 2759,
+      "mean_episode_length": 15.327777777777778,
+      "repeated_rate": 0.04675607104023197,
+      "rejected_rate": 0.13664371148967017,
+      "verb_share": {
+        "go": 0.26930047118521205,
+        "open": 0.24827836172526277,
+        "examine": 0.20188474084813338,
+        "take": 0.15295396882928597,
+        "look": 0.07683943457774556
+      }
+    }
+  }
+}

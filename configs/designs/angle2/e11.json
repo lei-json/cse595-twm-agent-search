@@ -1,0 +1,9 @@
+{
+  "id": "e11",
+  "planning": true,
+  "react": true,
+  "reflection": false,
+  "memory": true,
+  "validity_check": true,
+  "strategy": "Track which rooms you have visited and do not walk back without a reason."
+}
