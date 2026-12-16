@@ -1282,6 +1282,7 @@ and its quantization.
   `old-origin-master`.
 
 **Open questions**
-- [ ] Push `old-origin-master` to origin as a backup of the old `master`?
+- [x] Push `old-origin-master` to origin as a backup of the old `master`? **Yes (user).** Pushed: origin
+  `old-origin-master` = `700ee40`.
 - [ ] Tell the team: `master` was rewritten and `feature/random` is now `full-study`. To update a clone:
   `git fetch --prune && git checkout master && git reset --hard origin/master`.
