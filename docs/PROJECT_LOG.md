@@ -1259,3 +1259,29 @@ and its quantization.
 **Decisions**
 - License: **none for now** (user). The README says all rights are reserved.
 - The user asked to make origin's `master` point at `submission` (force-push) and to push.
+
+## 2026-12-16: All branches pushed to origin and myversion
+
+**Progress**
+- Local `master` = `submission` (`0309bba`, one commit, no AI files).
+- Pushed to **origin** (team repo):
+  - `full-study` `7c68a75` (fast-forward);
+  - `submission` and `master` force-pushed to `0309bba`. They replace `44e39c0` and `700ee40`; origin's default
+    branch is `master`.
+- Pushed to **myversion**: `full-study` (fast-forward) and new branches `submission` and `master`. The default
+  branch stays `full-study`.
+- Before the push, a fresh clone of `submission` passed `uv sync`, pytest (109), `generate_games.py --split all`
+  and `smoke_test.sh`.
+
+**Analysis**
+- The force-push removed 2 commits from origin's `master` that aren't in `full-study`:
+  - `15b7fc6` "Merge feature/random into master (study code and artifacts only; exclude deliverables/)";
+  - `700ee40` "Point setup docs to master and ignore .worktrees/" (Jason, 2026-12-07).
+
+  Their content predates `full-study` (merge base `43ca1e6`). They are kept locally as branch
+  `old-origin-master`.
+
+**Open questions**
+- [ ] Push `old-origin-master` to origin as a backup of the old `master`?
+- [ ] Tell the team: `master` was rewritten and `feature/random` is now `full-study`. To update a clone:
+  `git fetch --prune && git checkout master && git reset --hard origin/master`.
