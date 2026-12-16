@@ -1,7 +1,7 @@
 [project]
 name = "cse595-twm-agent-search"
 version = "0.1.0"
-description = "Add your description here"
+description = "Can text world models reliably guide automated agent design? A TextWorld measurement study."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

@@ -1232,3 +1232,30 @@ and its quantization.
   second commit on top instead?
 - Code comments that cite the removed PDFs (`tests/test_stats.py` lines 13 and 47, `llm/client.py` line 131) were
   left as they are.
+
+## 2026-12-16: New README; master on origin to point at submission
+
+**Progress**
+- `README.md` rewritten from scratch, the same in `full-study` and `submission`. It follows the user's README
+  best practices:
+  - title and one-line description, a few badges, and a hero image;
+  - the main finding, why it matters, and key findings per angle (numbers from `paper/main.tex`);
+  - what's in the repo, tech stack, getting started (prerequisites, install, `.env.example`);
+  - usage with real output, how it works, project structure, tests, known limitations, team, acknowledgments,
+    and license.
+- Images, at the user's request taken from the slide deck: `docs/images/success_per_design.png`,
+  `method_overview.png` and `subgoals.png`, extracted from `deliverables/slides/32-slides.pptx`
+  (`ppt/media/image6/7/1.png`).
+- `.env.example`: `META_MODEL=openai/gpt-oss-120b` (the `:free` slug was withdrawn).
+- `pyproject.toml` description filled in. `uv lock --check` still passes.
+
+**Analysis**
+- README commands verified:
+  - `--help` for `plot_figure1`, `plot_figure3`, `cost_summary` and `analyze_angle2`;
+  - the `analyze_angle1` and `analyze_heldout` output shown in the README is real output.
+- Fresh clone of `submission`: `uv sync`, `uv run pytest` (109 passed, 62 s), `generate_games.py --split all`,
+  `smoke_test.sh` → **SMOKE TEST PASSED** (~10 min); `analyze_heldout` reproduced 0.20 vs 0.22; the clone stayed clean.
+
+**Decisions**
+- License: **none for now** (user). The README says all rights are reserved.
+- The user asked to make origin's `master` point at `submission` (force-push) and to push.
