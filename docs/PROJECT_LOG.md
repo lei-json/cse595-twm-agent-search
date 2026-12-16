@@ -1183,7 +1183,37 @@ and its quantization.
   disagreement +0.594, sim−real +0.450).
 
 **Open questions**
-- [ ] `deliverables/report/` (Nov 29) is older than the final report `paper/main.pdf` (Dec 16). Keep both in
-  `submission`?
-- [ ] `paper/main.tex` Appendix (Reproducibility, ~line 680) says the diagnostic results "are recorded in the
-  project log", which isn't in `submission`. Reword it (e.g. to the GPU-session logs in `gpu_session/logs/`)?
+- [x] `deliverables/report/` (Nov 29) is older than the final report `paper/main.pdf` (Dec 16). Keep both in
+  `submission`? **No (user): delete it.** Done in both branches (next entry).
+- [x] `paper/main.tex` Appendix (Reproducibility, ~line 680) says the diagnostic results "are recorded in the
+  project log", which isn't in `submission`. Reword it? **Yes (user): put them in a file in the repo, not at the
+  root, and change the line.** Done: `docs/DIAGNOSTICS.md` (next entry).
+
+## 2026-12-16: Old draft report deleted, diagnostics file, both branches pushed to origin
+
+**Progress**
+- `deliverables/report/` (the Nov 29 draft: `main.tex`, `report.pdf`) deleted, with
+  `deliverables/analysis/make_tables.py`, which only wrote that draft's appendix tables. The final report is
+  `paper/main.pdf`.
+- New `docs/DIAGNOSTICS.md`: the simulator diagnostics of the GPU session (next-state accuracy for both
+  checkpoints, win marking teacher-forced vs free-run, `custom` vs `tw-simple`, detailed vs brief goal), with the
+  run folders and `gpu_session/logs/` files that hold the raw outputs. The numbers were taken from Session 4 of
+  this log and checked against the logs: `qwen_sim.log` 0 sim wins, `live_smoke.log` 0 sim wins,
+  `tws_check.log` 40/40, `tws_brief.log` 20 wins (7 real + 13 sim), `pilot_backbones.log` d01 0.9.
+- `paper/main.tex` Reproducibility appendix: "These results are recorded in the project log" → "recorded in
+  `docs/DIAGNOSTICS.md`". `paper/main.pdf` rebuilt with `tectonic -X compile main.tex`: 14 pages, the same as
+  the committed PDF, with no undefined references.
+- `deliverables/README.md` rewritten: slides plus their analysis scripts, with a pointer to `paper/` for the report.
+
+**Implementation**
+- `full-study`: commit `dd90851` (the content) plus this log commit.
+- `submission`: the same content commit was cherry-picked and squashed into its single root commit, so it stays one
+  commit with no AI files.
+- Both branches pushed to `origin` (the team repo), as the user asked.
+
+**Decisions**
+- User: delete the old draft, put the diagnostics in a non-root file, and change the report line; both branches
+  carry the changes; push both to `origin`.
+
+**Next steps**
+- Upload the changed `paper/main.tex` to Overleaf (the line in the Reproducibility appendix).
