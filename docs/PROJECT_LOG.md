@@ -1291,8 +1291,8 @@ and its quantization.
 
 **Progress**
 - `paper/main.tex`: a new numbered section, `\section{Code}`, holding only
-  `\url{https://github.com/lei-json/cse595-twm-agent-search}`, placed at the end of the main text, after "Use of AI
-  Assistants" and before the references (user's request, modelled on another group's report). It renders as
+  `\url{https://github.com/lei-json/cse595-twm-agent-search}`, placed at the end of the main text, between "Division of Work" and "Use of AI Assistants" (user's
+  request, modelled on another group's report; first put after the AI section, then moved up). It renders as
   "8 Code".
 - `paper/main.pdf` rebuilt: still 14 pages, with no undefined references. It is the only report left
   (`deliverables/report/` was deleted earlier today).
