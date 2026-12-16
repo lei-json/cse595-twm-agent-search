@@ -1072,3 +1072,77 @@ and its quantization.
   - All 29 citation locations in `main.tex` point to the right source and say what the source says.
   - Optional: line ~292 ("Word2World's training data") and line ~388 ("Word2World reports…") have no
     `\cite`. The first rests on their released data, not on the paper; the second matches their Table 2.
+
+## 2026-12-16: Fact check of the latest report, AI disclosure restored, PDF rebuilt
+
+**Progress**
+- The user copied the latest Overleaf `main.tex` into `paper/` and asked for a fact check against the results, the
+  AI-disclosure section restored, and an updated PDF in the repo.
+- Checked every number and factual claim against `runs/`, `paper/analysis/report_extras.json`, the design
+  files, the meta-agent logs and this log. Scripts (scratch only, not committed) recomputed:
+  - the Angle-3 per-design sim and hidden-real scores;
+  - the real and random arms' ranges and means;
+  - targeted-replay outcomes;
+  - the false-win vs missed-win split in teacher-forced replay;
+  - parse failures;
+  - meta-agent retries;
+  - the seed-2012 example trajectory.
+
+**Analysis**
+- Correct as written:
+  - Tables `designs`, `rq1`, `rq2`, `replay`, `cost`, `size`, `checkpoints` and `angle3`;
+  - held-out 0.22 vs 0.20 [−0.04, +0.10]; agent calls 36.8 vs 19.0;
+  - win precision 0.11 and recall 0.45; subgoal reach; won-game lengths 10.6 vs 15.3; bbq wins 48 vs 0;
+  - 55 of 57 replay label errors are false wins; 6 parse failures in 30,177 study steps;
+  - no meta-agent retries; the real arm used all five modules in 5 of 12 designs; the real arm's mean is 0.05
+    and the random arm's 0.03; 10 of the sim arm's 12 designs use memory;
+  - the 40-row hand-check sample is still unlabelled; the meta prompt says "3-5 required actions" and "30 games";
+  - the seed-2012 example.
+- Errors found and fixed in `paper/main.tex`:
+  1. **Table `tab:published`, "2 of 50", and its footnote ("only two became wins in the real engine").**
+     Wrong. In `runs/angle4_targeted/targeted_replay.jsonl` **none of the 50** replays wins in the real engine.
+     In the 2 unconfirmed cases (d06/2001, d09/2004) the *simulator* stopped calling a win. Now "0 of 50", and
+     the footnote says so. (The committed version's caption, "48 stay real losses", had the same error.)
+  2. **Abstract:** the last-but-one sentence was duplicated; one copy removed.
+  3. **Abstract, §4.2 and conclusion:** the claim that Llama has "higher next-state accuracy" now says "in our
+     tests" (71.8% vs 62.3%). The published figures are nearly equal (70.45% vs 70.60%), as noted on
+     2026-12-11.
+  4. **§4.2:** "the strongest real designs rank near the middle in simulation" holds on 15 games (d04, d10).
+     The surrounding text is about the 30 pooled games, where the real-best designs d04 and d02 rank 10th and
+     11th of 12 in simulation. Both are now stated.
+  5. **§4.5:** "first observations often differ" → they differ in **all 352** pairs with the same first action.
+  6. **§4.7:** "our Qwen result is lower, primarily due to paraphrased flavour text" claimed a cause that was
+     never shown. It now says most mismatches are paraphrases, but we did not determine why it falls below the
+     published 70.60%.
+  7. **§5:** "agents succeed in only 10–20% of real games" → "no design succeeds in more than 20%". Per-design
+     real rates are 0.00–0.20.
+  8. **Limitations:** "standard error of about 9–13 points" → about 9 points at the typical real rate of 0.13,
+     and up to 13 at 0.50.
+  9. **Appendix E:** "raw outputs were not retained" is false. `runs/zz_twmcheck_qwen`, `zz_twsimple_check` and
+     `zz_twsimple_brief` exist locally but are gitignored. It now says they are "not included in the
+     repository".
+- Not re-verified this time: Word2World's "7 prompted LLMs" (it was in the version checked on 2026-12-11).
+
+**Implementation**
+- `paper/main.tex`:
+  - the 9 fixes above;
+  - `\section*{Use of AI Assistants}` restored before the bibliography, with its earlier text (from commit
+    `c1e3188`).
+- `paper/main.pdf` rebuilt with `cd paper && tectonic -X compile main.tex`: 13 pages, no undefined references.
+  The main text ends on page 10.
+
+**Next steps**
+- The user uploads `paper/main.tex` to Overleaf. The local file is now ahead of Overleaf.
+
+**Open questions**
+- [x] Commit the three `zz_` diagnostic runs so the §4.1 table and the goal-wording comparison are reproducible
+  from the repo? **Yes (user):** "commit everything".
+
+**Decisions**
+- The user chose to commit everything. `runs/zz_twmcheck_qwen` (custom games, Qwen 0/20), `zz_twsimple_check`
+  (detailed goal, 20/20 vs 20/20) and `zz_twsimple_brief` (brief goal, real 7/20 vs sim 13/20) are force-added
+  despite the `runs/zz_*` gitignore rule. No secrets in them. Their manifests record commit `188ec43-dirty`,
+  since they ran before the switch to tw-simple was committed.
+- Appendix E updated to match: the raw logs of the Qwen validation, the `custom`-game check and the goal-wording
+  comparison are in the repository; those of the walkthrough tests and the Llama accuracy check were not
+  retained. PDF rebuilt (13 pages, no undefined references).
