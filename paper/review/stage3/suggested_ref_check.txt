@@ -1,0 +1,18 @@
+Suggested-reference check (script output, not a reviewer finding; #1001)
+Seats read: R2, R3 (complete).
+
+| Seat | # | Reference | Result |
+|---|---|---|---|
+| R2 | 1 | White, C. et al. (2021) "How Powerful are Performance Predictors in Neural Architecture Search?" arXiv:2104.01177 | Found in an index |
+| R2 | 2 | Zela, A. et al. (2022) "Surrogate NAS Benchmarks: Going Beyond the Limited Search Spaces of Tabular NAS Benchmarks" arXiv:2008.09777 | Found in an index |
+| R2 | 3 | Chen, Z. (2025) "Scaling Agent Learning via Experience Synthesis" arXiv:2511.03773 | Found in an index |
+| R2 | 4 | Li, Y. et al. (2026) "From Word to World: Can Large Language Models be Implicit Text-based World Models?" doi:10.18653/v1/2026.acl-long.366 arXiv:2512.18832 | Found in an index |
+| R2 | 5 | Wang, R. et al. (2024) "Can Language Models Serve as Text-Based World Simulators?" doi:10.18653/v1/2024.acl-short.1 arXiv:2406.06485 | Found in an index |
+| R3 | 1 | Jakobi, N. et al. (1995) "Noise and the reality gap: The use of simulation in evolutionary robotics" doi:10.1007/3-540-59496-5\_337 | Found in an index |
+| R3 | 2 | Koos, S. et al. (2013) "The Transferability Approach: Crossing the Reality Gap in Evolutionary Robotics" doi:10.1109/TEVC.2012.2185849 | Found in an index |
+| R3 | 3 | Nelson, B. L. et al. (2001) "Simple Procedures for Selecting the Best Simulated System When the Number of Alternatives is Large" doi:10.1287/opre.49.6.950.10019 | Found in an index |
+| R3 | 4 | Peherstorfer, B. et al. (2018) "Survey of Multifidelity Methods in Uncertainty Propagation, Inference, and Optimization" doi:10.1137/16M1082469 arXiv:1806.10761 | Found in an index |
+| R3 | 5 | Fleming, T. R. et al. (1996) "Surrogate End Points in Clinical Trials: Are We Being Misled?" doi:10.7326/0003-4819-125-7-199610010-00011 | Found in an index |
+| R3 | 6 | Altman, D. G. et al. (1994) "Diagnostic tests 2: Predictive values" doi:10.1136/bmj.309.6947.102 | Found in an index |
+
+"Found" means an index holds a record with this DOI or arXiv ID and title, or with this title. It does not show that the work supports the recommendation, or that the authors and year are right.

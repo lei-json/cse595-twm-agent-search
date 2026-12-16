@@ -913,3 +913,162 @@ and its quantization.
 **Next steps**
 - Waiting for the user to accept the cards (the skill's rule). Then: Phase 1 (5 reviewers) → Phase 2
   (editorial decision and revision roadmap) → the review-decision checkpoint.
+
+## 2026-12-11: Abstract review (hidden-state sentence)
+
+**Analysis**
+- Reviewed the abstract of `paper/main.tex` (line 33, about 240 words) against the body.
+- Every number matches the body: +0.45 gap, 56% vs 11%, τ_b = −0.55 on 30 games, 11% win precision,
+  +0.44 vs +0.20 at N=8, 0.73 → 0.80, hidden real 0.07, held-out tie.
+- Problems found:
+  - "The evidence points to hidden state" is unclear. In an NLP paper, "hidden state" reads as the network's
+    hidden state. The sentence uses "key", "food" and "lock" before the abstract says what the game is.
+  - The sentence puts two mechanisms under one label:
+    1. the invented world (no key, walking through the locked door): §RQ4 "The simulator invents the hidden
+       state";
+    2. lenient win labels (barbecue wins for a "grilled" goal): §RQ4 "Success labels follow goal
+       plausibility". This one is about goal wording, not hidden state.
+  - The cause is observational. The only intervention, the detailed goal (both engines win 20/20), also makes
+    the task trivial. So "points to" is the right strength, but the abstract should not present the cause as
+    established.
+  - Other problems:
+    - The third error source (adaptive shift) is never reported; the result was no drift in 3 generations.
+    - "Its paper's accuracy": Word2World is not named.
+    - The two different "11%" numbers are easy to confuse.
+    - "Hidden real score" and "typed designs" are not defined.
+
+**Decisions**
+- None yet. A proposed rewrite was given to the user in chat; `main.tex` is unchanged.
+
+**Open questions**
+- [ ] Adopt the rewritten abstract (or a variant) in `paper/main.tex`?
+- Follow-up (same day):
+  - The key and the lock need a setup clause where the abstract introduces the games. Proposed: "household
+    TextWorld games in which the player must find a key, unlock a door and carry a food item to the stove".
+  - The second-checkpoint sentence hides its logic. Word2World's Llama-3.1-8B checkpoint reproduces the
+    published accuracy (71.8% vs 70.45%); our Qwen checkpoint fell short (62.3% vs 70.6%). So the Llama result
+    rules out "a badly served model" as the explanation. Llama is the more accurate model, yet it is a worse
+    scorer:
+    - simulated success 0.72 vs 0.56;
+    - gap +0.61 vs +0.45;
+    - τ_b −0.35 vs −0.41 on 15 games.
+  - Phrase the claim as a result for these two checkpoints, not a general law.
+- Decision (user): the paper is now edited in Overleaf, so do not edit `paper/main.tex` locally. I reverted a
+  local abstract edit (`git checkout -- paper/main.tex`) and gave the new abstract as LaTeX for the user to
+  paste. It has the key/lock setup sentence, names the second checkpoint as a Word2World TWM checkpoint, and
+  merges the accuracy point into that sentence. About 280 words; the old abstract was about 233.
+- Note: the local `paper/main.tex` may now lag behind Overleaf.
+- Abstract wording pass (user request): removed the semicolon and the colons; there were no em dashes. The
+  content and numbers are unchanged.
+- Abstract wording, second pass:
+  - The user cut the accuracy numbers from the second-checkpoint sentence. Without them, "higher next-state
+    accuracy" no longer pointed back to anything.
+  - Fix: say that the Llama checkpoint predicts next states more accurately "in our tests" (71.8% vs 62.3%),
+    and name the main TWM as built on Qwen2.5-7B.
+  - Caveat: the *published* accuracies are almost equal (70.45% vs 70.6%). The "more accurate" claim rests only
+    on our own measurement, so the abstract must keep "in our tests".
+- Study-size sentence (§Infrastructure and study size): the user wants the setup stated without comparing it to
+  the proposal. I gave replacement LaTeX that states only the sizes:
+  - 15 games per design for each split and engine;
+  - Angle 2: 12-design pool, N ∈ {2, 4, 8};
+  - Angle 3: one search seed, 3 generations of 4 designs;
+  - held-out: 50 test games.
+
+## 2026-12-11: Citation check of the report (academic-paper, citation-check mode)
+
+**Progress**
+- Checked every citation in the local `paper/main.tex` against `paper/custom.bib`: 39 in-text citations of 28
+  keys, 30 bib entries. The user now edits in Overleaf, so citations added there since are not covered.
+- Checked metadata online: Word2World (ACL 2026 long.366, pp. 8084–8111), Wang et al. 2024 (ACL short.1),
+  WebDreamer (TMLR 2025), and the Gemma 4 12B card (`google/gemma-4-12B-it`). A web-fetch agent read the
+  Word2World arXiv v2 HTML to check the numbers quoted in §4.6 and Table `tab:published`.
+- I checked the other entries from memory and did not look them up. TextWorld's Springer pages (41–75) were not
+  confirmed online.
+
+**Analysis**
+- No orphan in-text citations; every key resolves.
+- 2 bib entries are never cited: `grattafiori2024llama3` and `shridhar2021alfworld`. natbib drops them, but
+  Llama-3.1-8B is used in the paper with no citation.
+- Word2World numbers all confirmed:
+  - next-state accuracy, Table 1: 70.60 (Qwen) and 70.45 (Llama);
+  - GPT-5 44.27 and Claude Sonnet 4.5 49.12, both from Table 1's **3-shot** block (zero-shot is 9.20 / 17.70);
+  - agent results, Table 2 Average rows: Real 99.47; WM 99.92 / 96.73; W2R 91.58 / 87.59.
+- Two wordings in §4.6 that the Word2World paper does not support:
+  - "with the detailed goal": the paper never says this. It is our inference from their released data.
+  - "plans made in the simulator": the paper replays the action sequences generated in the world model (W2R).
+- Wang et al. "<60% on non-trivial transitions" is confirmed (59.9%). But in §1, Wang et al. is cited for
+  "fine-tuned to predict…", and Wang et al. prompted GPT-4; they did not fine-tune it.
+- Word2World attributes exact match being a lower bound to "multiple surface forms". The paper's Appendix
+  attributes it to randomized flavour text; both describe the same thing, so this is fine.
+
+**Next steps**
+- The user applies the fixes in Overleaf: cite Llama 3, add "3-shot", and reword the §1 TWM definition and the
+  §4.6 attribution.
+
+## 2026-12-11: Citation check, full run (academic-paper skill, citation-check mode)
+
+**Progress**
+- The user asked for the skill itself to be invoked. I re-ran the check through `academic-paper` citation-check
+  mode, following `citation_compliance_agent.md`. It covers all 30 bib entries:
+  - 9 DOIs were looked up on Crossref, including its retraction/correction notices;
+  - the rest were checked against proceedings pages, arXiv, PMLR, JMLR and OpenReview listings by web search.
+  - The Crossref title search was rate-limited, and dblp and Semantic Scholar blocked scripts.
+- ACL natbib is not one of the skill's 5 styles, so the output is report-only: the findings plus suggested
+  actions. No files were changed.
+
+**Analysis**
+- New claim error: §2 cites `recht2019imagenet` as an example of "adaptive overfitting to reused test sets".
+  Recht et al. conclude that the ImageNet accuracy drop is *not* caused by adaptive overfitting.
+- Metadata errors:
+  - `khattab2024dspy`: the ICLR 2024 published title is "…into State-of-the-Art Pipelines"; the bib has the arXiv
+    title.
+  - `shinn2023reflexion`: the NeurIPS proceedings list 5 authors, without Edward Berman, who is on the arXiv
+    version.
+  - `cote2018textworld`: Crossref has Springer CCIS, 2019, pp. 41–75, doi 10.1007/978-3-030-24337-1_3. The bib
+    says 2018 and has no DOI.
+- Missing DOIs (optional, for consistency with the ACL entries): smith2006, dwork2015, kendall1945, kwon2023,
+  cote2018.
+- Retractions: Crossref shows no retraction, correction or expression-of-concern notice for the 9 DOIs. Web
+  search found no retraction for the others. arXiv, ICLR and NeurIPS papers have no Crossref DOI, so the
+  database check does not cover them.
+- The earlier findings still stand:
+  - Llama 3 is uncited;
+  - Wang et al. is cited for "fine-tuned";
+  - "with the detailed goal" is not in Word2World's paper;
+  - Word2World's numbers are "action sequences", not "plans";
+  - GPT-5/Claude numbers need the "3-shot" label.
+
+**Next steps**
+- The user applies the fixes in Overleaf. Offered paste-ready bib entries and replacement sentences.
+
+## 2026-12-12: Citation fixes applied
+
+**Progress**
+- The user copied the Overleaf version into `paper/main.tex` and asked for all the citation-check fixes. I
+  applied them.
+
+**Implementation**
+- `paper/main.tex`:
+  - §1 TWM definition: "either prompted (Wang et al.) or fine-tuned for the task (Word2World)".
+  - §2: Recht et al. is now cited as having "found no sign of" adaptive overfitting on ImageNet.
+  - §4.1: Llama-3.1-8B now cites Word2World and Llama 3.
+  - §4.6 text and Table `tab:published`:
+    - "3-shot" added to the GPT-5/Claude numbers;
+    - "whose released TextWorld data use the detailed goal";
+    - "action sequences … when replayed" replaces "plans";
+    - the caption now says the goal wording comes from their released data.
+  - Fixed the typo "grotund-truth" in §3.1.
+- `paper/custom.bib`:
+  - DSPy: changed to the ICLR title;
+  - Reflexion: removed Berman;
+  - TextWorld: year changed to 2019, CCIS series and DOI added;
+  - DOIs added for Smith & Winkler, Dwork et al., Kendall and vLLM.
+- Checks: every cited key exists; only `shridhar2021alfworld` is uncited; the bib braces balance. There is no
+  local LaTeX, so this was not compiled.
+
+**Next steps**
+- The user uploads both `main.tex` and `custom.bib` to Overleaf and compiles there.
+- Re-check after the fixes:
+  - All 29 citation locations in `main.tex` point to the right source and say what the source says.
+  - Optional: line ~292 ("Word2World's training data") and line ~388 ("Word2World reports…") have no
+    `\cite`. The first rests on their released data, not on the paper; the second matches their Table 2.

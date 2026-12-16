@@ -1,0 +1,3 @@
+Installed 11 packages in 18ms
+### Acronym check (advisory; no reply needed)
+Not checked: the input is not a Markdown or plain-text file.
