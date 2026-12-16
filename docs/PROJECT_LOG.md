@@ -1177,6 +1177,13 @@ and its quantization.
 - `submission` is an orphan branch, so its history has no AI files; the user pushes it.
 - The Step-1 commit on `full-study` isn't pushed yet; the remotes keep their old commits under the new name.
 
+- Verified `submission` (commit `c884054`, no parent): 289 files (31 fewer than `full-study`); no file matches
+  claude/AGENTS.md/PROJECT_LOG/paper/review/diagnostics/.tgz. In a clean checkout: `uv run pytest` → 109 passed;
+  `scripts/analyze_angle1.py --run-id angle1_search` rewrote `angle1_metrics.json` unchanged (τ_b, regret +0.133,
+  disagreement +0.594, sim−real +0.450).
+
 **Open questions**
 - [ ] `deliverables/report/` (Nov 29) is older than the final report `paper/main.pdf` (Dec 16). Keep both in
   `submission`?
+- [ ] `paper/main.tex` Appendix (Reproducibility, ~line 680) says the diagnostic results "are recorded in the
+  project log", which isn't in `submission`. Reword it (e.g. to the GPU-session logs in `gpu_session/logs/`)?
