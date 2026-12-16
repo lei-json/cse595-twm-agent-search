@@ -8,9 +8,8 @@ Everything here is generated from the committed experiment logs in `../runs/`. N
 | `report/report.pdf` | Final report: ACL final (camera-ready) format, A4. Body = pages 1–11 (ends with §8 Code). The Limitations section, References and appendices don't count toward the page limit. |
 | `report/main.tex` | Report source. Also: `overview.tex` (Figure 1, TikZ), `refs.bib`, `acl.sty`/`acl_natbib.bst` (from acl-org/acl-style-files), and `archive_table.tex`/`perdesign_table.tex` (generated). |
 | `poster/poster.pdf` | Poster, 48 × 36 in landscape (`poster.tex`; preview in `poster_preview.png`). |
-| `slides/TEAM-ID-slides.pptx` | 7-slide, 5-minute deck with speaker notes on every slide (Presenter View). |
-| `slides/TEAM-ID-slides.pdf` | PDF export of the deck (exported by PowerPoint). |
-| `slides/speaker_notes.md` | The speaker notes as a script: about 630 words, about 4.5 min, with per-slide timings. |
+| `slides/32-slides.pptx` | Final 8-slide deck, with speaker notes on every slide (Presenter View). |
+| `slides/32-slides.pdf` | PDF export of the deck. |
 | `analysis/extra_analysis.py` | Reads `runs/` → `analysis/results.json`, the single source of every number. It asserts that the committed Angle-1 metrics are reproduced. |
 | `analysis/make_figures.py` | Draws `figures/*.pdf` (report), `*_big.png` (slides) and `*_poster.pdf` (poster). |
 | `analysis/make_tables.py` | Writes the appendix tables for the report. |
@@ -34,10 +33,8 @@ uv run python deliverables/analysis/make_figures.py
 uv run python deliverables/analysis/make_tables.py
 (cd deliverables/report && tectonic main.tex && mv main.pdf report.pdf)
 (cd deliverables/poster && tectonic poster.tex)
-# slides: needs pptxgenjs (npm i pptxgenjs); NODE_PATH must point to its node_modules
-NODE_PATH=<dir>/node_modules node deliverables/slides/build_slides.js
 ```
-Export the slide PDF from PowerPoint (File → Save As → PDF).
+The slides (`slides/32-slides.pptx`) were edited by hand in PowerPoint; the PDF is exported from it.
 
 ## New analyses beyond the original pipeline (all in `results.json`)
 - **Game-level confusion:** only 11% of simulated wins are real wins (φ ≈ −0.06).

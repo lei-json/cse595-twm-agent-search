@@ -1146,3 +1146,37 @@ and its quantization.
 - Appendix E updated to match: the raw logs of the Qwen validation, the `custom`-game check and the goal-wording
   comparison are in the repository; those of the walkthrough tests and the Llama accuracy check were not
   retained. PDF rebuilt (13 pages, no undefined references).
+
+## 2026-12-16: Slides moved, branch renamed, submission branch
+
+**Progress**
+- The final deck (`32-slides.pptx`/`.pdf`: 8 slides, speaker notes on all 8) moved from `Claude outputs/` to
+  `deliverables/slides/`, committed with the user's latest edits from today.
+- `Claude outputs/` removed (the 4 chart PNGs are already embedded in the deck).
+- The stale 7-slide deck removed: `deliverables/slides/TEAM-ID-slides.{pptx,pdf}`, plus `build_slides.js` and
+  `speaker_notes.md`, which generated and described it.
+- `feature/random` renamed to `full-study`, locally and on both remotes (`origin`, `myversion`).
+- New orphan branch `submission` (1 commit, not pushed): the full repo without AI-assistant files.
+
+**Implementation**
+- `deliverables/README.md`: the slide rows now describe `32-slides.*`; the pptxgenjs build step is gone.
+- Remote rename with GitHub's branch-rename API
+  (`gh api -X POST repos/<owner>/<repo>/branches/feature/random/rename -f new_name=full-study`), which keeps a
+  redirect. Teammates: `git fetch --prune && git branch -m feature/random full-study && git branch -u origin/full-study`.
+- `submission` removes `CLAUDE.md`, `AGENTS.md`, `docs/claude-plan-member-a.md`, `docs/PROJECT_LOG.md`,
+  `paper/review/`, `gpu_session/diagnostics/` and the two `results_*.tgz`. References to them are reworded in
+  `README.md` (which gains a layout and frozen-settings section), `docs/EXPERIMENT_CONFIG.md`,
+  `gpu_session/README.md` and the `_comment` of `configs/constants.json` (no values changed). The AI-use
+  disclosure in `paper/main.tex` stays.
+
+**Decisions** (user, 2026-12-16)
+- The submission branch keeps everything except the AI files: code, `runs/`, `figures/`, `paper/`,
+  `deliverables/`, `docs/` PDFs and runbooks, `gpu_session/` logs and scripts.
+- The borderline files (`docs/PROJECT_LOG.md`, `paper/review/`, `gpu_session/diagnostics/`, `results_*.tgz`)
+  count as AI or redundant files and are left out of `submission`.
+- `submission` is an orphan branch, so its history has no AI files; the user pushes it.
+- The Step-1 commit on `full-study` isn't pushed yet; the remotes keep their old commits under the new name.
+
+**Open questions**
+- [ ] `deliverables/report/` (Nov 29) is older than the final report `paper/main.pdf` (Dec 16). Keep both in
+  `submission`?
