@@ -1286,3 +1286,18 @@ and its quantization.
   `old-origin-master` = `700ee40`.
 - [ ] Tell the team: `master` was rewritten and `feature/random` is now `full-study`. To update a clone:
   `git fetch --prune && git checkout master && git reset --hard origin/master`.
+
+## 2026-12-16: "Code" section added to the report
+
+**Progress**
+- `paper/main.tex`: a new numbered section, `\section{Code}`, holding only
+  `\url{https://github.com/lei-json/cse595-twm-agent-search}`, placed at the end of the main text, after "Use of AI
+  Assistants" and before the references (user's request, modelled on another group's report). It renders as
+  "8 Code".
+- `paper/main.pdf` rebuilt: still 14 pages, with no undefined references. It is the only report left
+  (`deliverables/report/` was deleted earlier today).
+- Same change in `full-study`, `submission` and `master` (= `submission`). All pushed to `origin` and `myversion`.
+  No `main` branch exists on either remote; `master` is the main branch.
+
+**Next steps**
+- Upload `paper/main.tex` to Overleaf (it now has this change and the DIAGNOSTICS.md line).
