@@ -209,12 +209,7 @@ about 0.55, a regret of 0.20, +13 points of best-of-N inflation) are unit tests 
 ## Team
 CSE 595 (Natural Language Processing), University of Michigan, Ann Arbor. Group 32.
 
-| Member | Angle | Built |
-|---|---|---|
-| Sri Satya Vinay Venneti | 1 | real TextWorld wrapper, game generation and seed splits, Angle-1 runs and Figure 1; ran every experiment on the GPU |
-| Aiden Dsouza | 2 | statistics pipeline (τ_b, regret, paired bootstrap, best-of-N decomposition) and the held-out comparison |
-| Jason Lei | 3 | configurable LLM agent, backbone pilot, archive search with its three arms and the meta-agent |
-| Sanah Shrivastav | 4 | text-world-model adapter in Word2World's protocol, trajectory logging, replay and behaviour analysis |
+Sri Satya Vinay Venneti, Aiden Dsouza, Jason Lei and Sanah Shrivastav.
 
 ## Acknowledgments
 - [Word2World](https://github.com/X1AOX1A/Word2World) (Li et al., 2026) for the released TextWorld simulators,

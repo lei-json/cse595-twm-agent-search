@@ -1301,3 +1301,12 @@ and its quantization.
 
 **Next steps**
 - Upload `paper/main.tex` to Overleaf (it now has this change and the DIAGNOSTICS.md line).
+
+## 2026-12-17: README without per-member contributions
+
+**Progress**
+- `README.md` "Team" section: the table of what each member built is removed (user's request). The section
+  keeps the course line and the four names. The report's "Division of Work" is unchanged.
+- `submission` gets this as a **second commit** on top of its root commit (user: not squashed into it), so
+  `submission`/`master` were fast-forwarded with no force-push. `full-study` has the same README change.
+  All three branches are pushed to `origin` and `myversion`.
